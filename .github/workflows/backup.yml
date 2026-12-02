@@ -1,0 +1,46 @@
+# Respaldo diario de la BD de producción (REQ-18). ADR: "Respaldos diarios con pg_dump en GitHub Actions".
+# Secrets requeridos: PROD_DB_URL (postgresql://usuario:clave@host:5432/postgres?sslmode=require)
+#                     BACKUP_PASSPHRASE (clave para cifrar el respaldo con GPG)
+name: Respaldo diario BD
+
+on:
+  schedule:
+    - cron: '0 8 * * *'   # 08:00 UTC = 03:00 hora Colombia
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar secrets
+        env:
+          DB_URL: ${{ secrets.PROD_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::notice::PROD_DB_URL no configurado todavía; se omite el respaldo."
+            echo "OMITIR=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: pg_dump (misma versión mayor que el servidor)
+        if: env.OMITIR != '1'
+        env:
+          DB_URL: ${{ secrets.PROD_DB_URL }}
+        run: |
+          docker run --rm -v "$PWD:/out" postgres:17-alpine \
+            pg_dump "$DB_URL" --format=custom --no-owner --file=/out/petspa.dump
+
+      - name: Cifrar
+        if: env.OMITIR != '1'
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase "$PASSPHRASE" -o "petspa-$(date +%F).dump.gpg" petspa.dump
+          rm petspa.dump
+
+      - uses: actions/upload-artifact@v5
+        if: env.OMITIR != '1'
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: petspa-*.dump.gpg
+          retention-days: 7

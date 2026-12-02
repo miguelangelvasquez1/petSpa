@@ -1,0 +1,12 @@
+# Perfil local: PostgreSQL y Mailpit levantados con `docker compose up -d` desde la raíz del repo.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/petspa
+    username: petspa
+    password: petspa
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    co.petspa: DEBUG

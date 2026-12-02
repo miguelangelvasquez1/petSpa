@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Tokens de la guía visual (Notion > Fase 3 > Diseño UI/UX) */
+@theme {
+  --color-primario: #0f766e;
+  --color-acento: #f97316;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}

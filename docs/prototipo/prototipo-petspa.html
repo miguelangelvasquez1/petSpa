@@ -1,0 +1,597 @@
+<title>Prototipo PetSpa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: barra de control del prototipo arriba + app móvil centrada (máx. 440 px) con barra inferior por rol.
+   Tokens tomados de la guía visual de Notion (Fase 3 > Diseño UI/UX). */
+:root {
+  --primario: #0f766e;
+  --primario-suave: #ccfbf1;
+  --acento: #ea580c;
+  --fondo: #f8fafc;
+  --superficie: #ffffff;
+  --borde: #e2e8f0;
+  --texto: #0f172a;
+  --texto-2: #475569;
+  --ok: #15803d;   --ok-bg: #dcfce7;
+  --warn: #b45309; --warn-bg: #fef3c7;
+  --mal: #b91c1c;  --mal-bg: #fee2e2;
+  --info: #1d4ed8; --info-bg: #dbeafe;
+  --sombra: 0 1px 2px rgb(15 23 42 / .06), 0 8px 24px rgb(15 23 42 / .06);
+  --f-texto: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --r: 12px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --primario: #2dd4bf; --primario-suave: #134e4a; --acento: #fb923c;
+  --fondo: #0b1220; --superficie: #111a2b; --borde: #1f2a3d; --texto: #e2e8f0; --texto-2: #94a3b8;
+  --ok: #4ade80; --ok-bg: #14532d; --warn: #fbbf24; --warn-bg: #451a03; --mal: #f87171; --mal-bg: #450a0a;
+  --info: #93c5fd; --info-bg: #1e3a8a; --sombra: 0 1px 2px rgb(0 0 0 / .4); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --primario: #2dd4bf; --primario-suave: #134e4a; --acento: #fb923c;
+  --fondo: #0b1220; --superficie: #111a2b; --borde: #1f2a3d; --texto: #e2e8f0; --texto-2: #94a3b8;
+  --ok: #4ade80; --ok-bg: #14532d; --warn: #fbbf24; --warn-bg: #451a03; --mal: #f87171; --mal-bg: #450a0a;
+  --info: #93c5fd; --info-bg: #1e3a8a; --sombra: 0 1px 2px rgb(0 0 0 / .4); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--fondo); color: var(--texto); font: 15px/1.5 var(--f-texto); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.control { padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: center; border-bottom: 1px solid var(--borde); }
+.control b { font-size: 13px; color: var(--texto-2); font-weight: 600; letter-spacing: .02em; }
+.seg { display: inline-flex; border: 1px solid var(--borde); border-radius: 999px; padding: 3px; background: var(--superficie); }
+.seg button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--texto-2); }
+.seg button[aria-pressed="true"] { background: var(--primario); color: var(--superficie); font-weight: 600; }
+.lnk { border: 0; background: none; color: var(--primario); font-size: 14px; text-decoration: underline; padding: 4px; }
+
+.escena { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start;
+  padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.app { width: 100%; max-width: 420px; min-width: 0; background: var(--superficie); border: 1px solid var(--borde); border-radius: 24px;
+  box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column; min-height: 640px; position: relative; }
+.guia { width: 100%; max-width: 320px; min-width: 0; font-size: 14px; color: var(--texto-2); }
+.guia h2 { font-size: 15px; color: var(--texto); margin: 0 0 6px; }
+.guia ol { padding-left: 20px; margin: 6px 0 12px; display: grid; gap: 6px; }
+.guia .aviso { background: var(--warn-bg); color: var(--warn); padding: 10px 12px; border-radius: var(--r); font-size: 13px; }
+
+.barra { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--borde); }
+.barra h1 { font-size: 17px; margin: 0; flex: 1; min-width: 0; text-wrap: balance; }
+.marca { color: var(--primario); font-weight: 700; }
+.atras { border: 0; background: none; font-size: 20px; line-height: 1; padding: 4px 8px; margin-left: -8px; color: var(--texto); }
+.cuerpo { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.nav { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--borde); }
+.nav button { border: 0; background: none; padding: 10px 4px 12px; font-size: 12px; color: var(--texto-2); display: grid; justify-items: center; gap: 2px; }
+.nav button span { font-size: 18px; }
+.nav button[aria-current="page"] { color: var(--primario); font-weight: 600; }
+
+.tarjeta { border: 1px solid var(--borde); border-radius: var(--r); padding: 14px; display: grid; gap: 8px; background: var(--superficie); }
+.tarjeta.click { text-align: left; width: 100%; }
+.fila { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fila .crece { flex: 1; min-width: 0; }
+.sub { color: var(--texto-2); font-size: 13px; }
+.titulo { font-weight: 600; }
+h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--texto-2); margin: 4px 0 -4px; font-weight: 600; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--primario-suave); color: var(--primario); display: grid; place-items: center; font-weight: 700; flex: none; }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--info-bg); color: var(--info); white-space: nowrap; }
+.chip.ok { background: var(--ok-bg); color: var(--ok); } .chip.warn { background: var(--warn-bg); color: var(--warn); }
+.chip.mal { background: var(--mal-bg); color: var(--mal); } .chip.gris { background: var(--fondo); color: var(--texto-2); border: 1px solid var(--borde); }
+
+.btn { min-height: 44px; border-radius: 10px; border: 1px solid var(--borde); background: var(--superficie); padding: 8px 14px; font-weight: 600; }
+.btn.pri { background: var(--primario); border-color: var(--primario); color: var(--superficie); }
+.btn.peligro { color: var(--mal); border-color: var(--mal); }
+.btn.bloque { width: 100%; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.acciones .btn { flex: 1; }
+
+label.campo { display: grid; gap: 4px; font-size: 14px; font-weight: 500; }
+input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="number"], input[type="search"], select, textarea {
+  width: 100%; min-height: 44px; border: 1px solid var(--borde); border-radius: 10px; padding: 8px 12px; background: var(--fondo); }
+textarea { min-height: 96px; resize: vertical; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--primario); flex: none; }
+
+.opcion { display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--borde); border-radius: var(--r); padding: 12px; background: var(--superficie); text-align: left; width: 100%; }
+.opcion[aria-pressed="true"] { border-color: var(--primario); background: var(--primario-suave); }
+.opcion .marca-sel { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--borde); display: grid; place-items: center; font-size: 13px; flex: none; color: var(--superficie); }
+.opcion[aria-pressed="true"] .marca-sel { background: var(--primario); border-color: var(--primario); }
+
+.pasos { display: flex; gap: 6px; } .pasos i { flex: 1; height: 4px; border-radius: 2px; background: var(--borde); }
+.pasos i.on { background: var(--primario); }
+.dias { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.dia { scroll-snap-align: start; flex: none; width: 58px; border: 1.5px solid var(--borde); border-radius: 12px; padding: 8px 0; background: var(--superficie); display: grid; justify-items: center; font-size: 12px; color: var(--texto-2); }
+.dia b { font-size: 18px; color: var(--texto); }
+.dia[aria-pressed="true"] { border-color: var(--primario); background: var(--primario-suave); }
+.horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.hora { min-height: 40px; border: 1.5px solid var(--borde); border-radius: 10px; background: var(--superficie); font-variant-numeric: tabular-nums; font-weight: 600; }
+.hora[aria-pressed="true"] { border-color: var(--primario); background: var(--primario); color: var(--superficie); }
+.resumen { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+.resumen dt { color: var(--texto-2); } .resumen dd { margin: 0; font-weight: 600; min-width: 0; }
+.total { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; padding-top: 8px; border-top: 1px dashed var(--borde); font-variant-numeric: tabular-nums; }
+.nota { background: var(--fondo); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--texto-2); }
+.estado-cita { border-left: 4px solid var(--info); }
+.estado-cita.s-RECIBIDA, .estado-cita.s-EN_ATENCION { border-left-color: var(--warn); }
+.estado-cita.s-LISTA_PARA_RECOGER { border-left-color: var(--acento); }
+.estado-cita.s-ENTREGADA { border-left-color: var(--ok); } .estado-cita.s-CANCELADA, .estado-cita.s-NO_ASISTIO { border-left-color: var(--mal); opacity: .85; }
+.tabla-wrap { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--borde); white-space: nowrap; } th { color: var(--texto-2); font-weight: 600; }
+.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cifra { border: 1px solid var(--borde); border-radius: var(--r); padding: 12px; } .cifra b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.vacio { text-align: center; color: var(--texto-2); padding: 24px 8px; }
+.exito { text-align: center; display: grid; gap: 10px; justify-items: center; padding-top: 24px; }
+.exito .icono { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); color: var(--ok); display: grid; place-items: center; font-size: 30px; }
+.codigo { font: 700 22px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; color: var(--primario); }
+
+.velo { position: absolute; inset: 0; background: rgb(15 23 42 / .45); display: flex; align-items: flex-end; z-index: 5; }
+.hoja { background: var(--superficie); width: 100%; border-radius: 20px 20px 0 0; padding: 18px 16px 20px; display: grid; gap: 12px; max-height: 85%; overflow-y: auto; }
+.hoja h3 { margin: 0; font-size: 17px; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 76px; background: var(--texto); color: var(--fondo); padding: 12px 14px; border-radius: 12px; font-size: 14px; z-index: 6; box-shadow: var(--sombra); }
+</style>
+
+<header class="control" aria-label="Controles del prototipo">
+  <b>PROTOTIPO · VER COMO</b>
+  <div class="seg" role="group" aria-label="Rol">
+    <button type="button" data-rol="cliente">Cliente</button>
+    <button type="button" data-rol="groomer">Groomer</button>
+    <button type="button" data-rol="admin">Administrador</button>
+  </div>
+  <button type="button" class="lnk" id="reiniciar">Reiniciar datos</button>
+</header>
+
+<div class="escena">
+  <main class="app" id="app" aria-live="polite"></main>
+  <aside class="guia">
+    <h2>Guía para la sesión de usabilidad</h2>
+    <p>Prueba con 5 participantes (REQ-17). Lee la tarea en voz alta, no ayudes y anota si la logra, el tiempo y los pasos.</p>
+    <ol>
+      <li><b>T1 (cliente):</b> agenda baño y corte de uñas para Max mañana en la tarde.</li>
+      <li><b>T2 (cliente):</b> cancela la cita de Luna.</li>
+      <li><b>T3 (groomer):</b> busca la cita <span class="codigo" style="font-size:14px">PS-4QW2</span>, registra la llegada y marca la mascota como lista para recoger.</li>
+      <li><b>T4 (groomer):</b> revisa qué mascotas no han sido recogidas y entrega a Rocky.</li>
+    </ol>
+    <p class="aviso">Todos los nombres, precios, duraciones y plazos son <b>datos de ejemplo</b>. Los valores reales del negocio siguen pendientes (ERS 4.1). Hoy en el prototipo: lunes 18 de enero de 2027.</p>
+  </aside>
+</div>
+
+<script>
+(() => {
+  // ---------- Datos de ejemplo (ficticios) ----------
+  const HOY = new Date(2027, 0, 18, 11, 20); // lunes 18 ene 2027, 11:20
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const SERVICIOS = [
+    { id: 1, nombre: 'Baño', t: { PEQUENO: [60, 35000], MEDIANO: null, GRANDE: [120, 60000] } },
+    { id: 2, nombre: 'Corte', t: { PEQUENO: [60, 40000], MEDIANO: null, GRANDE: [120, 70000] } },
+    { id: 3, nombre: 'Corte de uñas', t: { PEQUENO: [30, 15000], MEDIANO: null, GRANDE: [30, 20000] } },
+    { id: 4, nombre: 'Limpieza de oídos', t: { PEQUENO: [30, 10000], MEDIANO: null, GRANDE: [30, 12000] } },
+    { id: 5, nombre: 'Deslanado', t: { PEQUENO: [60, 45000], MEDIANO: null, GRANDE: [120, 80000] } },
+  ];
+  const GROOMERS = [{ id: 1, nombre: 'Ana', ini: 8, fin: 17 }, { id: 2, nombre: 'Luis', ini: 9, fin: 18 }];
+  const TAM = { PEQUENO: 'Pequeño', MEDIANO: 'Mediano', GRANDE: 'Grande' };
+  const ESTADO = { CONFIRMADA: ['Confirmada', ''], RECIBIDA: ['Recibida', 'warn'], EN_ATENCION: ['En atención', 'warn'],
+    LISTA_PARA_RECOGER: ['Lista para recoger', 'warn'], ENTREGADA: ['Entregada', 'ok'], CANCELADA: ['Cancelada', 'mal'], NO_ASISTIO: ['No asistió', 'mal'] };
+
+  const d = (dia, h, m = 0) => new Date(2027, 0, dia, h, m);
+  function datosIniciales() {
+    return {
+      mascotas: [
+        { id: 1, nombre: 'Max', raza: 'French poodle', tamano: 'PEQUENO', edad: 3, vacunaVencida: true, duenio: 'Laura Gómez', tel: '+57 300 123 4567' },
+        { id: 2, nombre: 'Luna', raza: 'Golden retriever', tamano: 'GRANDE', edad: 5, duenio: 'Laura Gómez', tel: '+57 300 123 4567' },
+      ],
+      citas: [
+        { id: 10, codigo: 'PS-8HD1', mascota: 'Luna', mascotaId: 2, duenio: 'Laura Gómez', groomer: 'Luis', servicios: ['Deslanado'], inicio: d(21, 9), min: 120, valor: 80000, estado: 'CONFIRMADA', propia: true, indicaciones: '' },
+        { id: 20, codigo: 'PS-2KX9', mascota: 'Kira', duenio: 'Juan Ríos', tel: '+57 311 555 0101', raza: 'Shih tzu', tamano: 'PEQUENO', groomer: 'Ana', servicios: ['Baño', 'Corte de uñas'], inicio: d(18, 8), min: 90, valor: 50000, estado: 'ENTREGADA', indicaciones: 'Moña rosada' },
+        { id: 21, codigo: 'PS-9RT3', mascota: 'Rocky', duenio: 'Pedro Díaz', tel: '+57 315 222 3344', raza: 'Schnauzer', tamano: 'PEQUENO', groomer: 'Luis', servicios: ['Baño', 'Corte'], inicio: d(18, 9), min: 120, valor: 75000, estado: 'LISTA_PARA_RECOGER', listaDesde: d(18, 10, 35), avisos: 2, indicaciones: 'Corte tipo cachorro' },
+        { id: 22, codigo: 'PS-4QW2', mascota: 'Toby', duenio: 'Marta León', tel: '+57 320 777 8899', raza: 'Beagle', tamano: 'GRANDE', groomer: 'Ana', servicios: ['Baño'], inicio: d(18, 11, 30), min: 120, valor: 60000, estado: 'CONFIRMADA', agresiva: true, vacunaVencida: true, indicaciones: 'Champú para piel sensible. Tiene miedo al secador.' },
+        { id: 23, codigo: 'PS-6MN7', mascota: 'Coco', duenio: 'Sofía Cruz', tel: '+57 301 444 5566', raza: 'Chihuahua', tamano: 'PEQUENO', groomer: 'Luis', servicios: ['Corte de uñas'], inicio: d(18, 14), min: 30, valor: 15000, estado: 'CANCELADA', indicaciones: '' },
+        { id: 24, codigo: 'PS-1BV5', mascota: 'Bruno', duenio: 'Andrés Mora', tel: '+57 318 999 0001', raza: 'Labrador', tamano: 'GRANDE', groomer: 'Luis', servicios: ['Deslanado'], inicio: d(18, 15), min: 120, valor: 80000, estado: 'CONFIRMADA', indicaciones: '' },
+        { id: 25, codigo: 'PS-3ZP8', mascota: 'Nala', duenio: 'Camila Paz', tel: '+57 304 121 2121', raza: 'Pomerania', tamano: 'PEQUENO', groomer: 'Ana', servicios: ['Baño'], inicio: d(18, 16), min: 60, valor: 35000, estado: 'CONFIRMADA', indicaciones: 'Pañoleta azul' },
+        { id: 26, codigo: 'PS-5TT4', mascota: 'Milo', duenio: 'Diego Ruiz', tel: '+57 310 808 0808', raza: 'Cocker', tamano: 'GRANDE', groomer: 'Ana', servicios: ['Baño', 'Limpieza de oídos'], inicio: d(19, 10), min: 150, valor: 72000, estado: 'CONFIRMADA', indicaciones: '' },
+      ],
+      params: [
+        { k: 'Tolerancia de llegada', u: 'min', v: '' }, { k: 'Plazo de recogida', u: 'min', v: '' },
+        { k: 'Anticipación mínima para cancelar', u: 'h', v: '' }, { k: 'Recordatorio antes de la cita', u: 'h', v: '' },
+      ],
+      carnetBloquea: null,
+    };
+  }
+
+  let S = datosIniciales();
+  let rol = 'cliente', vista = 'login', sel = {}, hoja = null, toast = null, toastT = 0, diaAgenda = 18, siguienteId = 100;
+
+  // ---------- Utilidades ----------
+  const $app = document.getElementById('app');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pesos = (n) => '$' + n.toLocaleString('es-CO');
+  const hhmm = (f) => String(f.getHours()).padStart(2, '0') + ':' + String(f.getMinutes()).padStart(2, '0');
+  const fechaCorta = (f) => `${DIAS[f.getDay()]} ${f.getDate()} ${MESES[f.getMonth()]}`;
+  const masMin = (f, m) => new Date(f.getTime() + m * 60000);
+  const chipEstado = (e) => `<span class="chip ${ESTADO[e][1]}">${ESTADO[e][0]}</span>`;
+  const activa = (c) => !['CANCELADA', 'NO_ASISTIO'].includes(c.estado);
+  function avisar(msg) { toast = msg; clearTimeout(toastT); toastT = setTimeout(() => { toast = null; pintar(); }, 3200); }
+
+  function franjas(dia, minutos) {
+    const fecha = new Date(2027, 0, dia);
+    if (fecha.getDay() === 0) return []; // domingo sin horario
+    const res = [];
+    for (const g of GROOMERS) {
+      for (let t = g.ini * 60; t + minutos <= g.fin * 60; t += 30) {
+        const ini = new Date(2027, 0, dia, 0, t), fin = masMin(ini, minutos);
+        if (dia === 18 && ini < HOY) continue;
+        if ((t / 30 + dia + g.id) % 5 === 0) continue; // algunas franjas ya ocupadas por otros clientes (ejemplo)
+        const choca = S.citas.some((c) => activa(c) && c.groomer === g.nombre && ini < masMin(c.inicio, c.min) && c.inicio < fin);
+        if (!choca) res.push({ g: g.nombre, ini });
+      }
+    }
+    return res.sort((a, b) => a.ini - b.ini || a.g.localeCompare(b.g));
+  }
+
+  // ---------- Vistas ----------
+  const NAV = {
+    cliente: [['inicio', '🏠', 'Inicio'], ['mascotas', '🐶', 'Mascotas'], ['agendar', '➕', 'Agendar'], ['citas', '📅', 'Mis citas']],
+    groomer: [['agenda', '📋', 'Agenda'], ['buscar', '🔍', 'Check-in'], ['recoger', '⏱', 'Por recoger']],
+    admin: [['servicios', '✂️', 'Servicios'], ['horarios', '🕘', 'Horarios'], ['parametros', '⚙️', 'Parámetros'], ['reportes', '📊', 'Reportes']],
+  };
+
+  function barra(titulo, atras) {
+    return `<div class="barra">${atras ? `<button type="button" class="atras" data-a="ir" data-v="${atras}" aria-label="Volver">←</button>` : ''}<h1>${titulo}</h1></div>`;
+  }
+  function nav() {
+    return `<nav class="nav" aria-label="Menú">${NAV[rol].map(([v, ic, t]) => `<button type="button" data-a="ir" data-v="${v}" ${vista.startsWith(v) ? 'aria-current="page"' : ''}><span aria-hidden="true">${ic}</span>${t}</button>`).join('')}</nav>`;
+  }
+
+  const V = {
+    login() {
+      const reg = sel.registro;
+      return `<div class="barra"><h1><span class="marca">🐾 PetSpa</span></h1></div>
+      <div class="cuerpo">
+        <div class="seg" role="group" style="align-self:center"><button type="button" data-a="tabLogin" aria-pressed="${!reg}">Ingresar</button><button type="button" data-a="tabReg" aria-pressed="${!!reg}">Crear cuenta</button></div>
+        ${reg ? `
+          <label class="campo" for="r-nombre">Nombre completo<input id="r-nombre" type="text" value="Laura Gómez"></label>
+          <label class="campo" for="r-tel">Celular<input id="r-tel" type="tel" value="+57 300 123 4567"></label>
+          <label class="campo" for="r-mail">Correo<input id="r-mail" type="email" value="laura@example.com"></label>
+          <label class="campo" for="r-pass">Contraseña<input id="r-pass" type="password" value="secreto123"></label>
+          <label class="check" for="r-pol"><input id="r-pol" type="checkbox" data-a="pol" ${sel.pol ? 'checked' : ''}> <span>Acepto la <u>política de tratamiento de datos personales</u> (Ley 1581 de 2012).</span></label>
+          <label class="check" for="r-wa"><input id="r-wa" type="checkbox" checked> <span>Quiero recibir avisos de mis citas por WhatsApp.</span></label>
+          <button type="button" class="btn pri bloque" data-a="entrar" ${sel.pol ? '' : 'disabled'}>Crear cuenta</button>
+          ${sel.pol ? '' : '<p class="sub">Para crear la cuenta debes aceptar la política de datos.</p>'}`
+        : `
+          <label class="campo" for="l-mail">Correo<input id="l-mail" type="email" value="laura@example.com"></label>
+          <label class="campo" for="l-pass">Contraseña<input id="l-pass" type="password" value="secreto123"></label>
+          <button type="button" class="btn pri bloque" data-a="entrar">Ingresar</button>
+          <button type="button" class="lnk" style="justify-self:center">¿Olvidaste tu contraseña?</button>`}
+      </div>`;
+    },
+
+    inicio() {
+      const prox = S.citas.filter((c) => c.propia && activa(c) && c.estado !== 'ENTREGADA').sort((a, b) => a.inicio - b.inicio)[0];
+      return barra('Hola, Laura') + `<div class="cuerpo">
+        <h2 class="sec">Tu próxima cita</h2>
+        ${prox ? tarjetaCitaCliente(prox) : '<div class="tarjeta vacio">No tienes citas próximas.</div>'}
+        <button type="button" class="btn pri bloque" data-a="ir" data-v="agendar">Agendar una cita</button>
+        <h2 class="sec">Tus mascotas</h2>
+        ${S.mascotas.map(tarjetaMascota).join('')}
+      </div>` + nav();
+    },
+
+    mascotas() {
+      return barra('Mis mascotas') + `<div class="cuerpo">
+        ${S.mascotas.map(tarjetaMascota).join('')}
+        <button type="button" class="btn bloque" data-a="ir" data-v="mascotas-nueva">+ Agregar mascota</button>
+      </div>` + nav();
+    },
+
+    'mascotas-nueva'() {
+      return barra('Nueva mascota', 'mascotas') + `<div class="cuerpo">
+        <label class="campo" for="m-nombre">Nombre *<input id="m-nombre" type="text" placeholder="Ej. Rocky"></label>
+        <label class="campo" for="m-raza">Raza *<input id="m-raza" type="text" placeholder="Ej. Schnauzer"></label>
+        <label class="campo" for="m-tam">Tamaño *<select id="m-tam"><option value="">Elige…</option><option value="PEQUENO">Pequeño</option><option value="MEDIANO">Mediano</option><option value="GRANDE">Grande</option></select></label>
+        <label class="campo" for="m-nac">Fecha de nacimiento (aproximada)<input id="m-nac" type="text" placeholder="AAAA-MM-DD"></label>
+        <label class="campo" for="m-vac">Vacunación vence<input id="m-vac" type="text" placeholder="AAAA-MM-DD"></label>
+        <label class="campo" for="m-des">Desparasitación vence<input id="m-des" type="text" placeholder="AAAA-MM-DD"></label>
+        <label class="campo" for="m-foto">Foto del carnet<input id="m-foto" type="file" accept="image/*"></label>
+        <p class="sub" id="m-error" ${sel.errMascota ? '' : 'hidden'} style="color:var(--mal)">Completa nombre, raza y tamaño.</p>
+        <button type="button" class="btn pri bloque" data-a="guardarMascota">Guardar mascota</button>
+      </div>`;
+    },
+
+    agendar() {
+      const p = sel.paso || 1;
+      const masc = S.mascotas.find((m) => m.id === sel.mascota);
+      const servs = SERVICIOS.filter((s) => (sel.servicios || []).includes(s.id));
+      const tam = masc && masc.tamano;
+      const min = servs.reduce((a, s) => a + (s.t[tam] ? s.t[tam][0] : 0), 0);
+      const val = servs.reduce((a, s) => a + (s.t[tam] ? s.t[tam][1] : 0), 0);
+      let cont = '', puede = false;
+      if (p === 1) {
+        puede = !!masc;
+        cont = `<h2 class="sec">¿Para quién es la cita?</h2>` + S.mascotas.map((m) => `
+          <button type="button" class="opcion" data-a="selMascota" data-id="${m.id}" aria-pressed="${sel.mascota === m.id}">
+            <span class="avatar" aria-hidden="true">${m.nombre[0]}</span><span class="crece"><span class="titulo">${m.nombre}</span><br><span class="sub">${m.raza} · ${TAM[m.tamano]}</span></span></button>`).join('');
+      } else if (p === 2) {
+        puede = servs.length > 0;
+        cont = `<h2 class="sec">Elige los servicios para ${masc.nombre}</h2>` + SERVICIOS.map((s) => {
+          const t = s.t[tam], on = (sel.servicios || []).includes(s.id);
+          return `<button type="button" class="opcion" data-a="selServicio" data-id="${s.id}" aria-pressed="${on}" ${t ? '' : 'disabled'}>
+            <span class="marca-sel" aria-hidden="true">${on ? '✓' : ''}</span><span class="crece titulo">${s.nombre}</span>
+            <span class="sub" style="text-align:right">${t ? `${t[0]} min<br>${pesos(t[1])}` : 'No disponible'}</span></button>`;
+        }).join('') + `<div class="total"><span>${min} min</span><span>${pesos(val)}</span></div>`;
+      } else if (p === 3) {
+        const dias = Array.from({ length: 8 }, (_, i) => 18 + i);
+        const lista = sel.dia ? franjas(sel.dia, min) : [];
+        puede = !!sel.franja;
+        cont = `<h2 class="sec">¿Qué día?</h2>
+          <div class="dias">${dias.map((x) => { const f = new Date(2027, 0, x); return `<button type="button" class="dia" data-a="selDia" data-d="${x}" aria-pressed="${sel.dia === x}">${DIAS[f.getDay()]}<b>${x}</b>${x === 18 ? 'hoy' : 'ene'}</button>`; }).join('')}</div>
+          ${sel.dia ? (lista.length ? `<h2 class="sec">Horas disponibles (${min} min)</h2>` + ['Ana', 'Luis'].map((g) => {
+              const h = lista.filter((x) => x.g === g);
+              return h.length ? `<div class="sub">Con ${g}</div><div class="horas">${h.map((x) => { const k = g + hhmm(x.ini); return `<button type="button" class="hora" data-a="selFranja" data-k="${k}" aria-pressed="${sel.franja === k}">${hhmm(x.ini)}</button>`; }).join('')}</div>` : '';
+            }).join('') : `<div class="nota">Ese día no hay cupo para ${min} min. Prueba el ${sel.dia === 24 ? 'lunes 25' : 'día siguiente'}.</div>`) : '<p class="sub">Elige un día para ver las horas libres.</p>'}`;
+      } else if (p === 4) {
+        puede = true;
+        cont = `<h2 class="sec">¿Qué le hacemos a ${masc.nombre}?</h2>
+          <label class="campo" for="a-ind">Indicaciones para el groomer (opcional)<textarea id="a-ind" maxlength="1000" placeholder="Ej. corte corto en el cuerpo, orejas largas, moña azul">${esc(sel.indicaciones || '')}</textarea></label>
+          <p class="sub">Así no tienes que repetirlas cuando lleves a ${masc.nombre}.</p>`;
+      } else {
+        puede = true;
+        const [g, h] = [sel.franja.slice(0, -5), sel.franja.slice(-5)];
+        const ini = new Date(2027, 0, sel.dia, +h.slice(0, 2), +h.slice(3));
+        cont = `<h2 class="sec">Revisa y confirma</h2>
+          <div class="tarjeta"><dl class="resumen">
+            <dt>Mascota</dt><dd>${masc.nombre} (${TAM[tam]})</dd><dt>Servicios</dt><dd>${servs.map((s) => s.nombre).join(' + ')}</dd>
+            <dt>Groomer</dt><dd>${g}</dd><dt>Fecha</dt><dd>${fechaCorta(ini)}, ${h}</dd><dt>Recogida</dt><dd>aprox. ${hhmm(masMin(ini, min))}</dd>
+            ${sel.indicaciones ? `<dt>Indicaciones</dt><dd style="font-weight:400">${esc(sel.indicaciones)}</dd>` : ''}
+          </dl><div class="total"><span>Total</span><span>${pesos(val)}</span></div></div>
+          <div class="nota">Llega a tiempo: tienes 15 min de tolerancia. Recoge a ${masc.nombre} máximo 30 min después del aviso de WhatsApp. Puedes cancelar en línea hasta 24 h antes. <i>(valores de ejemplo)</i></div>`;
+      }
+      return barra('Agendar cita', p > 1 ? null : 'inicio') + `<div class="cuerpo">
+        <div class="pasos" aria-label="Paso ${p} de 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= p ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="sub">Paso ${p} de 5</div>${cont}
+        <div class="acciones">${p > 1 ? '<button type="button" class="btn" data-a="pasoAtras">Atrás</button>' : ''}
+          <button type="button" class="btn pri" data-a="${p === 5 ? 'confirmar' : 'pasoSig'}" ${puede ? '' : 'disabled'}>${p === 5 ? 'Confirmar cita' : 'Siguiente'}</button></div>
+      </div>` + nav();
+    },
+
+    'agendar-ok'() {
+      const c = S.citas.find((x) => x.id === sel.creada);
+      return barra('Cita confirmada') + `<div class="cuerpo"><div class="exito">
+        <div class="icono" aria-hidden="true">✓</div><h2 style="margin:0">¡Listo! ${c.mascota} tiene cita</h2>
+        <div>${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} con ${c.groomer}</div>
+        <div class="sub">Código de la cita</div><div class="codigo">${c.codigo}</div>
+        <div class="nota">Te enviamos la confirmación por WhatsApp. Te recordaremos un día antes.</div>
+        <button type="button" class="btn pri bloque" data-a="ir" data-v="citas">Ver mis citas</button></div></div>` + nav();
+    },
+
+    citas() {
+      const mias = S.citas.filter((c) => c.propia).sort((a, b) => a.inicio - b.inicio);
+      return barra('Mis citas') + `<div class="cuerpo">${mias.length ? mias.map(tarjetaCitaCliente).join('') : '<div class="vacio">Aún no tienes citas.</div>'}</div>` + nav();
+    },
+
+    agenda() {
+      const delDia = S.citas.filter((c) => c.inicio.getDate() === diaAgenda).sort((a, b) => a.inicio - b.inicio);
+      const pend = S.citas.filter((c) => c.estado === 'LISTA_PARA_RECOGER').length;
+      return barra('Agenda') + `<div class="cuerpo">
+        <div class="fila"><div class="seg" role="group" aria-label="Día"><button type="button" data-a="diaAg" data-d="18" aria-pressed="${diaAgenda === 18}">Hoy</button><button type="button" data-a="diaAg" data-d="19" aria-pressed="${diaAgenda === 19}">Mañana</button></div>
+        <span class="crece"></span><button type="button" class="btn" data-a="ir" data-v="buscar">+ Cita</button></div>
+        ${pend ? `<button type="button" class="tarjeta click" data-a="ir" data-v="recoger" style="border-color:var(--acento)"><span class="fila"><span class="crece titulo">⏱ ${pend} mascota${pend > 1 ? 's' : ''} por recoger</span><span>→</span></span></button>` : ''}
+        ${delDia.map(tarjetaCitaGroomer).join('') || '<div class="vacio">Sin citas.</div>'}
+      </div>` + nav();
+    },
+
+    buscar() {
+      const q = (sel.q || '').trim().toLowerCase();
+      const res = q ? S.citas.filter((c) => [c.codigo, c.mascota, c.duenio, c.tel || ''].some((x) => x.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, '')))) : [];
+      return barra('Check-in') + `<div class="cuerpo">
+        <label class="campo" for="q">Buscar por código, celular o nombre
+          <input id="q" type="search" data-a="buscar" value="${esc(sel.q || '')}" placeholder="PS-4QW2, 320… o Toby" autocomplete="off"></label>
+        ${q ? (res.length ? res.map((c) => `<button type="button" class="tarjeta click estado-cita s-${c.estado}" data-a="ficha" data-id="${c.id}">
+            <span class="fila"><span class="crece"><span class="titulo">${c.mascota}</span> · ${c.duenio}<br><span class="sub">${fechaCorta(c.inicio)} ${hhmm(c.inicio)} · ${c.codigo}</span></span>${chipEstado(c.estado)}</span></button>`).join('')
+          : '<div class="vacio">No encontramos citas con ese dato.</div>') : '<p class="sub">El cliente puede dictarte el código que recibió por WhatsApp.</p>'}
+      </div>` + nav();
+    },
+
+    ficha() {
+      const c = S.citas.find((x) => x.id === sel.ficha);
+      const m = S.mascotas.find((x) => x.id === c.mascotaId) || c;
+      const accion = accionPrincipal(c);
+      return barra('Ficha de ' + c.mascota, sel.volver || 'agenda') + `<div class="cuerpo">
+        <div class="fila"><span class="avatar" aria-hidden="true">${c.mascota[0]}</span><span class="crece"><span class="titulo">${c.mascota}</span> · ${m.raza || ''} · ${TAM[m.tamano] || ''}<br><span class="sub">${c.duenio} · ${c.tel || '+57 300 123 4567'}</span></span></div>
+        <div class="fila">${c.agresiva ? '<span class="chip mal">⚠ Agresiva</span>' : ''}${(c.vacunaVencida || m.vacunaVencida) ? '<span class="chip warn">⚠ Vacuna vencida</span>' : '<span class="chip ok">Carnet al día</span>'}<span class="chip gris">Carnet: ver foto</span></div>
+        <div class="tarjeta estado-cita s-${c.estado}">
+          <div class="fila"><span class="crece titulo">${fechaCorta(c.inicio)} · ${hhmm(c.inicio)}–${hhmm(masMin(c.inicio, c.min))}</span>${chipEstado(c.estado)}</div>
+          <div>${c.servicios.join(' + ')} · <b>${pesos(c.valor)}</b> · con ${c.groomer}</div>
+          <div class="nota"><b>Indicaciones:</b> ${c.indicaciones ? esc(c.indicaciones) : 'sin indicaciones'}</div>
+          ${accion ? `<button type="button" class="btn pri bloque" data-a="avanzar" data-id="${c.id}" data-e="${accion[0]}">${accion[1]}</button>` : ''}
+        </div>
+        <h2 class="sec">Historial</h2>
+        <div class="tarjeta"><div class="fila"><span class="crece">12 dic 2026 · Baño</span><b>${pesos(35000)}</b></div><div class="sub">Obs.: se pone nervioso con el secador; usar velocidad baja.</div></div>
+        <div class="acciones"><button type="button" class="btn">+ Observación</button><button type="button" class="btn">Alertas</button></div>
+      </div>` + nav();
+    },
+
+    recoger() {
+      const lista = S.citas.filter((c) => c.estado === 'LISTA_PARA_RECOGER');
+      const canceladas = S.citas.filter((c) => c.inicio.getDate() === 18 && ['CANCELADA', 'NO_ASISTIO'].includes(c.estado) && !c.avisados);
+      return barra('Por recoger') + `<div class="cuerpo">
+        ${lista.length ? lista.map((c) => {
+          const mins = Math.round((HOY - c.listaDesde) / 60000);
+          return `<div class="tarjeta estado-cita s-LISTA_PARA_RECOGER">
+            <div class="fila"><span class="crece"><span class="titulo">${c.mascota}</span> · ${c.duenio}<br><span class="sub">${c.tel}</span></span><span class="chip ${mins > 30 ? 'mal' : 'warn'}">Lista hace ${mins} min</span></div>
+            <div class="sub">Aviso 1 ✓ leído${c.avisos > 1 ? ' · Aviso 2 ✓ enviado' : ''}</div>
+            <div class="acciones"><button type="button" class="btn pri" data-a="avanzar" data-id="${c.id}" data-e="ENTREGADA">Entregada</button><button type="button" class="btn" data-a="waManual" data-id="${c.id}">WhatsApp manual</button></div></div>`;
+        }).join('') : '<div class="vacio">Todas las mascotas fueron recogidas. 🎉</div>'}
+        ${canceladas.map((c) => `<h2 class="sec">Franja libre</h2><div class="tarjeta"><div>${c.mascota} (${hhmm(c.inicio)}) ${ESTADO[c.estado][0].toLowerCase()}. ¿Avisar a los clientes de más tarde por si quieren adelantar?</div>
+          <button type="button" class="btn bloque" data-a="hojaAvisar" data-id="${c.id}">Avisar a clientes de hoy</button></div>`).join('')}
+      </div>` + nav();
+    },
+
+    servicios() {
+      return barra('Servicios y tarifas') + `<div class="cuerpo">
+        <div class="tabla-wrap"><table><thead><tr><th>Servicio</th><th>Pequeño</th><th>Mediano</th><th>Grande</th></tr></thead><tbody>
+        ${SERVICIOS.map((s) => `<tr><td><b>${s.nombre}</b></td>${['PEQUENO', 'MEDIANO', 'GRANDE'].map((t) => `<td>${s.t[t] ? `${s.t[t][0]} min<br>${pesos(s.t[t][1])}` : '<span class="chip warn">Pendiente</span>'}</td>`).join('')}</tr>`).join('')}
+        </tbody></table></div>
+        <div class="nota">La duración y el precio de razas medianas están pendientes de definir con el dueño. Mientras falten, las mascotas medianas no pueden agendar en línea.</div>
+        <button type="button" class="btn bloque">+ Nuevo servicio</button>
+      </div>` + nav();
+    },
+
+    horarios() {
+      const fr = { Ana: 'Lun–Sáb 08:00–12:00 y 13:00–17:00', Luis: 'Lun–Sáb 09:00–13:00 y 14:00–18:00' };
+      return barra('Horarios y bloqueos') + `<div class="cuerpo">
+        ${GROOMERS.map((g) => `<div class="tarjeta"><div class="fila"><span class="avatar" aria-hidden="true">${g.nombre[0]}</span><span class="crece titulo">${g.nombre}</span><button type="button" class="btn">Editar</button></div>
+          <div class="sub">${fr[g.nombre]}</div><div class="sub">Bloqueos: ${g.nombre === 'Ana' ? '24 dic (todo el día)' : 'ninguno'}</div></div>`).join('')}
+        <div class="nota">Horario de ejemplo. El horario y los días laborales reales están pendientes de confirmar.</div>
+      </div>` + nav();
+    },
+
+    parametros() {
+      return barra('Parámetros del negocio') + `<div class="cuerpo">
+        ${S.params.map((p, i) => `<label class="campo" for="p-${i}"><span class="fila"><span class="crece">${p.k}</span>${p.v ? '<span class="chip ok">Definido</span>' : '<span class="chip warn">Pendiente</span>'}</span>
+          <span class="fila"><input id="p-${i}" type="number" min="0" value="${p.v}" style="flex:1"><span class="sub">${p.u}</span></span></label>`).join('')}
+        <label class="check" for="p-carnet"><input id="p-carnet" type="checkbox" ${S.carnetBloquea ? 'checked' : ''}> <span>No permitir agendar si el carnet de vacunación está vencido</span></label>
+        <button type="button" class="btn pri bloque" data-a="guardarParams">Guardar</button>
+        <h2 class="sec">Plantillas de WhatsApp</h2>
+        ${[['Confirmación de cita', 'ok', 'Vigente'], ['Recordatorio', 'ok', 'Vigente'], ['Mascota lista', 'ok', 'Vigente'], ['Segundo aviso de recogida', '', 'En revisión'], ['Adelantar cita', '', 'En revisión']]
+          .map(([n, c, e]) => `<div class="fila tarjeta" style="display:flex"><span class="crece">${n}</span><span class="chip ${c}">${e}</span></div>`).join('')}
+      </div>` + nav();
+    },
+
+    reportes() {
+      return barra('Reportes') + `<div class="cuerpo">
+        <div class="fila"><label class="campo crece" for="r-d">Desde<input id="r-d" type="text" value="2026-12-01"></label><label class="campo crece" for="r-h">Hasta<input id="r-h" type="text" value="2026-12-31"></label></div>
+        <div class="cifras"><div class="cifra"><span class="sub">Atendidas</span><b>98</b></div><div class="cifra"><span class="sub">Canceladas</span><b>6</b></div>
+        <div class="cifra"><span class="sub">No asistió</span><b>4</b></div><div class="cifra"><span class="sub">Ingresos</span><b>${pesos(5240000)}</b></div></div>
+        <button type="button" class="btn bloque">Descargar CSV</button><p class="sub">Cifras de ejemplo.</p>
+      </div>` + nav();
+    },
+  };
+
+  function tarjetaMascota(m) {
+    return `<div class="tarjeta"><div class="fila"><span class="avatar" aria-hidden="true">${m.nombre[0]}</span>
+      <span class="crece"><span class="titulo">${m.nombre}</span><br><span class="sub">${m.raza} · ${TAM[m.tamano]} · ${m.edad} años</span></span>
+      ${m.vacunaVencida ? '<span class="chip warn">Vacuna vencida</span>' : ''}</div></div>`;
+  }
+  function tarjetaCitaCliente(c) {
+    const horasFaltan = (c.inicio - HOY) / 3600000;
+    const puedeCambiar = c.estado === 'CONFIRMADA' && horasFaltan >= 24;
+    return `<div class="tarjeta estado-cita s-${c.estado}">
+      <div class="fila"><span class="crece titulo">${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} · ${c.mascota}</span>${chipEstado(c.estado)}</div>
+      <div class="sub">${c.servicios.join(' + ')} · con ${c.groomer} · ${pesos(c.valor)} · ${c.codigo}</div>
+      ${c.estado === 'CONFIRMADA' ? (puedeCambiar
+        ? `<div class="acciones"><button type="button" class="btn">Reprogramar</button><button type="button" class="btn peligro" data-a="hojaCancelar" data-id="${c.id}">Cancelar</button></div>`
+        : `<div class="nota">Faltan menos de 24 h: para cambiarla escríbenos por WhatsApp al <b>+57 300 000 0000</b>.</div>`) : ''}
+    </div>`;
+  }
+  function accionPrincipal(c) {
+    return { CONFIRMADA: ['RECIBIDA', 'Registrar llegada'], RECIBIDA: ['EN_ATENCION', 'Iniciar servicio'], EN_ATENCION: ['LISTA_PARA_RECOGER', 'Lista para recoger'], LISTA_PARA_RECOGER: ['ENTREGADA', 'Entregada'] }[c.estado];
+  }
+  function tarjetaCitaGroomer(c) {
+    const a = accionPrincipal(c);
+    return `<div class="tarjeta estado-cita s-${c.estado}">
+      <button type="button" class="lnk" data-a="ficha" data-id="${c.id}" style="text-align:left;text-decoration:none;color:inherit;padding:0">
+        <span class="fila"><span class="crece"><span class="titulo">${hhmm(c.inicio)}–${hhmm(masMin(c.inicio, c.min))} · ${c.mascota}</span> <span class="sub">(${TAM[c.tamano] || TAM.GRANDE})</span><br>
+        <span class="sub">${c.duenio} · ${c.servicios.join(' + ')} · ${c.groomer}</span></span>${chipEstado(c.estado)}</span></button>
+      ${c.agresiva || c.vacunaVencida ? `<div class="fila">${c.agresiva ? '<span class="chip mal">⚠ Agresiva</span>' : ''}${c.vacunaVencida ? '<span class="chip warn">Vacuna vencida</span>' : ''}</div>` : ''}
+      ${c.indicaciones ? `<div class="sub">“${esc(c.indicaciones)}”</div>` : ''}
+      ${a && diaAgenda === 18 ? `<div class="acciones"><button type="button" class="btn pri" data-a="avanzar" data-id="${c.id}" data-e="${a[0]}">${a[1]}</button>${c.estado === 'CONFIRMADA' ? `<button type="button" class="btn" data-a="avanzar" data-id="${c.id}" data-e="NO_ASISTIO">No asistió</button>` : ''}</div>` : ''}
+    </div>`;
+  }
+
+  function pintarHoja() {
+    if (!hoja) return '';
+    if (hoja.tipo === 'cancelar') {
+      const c = S.citas.find((x) => x.id === hoja.id);
+      return `<div class="velo" data-a="cerrarHoja"><div class="hoja" role="dialog" aria-modal="true" aria-label="Cancelar cita">
+        <h3>¿Cancelar la cita de ${c.mascota}?</h3><div class="sub">${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} · ${c.servicios.join(' + ')}</div>
+        <label class="campo" for="c-mot">Motivo (opcional)<input id="c-mot" type="text" placeholder="Ej. viaje"></label>
+        <div class="acciones"><button type="button" class="btn" data-a="cerrarHoja">No, mantener</button><button type="button" class="btn pri" style="background:var(--mal);border-color:var(--mal)" data-a="cancelar" data-id="${c.id}">Sí, cancelar</button></div></div></div>`;
+    }
+    const base = S.citas.find((x) => x.id === hoja.id);
+    const despues = S.citas.filter((c) => c.inicio.getDate() === 18 && c.inicio > base.inicio && c.estado === 'CONFIRMADA');
+    return `<div class="velo" data-a="cerrarHoja"><div class="hoja" role="dialog" aria-modal="true" aria-label="Avisar a clientes">
+      <h3>Se liberó ${hhmm(base.inicio)}</h3><div class="sub">Enviaremos por WhatsApp la plantilla “Adelantar cita” a los clientes marcados.</div>
+      ${despues.map((c) => `<label class="check" for="av-${c.id}"><input id="av-${c.id}" type="checkbox" checked> <span>${hhmm(c.inicio)} · ${c.mascota} (${c.duenio})</span></label>`).join('') || '<div class="sub">No hay citas más tarde hoy.</div>'}
+      <div class="acciones"><button type="button" class="btn" data-a="cerrarHoja">Cerrar</button><button type="button" class="btn pri" data-a="enviarAvisos" data-id="${base.id}" ${despues.length ? '' : 'disabled'}>Enviar aviso</button></div></div></div>`;
+  }
+
+  function pintar() {
+    document.querySelectorAll('[data-rol]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rol === rol)));
+    const v = V[vista] || V[NAV[rol][0][0]];
+    $app.innerHTML = v() + pintarHoja() + (toast ? `<div class="toast" role="status">${toast}</div>` : '');
+  }
+
+  // ---------- Acciones ----------
+  const A = {
+    ir(t) { vista = t.dataset.v; if (vista === 'agendar') sel = { paso: 1 }; hoja = null; },
+    tabLogin() { sel.registro = false; }, tabReg() { sel.registro = true; },
+    pol(t) { sel.pol = t.checked; },
+    entrar() { vista = 'inicio'; sel = {}; },
+    guardarMascota() {
+      const n = document.getElementById('m-nombre').value.trim(), r = document.getElementById('m-raza').value.trim(), t = document.getElementById('m-tam').value;
+      if (!n || !r || !t) { sel.errMascota = true; return; }
+      S.mascotas.push({ id: siguienteId++, nombre: n, raza: r, tamano: t, edad: 1 }); sel = {}; vista = 'mascotas'; avisar(`${esc(n)} quedó registrada.`);
+    },
+    selMascota(t) { sel.mascota = +t.dataset.id; sel.servicios = []; sel.dia = null; sel.franja = null; },
+    selServicio(t) { const id = +t.dataset.id, s = sel.servicios || []; sel.servicios = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; sel.franja = null; },
+    selDia(t) { sel.dia = +t.dataset.d; sel.franja = null; },
+    selFranja(t) { sel.franja = t.dataset.k; },
+    pasoSig() { if (sel.paso === 4) sel.indicaciones = document.getElementById('a-ind').value; sel.paso = (sel.paso || 1) + 1; },
+    pasoAtras() { if (sel.paso === 4) sel.indicaciones = document.getElementById('a-ind').value; sel.paso -= 1; },
+    confirmar() {
+      const masc = S.mascotas.find((m) => m.id === sel.mascota), servs = SERVICIOS.filter((s) => sel.servicios.includes(s.id));
+      const g = sel.franja.slice(0, -5), h = sel.franja.slice(-5), ini = new Date(2027, 0, sel.dia, +h.slice(0, 2), +h.slice(3));
+      const c = { id: siguienteId++, codigo: 'PS-7K3M', mascota: masc.nombre, mascotaId: masc.id, duenio: 'Laura Gómez', tel: masc.tel, tamano: masc.tamano, raza: masc.raza, vacunaVencida: masc.vacunaVencida,
+        groomer: g, servicios: servs.map((s) => s.nombre), inicio: ini, min: servs.reduce((a, s) => a + s.t[masc.tamano][0], 0),
+        valor: servs.reduce((a, s) => a + s.t[masc.tamano][1], 0), estado: 'CONFIRMADA', propia: true, indicaciones: sel.indicaciones || '' };
+      S.citas.push(c); sel = { creada: c.id }; vista = 'agendar-ok';
+    },
+    hojaCancelar(t) { hoja = { tipo: 'cancelar', id: +t.dataset.id }; },
+    cerrarHoja(t, e) { if (e.target === t) hoja = null; },
+    cancelar(t) { S.citas.find((c) => c.id === +t.dataset.id).estado = 'CANCELADA'; hoja = null; avisar('Cita cancelada. La franja quedó libre.'); },
+    diaAg(t) { diaAgenda = +t.dataset.d; },
+    buscar() {},
+    ficha(t) { sel.ficha = +t.dataset.id; sel.volver = vista === 'buscar' ? 'buscar' : 'agenda'; vista = 'ficha'; },
+    avanzar(t) {
+      const c = S.citas.find((x) => x.id === +t.dataset.id), e = t.dataset.e;
+      c.estado = e;
+      if (e === 'LISTA_PARA_RECOGER') { c.listaDesde = HOY; c.avisos = 1; avisar(`Aviso enviado por WhatsApp a ${c.duenio}: ${c.mascota} está lista.`); }
+      else if (e === 'ENTREGADA') avisar(`${c.mascota} entregada. Se canceló el segundo aviso.`);
+      else if (e === 'RECIBIDA') avisar(`Llegada de ${c.mascota} registrada a las ${hhmm(HOY)}.`);
+      else if (e === 'NO_ASISTIO') avisar(`${c.mascota} marcada como no asistió. Puedes avisar a otros clientes en “Por recoger”.`);
+    },
+    waManual(t) { const c = S.citas.find((x) => x.id === +t.dataset.id); avisar(`Se abriría WhatsApp con el mensaje para ${c.duenio} (${c.tel}).`); },
+    hojaAvisar(t) { hoja = { tipo: 'avisar', id: +t.dataset.id }; },
+    enviarAvisos(t) { const n = document.querySelectorAll('.hoja input:checked').length; S.citas.find((c) => c.id === +t.dataset.id).avisados = true; hoja = null; avisar(`Aviso enviado a ${n} cliente${n === 1 ? '' : 's'}.`); },
+    guardarParams() { S.params.forEach((p, i) => { p.v = document.getElementById('p-' + i).value; }); S.carnetBloquea = document.getElementById('p-carnet').checked; avisar('Parámetros guardados.'); },
+  };
+
+  $app.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-a]');
+    if (!t || t.dataset.a === 'buscar' || t.dataset.a === 'pol') return;
+    if (t.dataset.a === 'cerrarHoja' && e.target !== t) return;
+    A[t.dataset.a](t, e); pintar();
+  });
+  $app.addEventListener('change', (e) => { if (e.target.dataset.a === 'pol') { A.pol(e.target); pintar(); } });
+  $app.addEventListener('input', (e) => {
+    if (e.target.dataset.a !== 'buscar') return;
+    sel.q = e.target.value; const pos = e.target.selectionStart; pintar();
+    const q = document.getElementById('q'); q.focus(); q.setSelectionRange(pos, pos);
+  });
+
+  function cambiarRol(r) {
+    rol = r; hoja = null; sel = {};
+    vista = r === 'cliente' ? 'login' : NAV[r][0][0];
+    if (location.hash !== '#' + r) history.replaceState(null, '', '#' + r);
+    pintar();
+  }
+  document.querySelectorAll('[data-rol]').forEach((b) => b.addEventListener('click', () => cambiarRol(b.dataset.rol)));
+  document.getElementById('reiniciar').addEventListener('click', () => { S = datosIniciales(); diaAgenda = 18; cambiarRol(rol); avisar('Datos de ejemplo restaurados.'); pintar(); });
+  window.addEventListener('hashchange', () => { const r = location.hash.slice(1); if (NAV[r] && r !== rol) cambiarRol(r); });
+
+  const inicial = location.hash.slice(1);
+  cambiarRol(NAV[inicial] ? inicial : 'cliente');
+})();
+</script>

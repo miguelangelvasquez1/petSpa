@@ -1,0 +1,123 @@
+# Blueprint de Render (plan gratuito). Render > New > Blueprint > seleccionar este repositorio.
+# Las variables con `sync: false` se piden en el panel de Render al crear el Blueprint.
+# ADR: "Hosting gratuito: Render (frontend estático + backend Docker) y Supabase".
+services:
+  # ---------- Producción (rama main) ----------
+  - type: web
+    name: petspa-api
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: main
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    buildFilter:
+      paths: [backend/**]
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://petspa-web.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: WHATSAPP_CANAL
+        value: MANUAL
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+
+  - type: web
+    name: petspa-web
+    runtime: static
+    branch: main
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    buildFilter:
+      paths: [frontend/**]
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    envVars:
+      - key: VITE_API_URL
+        value: https://petspa-api.onrender.com/api/v1
+
+  # ---------- Staging (rama develop) ----------
+  # Comparte las 750 h gratuitas del workspace con producción: staging NO se mantiene
+  # despierto con cron; se apaga tras 15 min sin tráfico.
+  - type: web
+    name: petspa-api-staging
+    runtime: docker
+    plan: free
+    region: ohio
+    branch: develop
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /actuator/health
+    buildFilter:
+      paths: [backend/**]
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SWAGGER_ENABLED
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://petspa-web-staging.onrender.com
+      - key: WHATSAPP_CANAL
+        value: LOG
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+
+  - type: web
+    name: petspa-web-staging
+    runtime: static
+    branch: develop
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    buildFilter:
+      paths: [frontend/**]
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://petspa-api-staging.onrender.com/api/v1

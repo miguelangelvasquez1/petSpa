@@ -1,0 +1,28 @@
+# Servicios de desarrollo local: `docker compose up -d`
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: petspa-postgres
+    environment:
+      POSTGRES_DB: petspa
+      POSTGRES_USER: petspa
+      POSTGRES_PASSWORD: petspa
+      TZ: America/Bogota
+    ports:
+      - "5432:5432"
+    volumes:
+      - petspa-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petspa -d petspa"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: petspa-mailpit
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Bandeja web: http://localhost:8025
+
+volumes:
+  petspa-pgdata:
