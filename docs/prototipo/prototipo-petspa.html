@@ -148,7 +148,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     <h2>Guía para la sesión de usabilidad</h2>
     <p>Prueba con 5 participantes (REQ-17). Lee la tarea en voz alta, no ayudes y anota si la logra, el tiempo y los pasos.</p>
     <ol>
-      <li><b>T1 (cliente):</b> agenda baño y corte de uñas para Max mañana en la tarde.</li>
+      <li><b>T1 (cliente):</b> agenda baño y corte de uñas para Max en la Sede Norte, mañana en la tarde.</li>
       <li><b>T2 (cliente):</b> cancela la cita de Luna.</li>
       <li><b>T3 (groomer):</b> busca la cita <span class="codigo" style="font-size:14px">PS-4QW2</span>, registra la llegada y marca la mascota como lista para recoger.</li>
       <li><b>T4 (groomer):</b> revisa qué mascotas no han sido recogidas y entrega a Rocky.</li>
@@ -170,7 +170,14 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     { id: 4, nombre: 'Limpieza de oídos', t: { PEQUENO: [30, 10000], MEDIANO: null, GRANDE: [30, 12000] } },
     { id: 5, nombre: 'Deslanado', t: { PEQUENO: [60, 45000], MEDIANO: null, GRANDE: [120, 80000] } },
   ];
-  const GROOMERS = [{ id: 1, nombre: 'Ana', ini: 8, fin: 17 }, { id: 2, nombre: 'Luis', ini: 9, fin: 18 }];
+  // Sedes con sus días de atención (getDay: 1 = lunes … 6 = sábado) y horario. Sin horario por trabajador.
+  const SEDES = [
+    { id: 'C', nombre: 'Sede Centro', dir: 'Cra. 15 # 45-20', dias: [1, 2, 3, 4, 5, 6], ini: 8, fin: 17 },
+    { id: 'N', nombre: 'Sede Norte', dir: 'Cl. 120 # 7-30', dias: [2, 4, 6], ini: 9, fin: 18 },
+  ];
+  const TRABAJADORES = ['Ana', 'Luis'];
+  const DIAS_LARGOS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const sedeDe = (id) => SEDES.find((s) => s.id === id);
   const TAM = { PEQUENO: 'Pequeño', MEDIANO: 'Mediano', GRANDE: 'Grande' };
   const ESTADO = { CONFIRMADA: ['Confirmada', ''], RECIBIDA: ['Recibida', 'warn'], EN_ATENCION: ['En atención', 'warn'],
     LISTA_PARA_RECOGER: ['Lista para recoger', 'warn'], ENTREGADA: ['Entregada', 'ok'], CANCELADA: ['Cancelada', 'mal'], NO_ASISTIO: ['No asistió', 'mal'] };
@@ -183,25 +190,28 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
         { id: 2, nombre: 'Luna', raza: 'Golden retriever', tamano: 'GRANDE', edad: 5, duenio: 'Laura Gómez', tel: '+57 300 123 4567' },
       ],
       citas: [
-        { id: 10, codigo: 'PS-8HD1', mascota: 'Luna', mascotaId: 2, duenio: 'Laura Gómez', groomer: 'Luis', servicios: ['Deslanado'], inicio: d(21, 9), min: 120, valor: 80000, estado: 'CONFIRMADA', propia: true, indicaciones: '' },
-        { id: 20, codigo: 'PS-2KX9', mascota: 'Kira', duenio: 'Juan Ríos', tel: '+57 311 555 0101', raza: 'Shih tzu', tamano: 'PEQUENO', groomer: 'Ana', servicios: ['Baño', 'Corte de uñas'], inicio: d(18, 8), min: 90, valor: 50000, estado: 'ENTREGADA', indicaciones: 'Moña rosada' },
-        { id: 21, codigo: 'PS-9RT3', mascota: 'Rocky', duenio: 'Pedro Díaz', tel: '+57 315 222 3344', raza: 'Schnauzer', tamano: 'PEQUENO', groomer: 'Luis', servicios: ['Baño', 'Corte'], inicio: d(18, 9), min: 120, valor: 75000, estado: 'LISTA_PARA_RECOGER', listaDesde: d(18, 10, 35), avisos: 2, indicaciones: 'Corte tipo cachorro' },
-        { id: 22, codigo: 'PS-4QW2', mascota: 'Toby', duenio: 'Marta León', tel: '+57 320 777 8899', raza: 'Beagle', tamano: 'GRANDE', groomer: 'Ana', servicios: ['Baño'], inicio: d(18, 11, 30), min: 120, valor: 60000, estado: 'CONFIRMADA', agresiva: true, vacunaVencida: true, indicaciones: 'Champú para piel sensible. Tiene miedo al secador.' },
-        { id: 23, codigo: 'PS-6MN7', mascota: 'Coco', duenio: 'Sofía Cruz', tel: '+57 301 444 5566', raza: 'Chihuahua', tamano: 'PEQUENO', groomer: 'Luis', servicios: ['Corte de uñas'], inicio: d(18, 14), min: 30, valor: 15000, estado: 'CANCELADA', indicaciones: '' },
-        { id: 24, codigo: 'PS-1BV5', mascota: 'Bruno', duenio: 'Andrés Mora', tel: '+57 318 999 0001', raza: 'Labrador', tamano: 'GRANDE', groomer: 'Luis', servicios: ['Deslanado'], inicio: d(18, 15), min: 120, valor: 80000, estado: 'CONFIRMADA', indicaciones: '' },
-        { id: 25, codigo: 'PS-3ZP8', mascota: 'Nala', duenio: 'Camila Paz', tel: '+57 304 121 2121', raza: 'Pomerania', tamano: 'PEQUENO', groomer: 'Ana', servicios: ['Baño'], inicio: d(18, 16), min: 60, valor: 35000, estado: 'CONFIRMADA', indicaciones: 'Pañoleta azul' },
-        { id: 26, codigo: 'PS-5TT4', mascota: 'Milo', duenio: 'Diego Ruiz', tel: '+57 310 808 0808', raza: 'Cocker', tamano: 'GRANDE', groomer: 'Ana', servicios: ['Baño', 'Limpieza de oídos'], inicio: d(19, 10), min: 150, valor: 72000, estado: 'CONFIRMADA', indicaciones: '' },
+        { id: 10, codigo: 'PS-8HD1', mascota: 'Luna', mascotaId: 2, duenio: 'Laura Gómez', sede: 'C', servicios: ['Deslanado'], inicio: d(21, 9), min: 120, valor: 80000, estado: 'CONFIRMADA', propia: true, indicaciones: '' },
+        { id: 20, codigo: 'PS-2KX9', mascota: 'Kira', duenio: 'Juan Ríos', tel: '+57 311 555 0101', raza: 'Shih tzu', tamano: 'PEQUENO', sede: 'C', servicios: ['Baño', 'Corte de uñas'], inicio: d(18, 8), min: 90, valor: 50000, estado: 'ENTREGADA', atendio: 'Ana', indicaciones: 'Moña rosada' },
+        { id: 21, codigo: 'PS-9RT3', mascota: 'Rocky', duenio: 'Pedro Díaz', tel: '+57 315 222 3344', raza: 'Schnauzer', tamano: 'PEQUENO', sede: 'C', servicios: ['Baño', 'Corte'], inicio: d(18, 9), min: 120, valor: 75000, estado: 'LISTA_PARA_RECOGER', atendio: 'Luis', listaDesde: d(18, 10, 35), avisos: 2, indicaciones: 'Corte tipo cachorro' },
+        { id: 22, codigo: 'PS-4QW2', mascota: 'Toby', duenio: 'Marta León', tel: '+57 320 777 8899', raza: 'Beagle', tamano: 'GRANDE', sede: 'C', servicios: ['Baño'], inicio: d(18, 11, 30), min: 120, valor: 60000, estado: 'CONFIRMADA', agresiva: true, vacunaVencida: true, indicaciones: 'Champú para piel sensible. Tiene miedo al secador.' },
+        { id: 23, codigo: 'PS-6MN7', mascota: 'Coco', duenio: 'Sofía Cruz', tel: '+57 301 444 5566', raza: 'Chihuahua', tamano: 'PEQUENO', sede: 'C', servicios: ['Corte de uñas'], inicio: d(18, 14), min: 30, valor: 15000, estado: 'CANCELADA', indicaciones: '' },
+        { id: 24, codigo: 'PS-1BV5', mascota: 'Bruno', duenio: 'Andrés Mora', tel: '+57 318 999 0001', raza: 'Labrador', tamano: 'GRANDE', sede: 'C', servicios: ['Deslanado'], inicio: d(18, 15), min: 120, valor: 80000, estado: 'CONFIRMADA', indicaciones: '' },
+        { id: 25, codigo: 'PS-3ZP8', mascota: 'Nala', duenio: 'Camila Paz', tel: '+57 304 121 2121', raza: 'Pomerania', tamano: 'PEQUENO', sede: 'C', servicios: ['Baño'], inicio: d(18, 16), min: 60, valor: 35000, estado: 'CONFIRMADA', indicaciones: 'Pañoleta azul' },
+        { id: 26, codigo: 'PS-5TT4', mascota: 'Milo', duenio: 'Diego Ruiz', tel: '+57 310 808 0808', raza: 'Cocker', tamano: 'GRANDE', sede: 'C', servicios: ['Baño', 'Limpieza de oídos'], inicio: d(19, 10), min: 150, valor: 72000, estado: 'CONFIRMADA', indicaciones: '' },
       ],
       params: [
         { k: 'Tolerancia de llegada', u: 'min', v: '' }, { k: 'Plazo de recogida', u: 'min', v: '' },
         { k: 'Anticipación mínima para cancelar', u: 'h', v: '' }, { k: 'Recordatorio antes de la cita', u: 'h', v: '' },
       ],
       carnetBloquea: null,
+      // Asignación semanal: trabajador → día → sede ('' = descansa). Capacidad = trabajadores asignados.
+      asig: { Ana: { 1: 'C', 2: 'N', 3: 'C', 4: 'N', 5: 'C', 6: 'N' }, Luis: { 1: 'C', 2: 'C', 3: 'C', 4: 'C', 5: 'C', 6: 'C' } },
+      ausencias: [{ t: 'Luis', dia: 22 }],
     };
   }
 
   let S = datosIniciales();
-  let rol = 'cliente', vista = 'login', sel = {}, hoja = null, toast = null, toastT = 0, diaAgenda = 18, siguienteId = 100;
+  let rol = 'cliente', vista = 'login', sel = {}, hoja = null, toast = null, toastT = 0, diaAgenda = 18, sedeAgenda = 'C', siguienteId = 100;
 
   // ---------- Utilidades ----------
   const $app = document.getElementById('app');
@@ -214,27 +224,36 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
   const activa = (c) => !['CANCELADA', 'NO_ASISTIO'].includes(c.estado);
   function avisar(msg) { toast = msg; clearTimeout(toastT); toastT = setTimeout(() => { toast = null; pintar(); }, 3200); }
 
-  function franjas(dia, minutos) {
-    const fecha = new Date(2027, 0, dia);
-    if (fecha.getDay() === 0) return []; // domingo sin horario
-    const res = [];
-    for (const g of GROOMERS) {
-      for (let t = g.ini * 60; t + minutos <= g.fin * 60; t += 30) {
-        const ini = new Date(2027, 0, dia, 0, t), fin = masMin(ini, minutos);
-        if (dia === 18 && ini < HOY) continue;
-        if ((t / 30 + dia + g.id) % 5 === 0) continue; // algunas franjas ya ocupadas por otros clientes (ejemplo)
-        const choca = S.citas.some((c) => activa(c) && c.groomer === g.nombre && ini < masMin(c.inicio, c.min) && c.inicio < fin);
-        if (!choca) res.push({ g: g.nombre, ini });
+  // Trabajadores en una sede una fecha: asignados ese día de la semana y no ausentes.
+  function trabajadoresDe(sedeId, dia) {
+    const dow = new Date(2027, 0, dia).getDay();
+    if (!sedeDe(sedeId).dias.includes(dow)) return [];
+    return TRABAJADORES.filter((t) => S.asig[t][dow] === sedeId && !S.ausencias.some((a) => a.t === t && a.dia === dia));
+  }
+  // Una franja está libre si en cada tramo de 30 min las citas activas de la sede son menos que la capacidad.
+  function franjas(dia, minutos, sedeId) {
+    const cap = trabajadoresDe(sedeId, dia).length, sede = sedeDe(sedeId), res = [];
+    if (!cap) return res;
+    for (let t = sede.ini * 60; t + minutos <= sede.fin * 60; t += 30) {
+      const ini = new Date(2027, 0, dia, 0, t);
+      if (dia === 18 && ini < HOY) continue;
+      let cabe = true;
+      for (let u = t; u < t + minutos && cabe; u += 30) {
+        const a = new Date(2027, 0, dia, 0, u), b = masMin(a, 30);
+        const ocupadas = S.citas.filter((c) => activa(c) && c.sede === sedeId && a < masMin(c.inicio, c.min) && c.inicio < b).length
+          + ((u / 30 + dia) % 4 === 0 ? 1 : 0); // reservas de otros clientes (ejemplo)
+        cabe = ocupadas < cap;
       }
+      if (cabe) res.push(ini);
     }
-    return res.sort((a, b) => a.ini - b.ini || a.g.localeCompare(b.g));
+    return res;
   }
 
   // ---------- Vistas ----------
   const NAV = {
     cliente: [['inicio', '🏠', 'Inicio'], ['mascotas', '🐶', 'Mascotas'], ['agendar', '➕', 'Agendar'], ['citas', '📅', 'Mis citas']],
     groomer: [['agenda', '📋', 'Agenda'], ['buscar', '🔍', 'Check-in'], ['recoger', '⏱', 'Por recoger']],
-    admin: [['servicios', '✂️', 'Servicios'], ['horarios', '🕘', 'Horarios'], ['parametros', '⚙️', 'Parámetros'], ['reportes', '📊', 'Reportes']],
+    admin: [['servicios', '✂️', 'Servicios'], ['horarios', '📍', 'Sedes'], ['parametros', '⚙️', 'Parámetros'], ['reportes', '📊', 'Reportes']],
   };
 
   function barra(titulo, atras) {
@@ -321,15 +340,16 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
             <span class="sub" style="text-align:right">${t ? `${t[0]} min<br>${pesos(t[1])}` : 'No disponible'}</span></button>`;
         }).join('') + `<div class="total"><span>${min} min</span><span>${pesos(val)}</span></div>`;
       } else if (p === 3) {
-        const dias = Array.from({ length: 8 }, (_, i) => 18 + i);
-        const lista = sel.dia ? franjas(sel.dia, min) : [];
+        const sede = sel.sede && sedeDe(sel.sede);
+        const dias = sede ? Array.from({ length: 14 }, (_, i) => 18 + i).filter((x) => franjas(x, min, sede.id).length) : [];
+        const lista = sede && sel.dia ? franjas(sel.dia, min, sede.id) : [];
         puede = !!sel.franja;
-        cont = `<h2 class="sec">¿Qué día?</h2>
-          <div class="dias">${dias.map((x) => { const f = new Date(2027, 0, x); return `<button type="button" class="dia" data-a="selDia" data-d="${x}" aria-pressed="${sel.dia === x}">${DIAS[f.getDay()]}<b>${x}</b>${x === 18 ? 'hoy' : 'ene'}</button>`; }).join('')}</div>
-          ${sel.dia ? (lista.length ? `<h2 class="sec">Horas disponibles (${min} min)</h2>` + ['Ana', 'Luis'].map((g) => {
-              const h = lista.filter((x) => x.g === g);
-              return h.length ? `<div class="sub">Con ${g}</div><div class="horas">${h.map((x) => { const k = g + hhmm(x.ini); return `<button type="button" class="hora" data-a="selFranja" data-k="${k}" aria-pressed="${sel.franja === k}">${hhmm(x.ini)}</button>`; }).join('')}</div>` : '';
-            }).join('') : `<div class="nota">Ese día no hay cupo para ${min} min. Prueba el ${sel.dia === 24 ? 'lunes 25' : 'día siguiente'}.</div>`) : '<p class="sub">Elige un día para ver las horas libres.</p>'}`;
+        cont = `<h2 class="sec">¿En qué sede?</h2>` + SEDES.map((s) => `
+          <button type="button" class="opcion" data-a="selSede" data-id="${s.id}" aria-pressed="${sel.sede === s.id}">
+            <span class="avatar" aria-hidden="true">📍</span><span class="crece"><span class="titulo">${s.nombre}</span><br><span class="sub">${s.dir} · atiende ${s.dias.map((x) => DIAS[x]).join(', ')}</span></span></button>`).join('')
+          + (sede ? `<h2 class="sec">Días con cupo en ${sede.nombre}</h2>
+          ${dias.length ? `<div class="dias">${dias.map((x) => { const f = new Date(2027, 0, x); return `<button type="button" class="dia" data-a="selDia" data-d="${x}" aria-pressed="${sel.dia === x}">${DIAS[f.getDay()]}<b>${x}</b>${x === 18 ? 'hoy' : 'ene'}</button>`; }).join('')}</div>` : '<div class="nota">Esta sede no tiene cupo en las próximas 2 semanas. Prueba la otra sede.</div>'}
+          ${sel.dia ? `<h2 class="sec">Horas disponibles (${min} min)</h2><div class="horas">${lista.map((x) => { const k = hhmm(x); return `<button type="button" class="hora" data-a="selFranja" data-k="${k}" aria-pressed="${sel.franja === k}">${k}</button>`; }).join('')}</div>` : '<p class="sub">Elige un día para ver las horas libres.</p>'}` : '');
       } else if (p === 4) {
         puede = true;
         cont = `<h2 class="sec">¿Qué le hacemos a ${masc.nombre}?</h2>
@@ -337,12 +357,12 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
           <p class="sub">Así no tienes que repetirlas cuando lleves a ${masc.nombre}.</p>`;
       } else {
         puede = true;
-        const [g, h] = [sel.franja.slice(0, -5), sel.franja.slice(-5)];
+        const h = sel.franja, sede = sedeDe(sel.sede);
         const ini = new Date(2027, 0, sel.dia, +h.slice(0, 2), +h.slice(3));
         cont = `<h2 class="sec">Revisa y confirma</h2>
           <div class="tarjeta"><dl class="resumen">
             <dt>Mascota</dt><dd>${masc.nombre} (${TAM[tam]})</dd><dt>Servicios</dt><dd>${servs.map((s) => s.nombre).join(' + ')}</dd>
-            <dt>Groomer</dt><dd>${g}</dd><dt>Fecha</dt><dd>${fechaCorta(ini)}, ${h}</dd><dt>Recogida</dt><dd>aprox. ${hhmm(masMin(ini, min))}</dd>
+            <dt>Sede</dt><dd>${sede.nombre}<br><span class="sub" style="font-weight:400">${sede.dir}</span></dd><dt>Fecha</dt><dd>${fechaCorta(ini)}, ${h}</dd><dt>Recogida</dt><dd>aprox. ${hhmm(masMin(ini, min))}</dd>
             ${sel.indicaciones ? `<dt>Indicaciones</dt><dd style="font-weight:400">${esc(sel.indicaciones)}</dd>` : ''}
           </dl><div class="total"><span>Total</span><span>${pesos(val)}</span></div></div>
           <div class="nota">Llega a tiempo: tienes 15 min de tolerancia. Recoge a ${masc.nombre} máximo 30 min después del aviso de WhatsApp. Puedes cancelar en línea hasta 24 h antes. <i>(valores de ejemplo)</i></div>`;
@@ -359,7 +379,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
       const c = S.citas.find((x) => x.id === sel.creada);
       return barra('Cita confirmada') + `<div class="cuerpo"><div class="exito">
         <div class="icono" aria-hidden="true">✓</div><h2 style="margin:0">¡Listo! ${c.mascota} tiene cita</h2>
-        <div>${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} con ${c.groomer}</div>
+        <div>${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} en ${sedeDe(c.sede).nombre}</div>
         <div class="sub">Código de la cita</div><div class="codigo">${c.codigo}</div>
         <div class="nota">Te enviamos la confirmación por WhatsApp. Te recordaremos un día antes.</div>
         <button type="button" class="btn pri bloque" data-a="ir" data-v="citas">Ver mis citas</button></div></div>` + nav();
@@ -371,11 +391,14 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     },
 
     agenda() {
-      const delDia = S.citas.filter((c) => c.inicio.getDate() === diaAgenda).sort((a, b) => a.inicio - b.inicio);
+      const delDia = S.citas.filter((c) => c.inicio.getDate() === diaAgenda && c.sede === sedeAgenda).sort((a, b) => a.inicio - b.inicio);
+      const hoyTrabajan = trabajadoresDe(sedeAgenda, diaAgenda);
       const pend = S.citas.filter((c) => c.estado === 'LISTA_PARA_RECOGER').length;
       return barra('Agenda') + `<div class="cuerpo">
         <div class="fila"><div class="seg" role="group" aria-label="Día"><button type="button" data-a="diaAg" data-d="18" aria-pressed="${diaAgenda === 18}">Hoy</button><button type="button" data-a="diaAg" data-d="19" aria-pressed="${diaAgenda === 19}">Mañana</button></div>
         <span class="crece"></span><button type="button" class="btn" data-a="ir" data-v="buscar">+ Cita</button></div>
+        <div class="seg" role="group" aria-label="Sede" style="align-self:flex-start">${SEDES.map((s) => `<button type="button" data-a="sedeAg" data-id="${s.id}" aria-pressed="${sedeAgenda === s.id}">${s.nombre}</button>`).join('')}</div>
+        <div class="sub">${hoyTrabajan.length ? `Trabajan: ${hoyTrabajan.join(', ')} · ${hoyTrabajan.length} mascota${hoyTrabajan.length > 1 ? 's' : ''} a la vez` : 'Esta sede no atiende ese día.'}</div>
         ${pend ? `<button type="button" class="tarjeta click" data-a="ir" data-v="recoger" style="border-color:var(--acento)"><span class="fila"><span class="crece titulo">⏱ ${pend} mascota${pend > 1 ? 's' : ''} por recoger</span><span>→</span></span></button>` : ''}
         ${delDia.map(tarjetaCitaGroomer).join('') || '<div class="vacio">Sin citas.</div>'}
       </div>` + nav();
@@ -402,7 +425,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
         <div class="fila">${c.agresiva ? '<span class="chip mal">⚠ Agresiva</span>' : ''}${(c.vacunaVencida || m.vacunaVencida) ? '<span class="chip warn">⚠ Vacuna vencida</span>' : '<span class="chip ok">Carnet al día</span>'}<span class="chip gris">Carnet: ver foto</span></div>
         <div class="tarjeta estado-cita s-${c.estado}">
           <div class="fila"><span class="crece titulo">${fechaCorta(c.inicio)} · ${hhmm(c.inicio)}–${hhmm(masMin(c.inicio, c.min))}</span>${chipEstado(c.estado)}</div>
-          <div>${c.servicios.join(' + ')} · <b>${pesos(c.valor)}</b> · con ${c.groomer}</div>
+          <div>${c.servicios.join(' + ')} · <b>${pesos(c.valor)}</b> · ${sedeDe(c.sede).nombre}${c.atendio ? ` · atiende ${c.atendio}` : ''}</div>
           <div class="nota"><b>Indicaciones:</b> ${c.indicaciones ? esc(c.indicaciones) : 'sin indicaciones'}</div>
           ${accion ? `<button type="button" class="btn pri bloque" data-a="avanzar" data-id="${c.id}" data-e="${accion[0]}">${accion[1]}</button>` : ''}
         </div>
@@ -439,11 +462,23 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     },
 
     horarios() {
-      const fr = { Ana: 'Lun–Sáb 08:00–12:00 y 13:00–17:00', Luis: 'Lun–Sáb 09:00–13:00 y 14:00–18:00' };
-      return barra('Horarios y bloqueos') + `<div class="cuerpo">
-        ${GROOMERS.map((g) => `<div class="tarjeta"><div class="fila"><span class="avatar" aria-hidden="true">${g.nombre[0]}</span><span class="crece titulo">${g.nombre}</span><button type="button" class="btn">Editar</button></div>
-          <div class="sub">${fr[g.nombre]}</div><div class="sub">Bloqueos: ${g.nombre === 'Ana' ? '24 dic (todo el día)' : 'ninguno'}</div></div>`).join('')}
-        <div class="nota">Horario de ejemplo. El horario y los días laborales reales están pendientes de confirmar.</div>
+      const dias = [1, 2, 3, 4, 5, 6];
+      const corto = (s) => s.nombre.replace('Sede ', '');
+      return barra('Sedes y trabajadores') + `<div class="cuerpo">
+        <h2 class="sec">Sedes</h2>
+        ${SEDES.map((s) => `<div class="tarjeta"><div class="fila"><span class="crece"><span class="titulo">${s.nombre}</span><br><span class="sub">${s.dir}</span></span><button type="button" class="btn">Editar</button></div>
+          <div class="sub">Atiende ${s.dias.map((x) => DIAS[x]).join(', ')} · ${String(s.ini).padStart(2, '0')}:00–${s.fin}:00</div></div>`).join('')}
+        <h2 class="sec">¿Dónde trabaja cada uno?</h2>
+        <div class="tabla-wrap"><table><thead><tr><th>Día</th>${TRABAJADORES.map((t) => `<th>${t}</th>`).join('')}<th>Mascotas a la vez</th></tr></thead><tbody>
+        ${dias.map((x) => `<tr><td>${DIAS_LARGOS[x]}</td>${TRABAJADORES.map((t) => `<td><select id="as-${t}-${x}" data-a="asig" data-t="${t}" data-d="${x}" aria-label="Sede de ${t} el ${DIAS_LARGOS[x]}" style="min-height:36px;padding:4px 8px">
+            <option value="">Descansa</option>${SEDES.filter((s) => s.dias.includes(x)).map((s) => `<option value="${s.id}" ${S.asig[t][x] === s.id ? 'selected' : ''}>${corto(s)}</option>`).join('')}</select></td>`).join('')}
+          <td>${SEDES.filter((s) => s.dias.includes(x)).map((s) => `${corto(s)}: <b>${TRABAJADORES.filter((t) => S.asig[t][x] === s.id).length}</b>`).join(' · ')}</td></tr>`).join('')}
+        </tbody></table></div>
+        <div class="nota">Cada trabajador está en una sola sede por día y solo en sedes que atienden ese día. La agenda en línea ofrece tantas citas simultáneas como trabajadores haya en la sede.</div>
+        <h2 class="sec">Ausencias</h2>
+        ${S.ausencias.map((a) => `<div class="tarjeta fila" style="display:flex"><span class="crece">${a.t} · ${fechaCorta(new Date(2027, 0, a.dia))}</span><span class="chip warn">Ausente</span></div>`).join('')}
+        <button type="button" class="btn bloque">+ Registrar ausencia</button>
+        <div class="nota">Sedes, días y horarios de ejemplo; los reales están pendientes de confirmar.</div>
       </div>` + nav();
     },
 
@@ -479,7 +514,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     const puedeCambiar = c.estado === 'CONFIRMADA' && horasFaltan >= 24;
     return `<div class="tarjeta estado-cita s-${c.estado}">
       <div class="fila"><span class="crece titulo">${fechaCorta(c.inicio)}, ${hhmm(c.inicio)} · ${c.mascota}</span>${chipEstado(c.estado)}</div>
-      <div class="sub">${c.servicios.join(' + ')} · con ${c.groomer} · ${pesos(c.valor)} · ${c.codigo}</div>
+      <div class="sub">${c.servicios.join(' + ')} · ${sedeDe(c.sede).nombre} · ${pesos(c.valor)} · ${c.codigo}</div>
       ${c.estado === 'CONFIRMADA' ? (puedeCambiar
         ? `<div class="acciones"><button type="button" class="btn">Reprogramar</button><button type="button" class="btn peligro" data-a="hojaCancelar" data-id="${c.id}">Cancelar</button></div>`
         : `<div class="nota">Faltan menos de 24 h: para cambiarla escríbenos por WhatsApp al <b>+57 300 000 0000</b>.</div>`) : ''}
@@ -493,7 +528,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     return `<div class="tarjeta estado-cita s-${c.estado}">
       <button type="button" class="lnk" data-a="ficha" data-id="${c.id}" style="text-align:left;text-decoration:none;color:inherit;padding:0">
         <span class="fila"><span class="crece"><span class="titulo">${hhmm(c.inicio)}–${hhmm(masMin(c.inicio, c.min))} · ${c.mascota}</span> <span class="sub">(${TAM[c.tamano] || TAM.GRANDE})</span><br>
-        <span class="sub">${c.duenio} · ${c.servicios.join(' + ')} · ${c.groomer}</span></span>${chipEstado(c.estado)}</span></button>
+        <span class="sub">${c.duenio} · ${c.servicios.join(' + ')}${c.atendio ? ` · ${c.atendio}` : ''}</span></span>${chipEstado(c.estado)}</span></button>
       ${c.agresiva || c.vacunaVencida ? `<div class="fila">${c.agresiva ? '<span class="chip mal">⚠ Agresiva</span>' : ''}${c.vacunaVencida ? '<span class="chip warn">Vacuna vencida</span>' : ''}</div>` : ''}
       ${c.indicaciones ? `<div class="sub">“${esc(c.indicaciones)}”</div>` : ''}
       ${a && diaAgenda === 18 ? `<div class="acciones"><button type="button" class="btn pri" data-a="avanzar" data-id="${c.id}" data-e="${a[0]}">${a[1]}</button>${c.estado === 'CONFIRMADA' ? `<button type="button" class="btn" data-a="avanzar" data-id="${c.id}" data-e="NO_ASISTIO">No asistió</button>` : ''}</div>` : ''}
@@ -535,16 +570,17 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
       S.mascotas.push({ id: siguienteId++, nombre: n, raza: r, tamano: t, edad: 1 }); sel = {}; vista = 'mascotas'; avisar(`${esc(n)} quedó registrada.`);
     },
     selMascota(t) { sel.mascota = +t.dataset.id; sel.servicios = []; sel.dia = null; sel.franja = null; },
-    selServicio(t) { const id = +t.dataset.id, s = sel.servicios || []; sel.servicios = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; sel.franja = null; },
+    selServicio(t) { const id = +t.dataset.id, s = sel.servicios || []; sel.servicios = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; sel.dia = null; sel.franja = null; },
+    selSede(t) { sel.sede = t.dataset.id; sel.dia = null; sel.franja = null; },
     selDia(t) { sel.dia = +t.dataset.d; sel.franja = null; },
     selFranja(t) { sel.franja = t.dataset.k; },
     pasoSig() { if (sel.paso === 4) sel.indicaciones = document.getElementById('a-ind').value; sel.paso = (sel.paso || 1) + 1; },
     pasoAtras() { if (sel.paso === 4) sel.indicaciones = document.getElementById('a-ind').value; sel.paso -= 1; },
     confirmar() {
       const masc = S.mascotas.find((m) => m.id === sel.mascota), servs = SERVICIOS.filter((s) => sel.servicios.includes(s.id));
-      const g = sel.franja.slice(0, -5), h = sel.franja.slice(-5), ini = new Date(2027, 0, sel.dia, +h.slice(0, 2), +h.slice(3));
+      const h = sel.franja, ini = new Date(2027, 0, sel.dia, +h.slice(0, 2), +h.slice(3));
       const c = { id: siguienteId++, codigo: 'PS-7K3M', mascota: masc.nombre, mascotaId: masc.id, duenio: 'Laura Gómez', tel: masc.tel, tamano: masc.tamano, raza: masc.raza, vacunaVencida: masc.vacunaVencida,
-        groomer: g, servicios: servs.map((s) => s.nombre), inicio: ini, min: servs.reduce((a, s) => a + s.t[masc.tamano][0], 0),
+        sede: sel.sede, servicios: servs.map((s) => s.nombre), inicio: ini, min: servs.reduce((a, s) => a + s.t[masc.tamano][0], 0),
         valor: servs.reduce((a, s) => a + s.t[masc.tamano][1], 0), estado: 'CONFIRMADA', propia: true, indicaciones: sel.indicaciones || '' };
       S.citas.push(c); sel = { creada: c.id }; vista = 'agendar-ok';
     },
@@ -552,6 +588,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
     cerrarHoja(t, e) { if (e.target === t) hoja = null; },
     cancelar(t) { S.citas.find((c) => c.id === +t.dataset.id).estado = 'CANCELADA'; hoja = null; avisar('Cita cancelada. La franja quedó libre.'); },
     diaAg(t) { diaAgenda = +t.dataset.d; },
+    sedeAg(t) { sedeAgenda = t.dataset.id; },
     buscar() {},
     ficha(t) { sel.ficha = +t.dataset.id; sel.volver = vista === 'buscar' ? 'buscar' : 'agenda'; vista = 'ficha'; },
     avanzar(t) {
@@ -559,6 +596,7 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
       c.estado = e;
       if (e === 'LISTA_PARA_RECOGER') { c.listaDesde = HOY; c.avisos = 1; avisar(`Aviso enviado por WhatsApp a ${c.duenio}: ${c.mascota} está lista.`); }
       else if (e === 'ENTREGADA') avisar(`${c.mascota} entregada. Se canceló el segundo aviso.`);
+      else if (e === 'EN_ATENCION') { c.atendio = 'Ana'; avisar(`Servicio de ${c.mascota} iniciado. Lo atiende Ana (usuario actual).`); }
       else if (e === 'RECIBIDA') avisar(`Llegada de ${c.mascota} registrada a las ${hhmm(HOY)}.`);
       else if (e === 'NO_ASISTIO') avisar(`${c.mascota} marcada como no asistió. Puedes avisar a otros clientes en “Por recoger”.`);
     },
@@ -570,11 +608,19 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord
 
   $app.addEventListener('click', (e) => {
     const t = e.target.closest('[data-a]');
-    if (!t || t.dataset.a === 'buscar' || t.dataset.a === 'pol') return;
+    if (!t || ['buscar', 'pol', 'asig'].includes(t.dataset.a)) return;
     if (t.dataset.a === 'cerrarHoja' && e.target !== t) return;
     A[t.dataset.a](t, e); pintar();
   });
-  $app.addEventListener('change', (e) => { if (e.target.dataset.a === 'pol') { A.pol(e.target); pintar(); } });
+  $app.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.dataset.a === 'pol') { A.pol(t); pintar(); }
+    if (t.dataset.a === 'asig') {
+      S.asig[t.dataset.t][t.dataset.d] = t.value;
+      avisar(`${t.dataset.t} el ${DIAS_LARGOS[t.dataset.d].toLowerCase()}: ${t.value ? sedeDe(t.value).nombre : 'descansa'}. La disponibilidad se actualizó.`);
+      pintar();
+    }
+  });
   $app.addEventListener('input', (e) => {
     if (e.target.dataset.a !== 'buscar') return;
     sel.q = e.target.value; const pos = e.target.selectionStart; pintar();

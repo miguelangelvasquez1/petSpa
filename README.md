@@ -29,7 +29,7 @@ petSpa/
 │   │   ├── auth/            registro, login JWT, recuperación de contraseña
 │   │   ├── clientes/        propietarios, mascotas, alertas, historial
 │   │   ├── servicios/       catálogo y tarifas por tamaño
-│   │   ├── agenda/          groomers, horarios, bloqueos, disponibilidad
+│   │   ├── agenda/          sedes, horario de sede, asignación de trabajadores, capacidad
 │   │   ├── citas/           reservas, estados, check-in, recogidas
 │   │   ├── notificaciones/  outbox, plantillas, WhatsApp
 │   │   ├── configuracion/   parámetros del negocio

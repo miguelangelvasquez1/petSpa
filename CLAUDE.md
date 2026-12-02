@@ -18,8 +18,16 @@ no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81
 - Backend `backend/`: Java 21, Spring Boot 4.2, Maven, paquete `co.petspa`, módulos por dominio
   (auth, clientes, servicios, agenda, citas, notificaciones, configuracion, reportes, compartido), cada uno con
   `web`, `servicio`, `dominio`, `repositorio`. Errores con `ProblemDetail` (RFC 9457). Zona `America/Bogota`.
-- BD: PostgreSQL 17 + Flyway (`db/migration`, **nunca editar una migración ya aplicada**). Las citas cruzadas se impiden con
-  `EXCLUDE USING gist` (btree_gist), y la violación (SQLSTATE 23P01) se traduce a HTTP 409.
+- BD: PostgreSQL 17 + Flyway (`db/migration`, **nunca editar una migración ya aplicada**).
+- **Sedes y capacidad (cambio del 02/12/2026; manda sobre el MER y la API de Notion donde difieran):**
+  - El cliente elige **sede**, ve solo los días en que esa sede atiende y tiene capacidad, y elige la hora. **No elige trabajador.**
+  - No hay horario por trabajador. Las tablas son `sede`, `horario_sede` (día y horas), `asignacion_trabajador`
+    (trabajador × día de la semana → sede, `UNIQUE (groomer_id, dia_semana)`) y `ausencia` (trabajador y fecha). Ya no existe la tabla `bloqueo`.
+  - Capacidad(sede, fecha) = trabajadores asignados ese día menos los ausentes. Es el número de mascotas que se atienden a la vez.
+  - `cita.sede_id` es obligatorio y `cita.groomer_id` es opcional (se llena al pasar a EN_ATENCION).
+  - El cruce se evita por capacidad: `pg_advisory_xact_lock(sede, fecha)`, se vuelve a contar y, si la franja está llena, 409 `FRANJA_NO_DISPONIBLE`.
+    Ya no se usa `EXCLUDE` por groomer.
+  - Detalle en `backend/src/main/java/co/petspa/agenda/package-info.java` y `citas/package-info.java`.
 - Frontend `frontend/`: React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, React Hook Form + Zod; lint con oxlint.
 - WhatsApp: Meta Cloud API detrás de la interfaz `CanalMensajeria` (CLOUD_API | MANUAL wa.me | LOG). Por ahora se usa el **número de prueba de Meta**.
 - Avisos programados: patrón outbox en la tabla `notificacion` + `POST /api/v1/internal/tareas/ejecutar` (cron externo cada 5 min).
@@ -59,7 +67,7 @@ confirmar con fetch antes de editar. Las consultas SQL tienen un límite compart
 
 ## Sprints (Fase 4)
 1. 13 pts: auth por roles, CRUD de clientes y mascotas, catálogo de servicios (migración V1).
-2. 19 pts: horarios de groomers, disponibilidad, reserva con indicaciones y validación de cruce (V2).
+2. 19 pts: sedes, horario de sedes, asignación de trabajadores por día, disponibilidad por capacidad y reserva con indicaciones (V2).
 3. 26 pts: agenda, estados, notificaciones y WhatsApp (V3).
 4. 23 pts: administración, reportes y pulido (V4).
 

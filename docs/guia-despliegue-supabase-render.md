@@ -56,10 +56,10 @@ Render se conecta a internet solo por IPv4 y la conexión directa de Supabase es
 > ❌ No uses el **Transaction pooler** (puerto 6543): rompe las sentencias preparadas de JDBC y las migraciones.
 > ❌ No uses **Direct connection**: es IPv6 y Render no la alcanza (salvo el complemento IPv4, que es de pago).
 
-### 1.3 Extensión `btree_gist`
+### 1.3 Extensiones
 
-La restricción que impide citas cruzadas (REQ-13) necesita `btree_gist`. La crea la migración Flyway V2
-(Sprint 2). Si prefieres activarla a mano: **Database → Extensions → btree_gist → Enable** (schema `extensions`).
+No se necesita ninguna extensión adicional. El control de capacidad por sede (REQ-13) usa
+`pg_advisory_xact_lock`, que viene incluido en PostgreSQL.
 
 ### 1.4 Almacenamiento de fotos y carnets
 
