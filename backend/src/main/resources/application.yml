@@ -38,6 +38,9 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      enabled: false   # un SMTP caído o sin credenciales no debe tumbar el health check de Render
 
 springdoc:
   api-docs:
