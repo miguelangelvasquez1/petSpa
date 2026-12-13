@@ -11,6 +11,7 @@ const MENU: Record<Rol, { a: string; icono: string; texto: string }[]> = {
   GROOMER: [{ a: '/clientes', icono: '👥', texto: 'Clientes' }],
   ADMIN: [
     { a: '/admin/servicios', icono: '✂️', texto: 'Servicios' },
+    { a: '/admin/sedes', icono: '📍', texto: 'Sedes' },
     { a: '/clientes', icono: '👥', texto: 'Clientes' },
   ],
 }

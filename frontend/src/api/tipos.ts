@@ -82,3 +82,54 @@ export interface DatosServicio {
   descripcion: string | null
   tarifas: { tamano: Tamano; duracionMin: number; valor: number }[]
 }
+
+/** 1 = lunes … 7 = domingo. */
+export type DiaSemana = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+/** Horas como "HH:mm" o "HH:mm:ss". */
+export interface Horario {
+  diaSemana: DiaSemana
+  horaApertura: string
+  horaCierre: string
+}
+
+export interface Sede {
+  id: number
+  nombre: string
+  direccion: string
+  activa: boolean
+  horarios: Horario[]
+}
+
+export interface DatosSede {
+  nombre: string
+  direccion: string
+}
+
+/** `email` y `esAdmin` solo los recibe el administrador. */
+export interface Trabajador {
+  id: number
+  nombre: string
+  activo: boolean
+  email?: string
+  esAdmin?: boolean
+}
+
+export interface DatosTrabajador {
+  nombre: string
+  email: string
+  passwordInicial: string | null
+}
+
+export interface Asignacion {
+  groomerId: number
+  diaSemana: DiaSemana
+  sedeId: number
+}
+
+export interface Ausencia {
+  id: number
+  groomerId: number
+  groomerNombre: string
+  fecha: string
+}

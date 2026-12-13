@@ -39,6 +39,11 @@ public class Usuario extends EntidadAuditable {
         this.passwordHash = nuevoHash;
     }
 
+    /** Una cuenta inactiva no puede iniciar sesión. */
+    public void cambiarActivo(boolean activo) {
+        this.activo = activo;
+    }
+
     public Long getId() {
         return id;
     }

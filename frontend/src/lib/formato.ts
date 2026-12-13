@@ -1,4 +1,4 @@
-import type { Tamano } from '../api/tipos'
+import type { DiaSemana, Tamano } from '../api/tipos'
 
 export const TAMANOS: { valor: Tamano; texto: string }[] = [
   { valor: 'PEQUENO', texto: 'Pequeño' },
@@ -36,3 +36,16 @@ export function telefonoE164(texto: string): string | null {
 }
 
 export const telefonoLegible = (e164: string) => e164.replace(/^\+57(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3')
+
+export const DIAS: { valor: DiaSemana; corto: string; largo: string }[] = [
+  { valor: 1, corto: 'Lun', largo: 'Lunes' },
+  { valor: 2, corto: 'Mar', largo: 'Martes' },
+  { valor: 3, corto: 'Mié', largo: 'Miércoles' },
+  { valor: 4, corto: 'Jue', largo: 'Jueves' },
+  { valor: 5, corto: 'Vie', largo: 'Viernes' },
+  { valor: 6, corto: 'Sáb', largo: 'Sábado' },
+  { valor: 7, corto: 'Dom', largo: 'Domingo' },
+]
+
+/** "08:00:00" → "08:00". */
+export const hora = (texto: string) => texto.slice(0, 5)

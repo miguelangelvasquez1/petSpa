@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router'
+import { FormularioSede } from './features/admin/FormularioSede'
 import { FormularioServicio } from './features/admin/FormularioServicio'
 import { ListaServicios } from './features/admin/ListaServicios'
+import { Sedes } from './features/admin/Sedes'
 import { Ingresar } from './features/auth/Ingresar'
 import { PoliticaDatos } from './features/auth/PoliticaDatos'
 import { Recuperar } from './features/auth/Recuperar'
@@ -47,6 +49,8 @@ export default function App() {
           <Route element={<Protegida roles={['ADMIN']} />}>
             <Route path="/admin/servicios" element={<ListaServicios />} />
             <Route path="/admin/servicios/:id" element={<FormularioServicio />} />
+            <Route path="/admin/sedes" element={<Sedes />} />
+            <Route path="/admin/sedes/:id" element={<FormularioSede />} />
           </Route>
         </Route>
       </Route>

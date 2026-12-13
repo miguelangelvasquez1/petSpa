@@ -14,6 +14,8 @@ public enum CodigoError {
     CORREO_YA_REGISTRADO(HttpStatus.CONFLICT, "El correo ya está registrado"),
     TELEFONO_YA_REGISTRADO(HttpStatus.CONFLICT, "El celular ya está registrado"),
     SERVICIO_DUPLICADO(HttpStatus.CONFLICT, "Ya existe un servicio con ese nombre"),
+    SEDE_DUPLICADA(HttpStatus.CONFLICT, "Ya existe una sede con ese nombre"),
+    SEDE_NO_ATIENDE(HttpStatus.CONFLICT, "La sede no atiende ese día"),
     CONFLICTO(HttpStatus.CONFLICT, "Los datos chocan con un registro existente"),
     ARCHIVO_MUY_GRANDE(HttpStatus.CONTENT_TOO_LARGE, "La imagen es muy pesada"),
     DEMASIADOS_INTENTOS(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos"),

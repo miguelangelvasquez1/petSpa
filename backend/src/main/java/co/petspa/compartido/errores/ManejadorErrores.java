@@ -29,7 +29,8 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
     private static final Map<String, CodigoError> POR_RESTRICCION = Map.of(
             "uk_usuario_email", CodigoError.CORREO_YA_REGISTRADO,
             "uk_cliente_telefono", CodigoError.TELEFONO_YA_REGISTRADO,
-            "uk_servicio_nombre", CodigoError.SERVICIO_DUPLICADO);
+            "uk_servicio_nombre", CodigoError.SERVICIO_DUPLICADO,
+            "uk_sede_nombre", CodigoError.SEDE_DUPLICADA);
 
     record ErrorCampo(String campo, String mensaje) {
     }

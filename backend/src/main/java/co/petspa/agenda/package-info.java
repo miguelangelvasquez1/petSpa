@@ -18,6 +18,8 @@
  * intervalo de 30 min el número de citas activas de la sede es menor que la capacidad. El cliente no
  * elige trabajador; los días sin capacidad no se ofrecen.
  *
- * <p>Se implementa en la Fase 4 (Sprint 2).
+ * <p>Implementado en el Sprint 2 (migración V2). {@code CapacidadServicio} expone la capacidad y el horario de una
+ * sede en una fecha para el cálculo de disponibilidad del módulo citas. Los trabajadores los crea el ADMIN
+ * ({@code POST /groomers}); si el correo ya es de un ADMIN, se le agrega el perfil de trabajador.
  */
 package co.petspa.agenda;

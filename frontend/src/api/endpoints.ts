@@ -1,6 +1,7 @@
 import { http } from './http'
 import type {
-  Cliente, DatosCliente, DatosMascota, DatosPerfil, DatosServicio, Mascota, Pagina, Perfil, Servicio, Sesion,
+  Asignacion, Ausencia, Cliente, DatosCliente, DatosMascota, DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana,
+  Horario, Mascota, Pagina, Perfil, Sede, Servicio, Sesion, Trabajador,
 } from './tipos'
 
 export interface DatosRegistro {
@@ -49,4 +50,23 @@ export const api = {
   crearServicio: (datos: DatosServicio) => http.post<Servicio>('/servicios', datos),
   guardarServicio: (id: number, datos: DatosServicio) => http.put<Servicio>(`/servicios/${id}`, datos),
   cambiarEstadoServicio: (id: number, activo: boolean) => http.patch<Servicio>(`/servicios/${id}/estado`, { activo }),
+
+  sedes: (incluirInactivas = false) =>
+    http.get<Sede[]>(`/sedes${incluirInactivas ? '?incluirInactivas=true' : ''}`),
+  crearSede: (datos: DatosSede) => http.post<Sede>('/sedes', datos),
+  guardarSede: (id: number, datos: DatosSede) => http.put<Sede>(`/sedes/${id}`, datos),
+  cambiarEstadoSede: (id: number, activo: boolean) => http.patch<Sede>(`/sedes/${id}/estado`, { activo }),
+  guardarHorarios: (id: number, horarios: Horario[]) => http.put<Sede>(`/sedes/${id}/horarios`, { horarios }),
+
+  trabajadores: () => http.get<Trabajador[]>('/groomers'),
+  crearTrabajador: (datos: DatosTrabajador) => http.post<Trabajador>('/groomers', datos),
+  cambiarEstadoTrabajador: (id: number, activo: boolean) => http.patch<Trabajador>(`/groomers/${id}/estado`, { activo }),
+  asignaciones: () => http.get<Asignacion[]>('/asignaciones'),
+  /** Los días que no vengan quedan de descanso. */
+  guardarSemana: (groomerId: number, dias: { diaSemana: DiaSemana; sedeId: number }[]) =>
+    http.put<Asignacion[]>(`/groomers/${groomerId}/asignaciones`, { dias }),
+
+  ausencias: () => http.get<Ausencia[]>('/ausencias'),
+  registrarAusencia: (groomerId: number, fecha: string) => http.post<Ausencia>('/ausencias', { groomerId, fecha }),
+  eliminarAusencia: (id: number) => http.enviar('DELETE', `/ausencias/${id}`),
 }

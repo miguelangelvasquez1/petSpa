@@ -109,7 +109,7 @@ erDiagram
 
 Migraciones previstas: **V1** usuario, cliente, mascota, servicio, tarifa_servicio, token_recuperacion (S1) · **V2** sede, horario_sede,
 groomer, asignacion_trabajador, ausencia, cita, cita_servicio (S2) · **V3** observacion, plantilla_mensaje, notificacion, parametro (S3) · **V4** índices de reportes (S4).
-V1 ya está escrita. Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
+V1 y V2 ya están escritas (V2 incluye `cita` y `cita_servicio` para HU-5). Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
 
 ## 5. Estados de la cita
 
@@ -133,7 +133,7 @@ a otros clientes del día (`ADELANTAR_CITA`).
 
 Errores en `ProblemDetail` (RFC 9457) con `codigo` estable: `VALIDACION` 400, `NO_AUTENTICADO` 401, `SIN_PERMISO` 403, `NO_ENCONTRADO` 404 (también para recursos ajenos),
 `FRANJA_NO_DISPONIBLE` y `TRANSICION_INVALIDA` 409, `FUERA_DE_PLAZO_CANCELACION`, `MASCOTA_NO_ADMITIDA`, `CARNET_VENCIDO`, `PARAMETRO_PENDIENTE` 422, `ERROR_INTERNO` 500.
-Sprint 1 agregó `CREDENCIALES_INVALIDAS` 401, `TOKEN_INVALIDO` 400, `CORREO_YA_REGISTRADO`, `TELEFONO_YA_REGISTRADO`, `SERVICIO_DUPLICADO` y `CONFLICTO` 409, `ARCHIVO_MUY_GRANDE` 413 y `DEMASIADOS_INTENTOS` 429; los de `VALIDACION` traen `errores: [{campo, mensaje}]`.
+Sprint 2 agregó `SEDE_DUPLICADA` y `SEDE_NO_ATIENDE` 409 (asignar a una sede el día que no atiende, o cerrar un día con trabajadores asignados). Sprint 1 agregó `CREDENCIALES_INVALIDAS` 401, `TOKEN_INVALIDO` 400, `CORREO_YA_REGISTRADO`, `TELEFONO_YA_REGISTRADO`, `SERVICIO_DUPLICADO` y `CONFLICTO` 409, `ARCHIVO_MUY_GRANDE` 413 y `DEMASIADOS_INTENTOS` 429; los de `VALIDACION` traen `errores: [{campo, mensaje}]`.
 Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&size=&sort=`; cambios de estado con `POST /citas/{id}/transiciones`.
 
 | Módulo (sprint) | Endpoints |
@@ -141,7 +141,7 @@ Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&
 | auth (S1) | `POST /auth/registro` (exige `aceptaPolitica`), `/auth/login`, `/auth/recuperar` (siempre 204), `/auth/restablecer`, `GET /auth/yo` |
 | clientes y mascotas (S1, S3) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas`, `/mascotas/{id}/historial`, `POST /mascotas/{id}/observaciones` |
 | servicios (S1) | `GET /servicios` (público), `POST/PUT /servicios`, `PATCH /servicios/{id}/estado` |
-| agenda (S2) | `GET /sedes`, `POST/PUT /sedes`, `GET/PUT /sedes/{id}/horarios`, `GET/PUT /sedes/{id}/asignaciones`, `GET/POST /ausencias`, `DELETE /ausencias/{id}`, `GET /groomers` (interno) |
+| agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias`, `DELETE /ausencias/{id}` |
 | disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con atención y capacidad), `POST /citas`, `GET /citas?desde=&hasta=&sedeId=&estado=`, `GET /citas/{id}`, `GET /citas/buscar?q=`, `POST /citas/{id}/reprogramar`, `/cancelar`, `/transiciones`, `GET /citas/pendientes-recoger`, `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
 | notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros`, `GET/PUT /plantillas/{tipo}` |
 | reportes (S4) | `GET /reportes/citas?desde=&hasta=&formato=json\|csv` |
@@ -158,7 +158,7 @@ Por ahora se usa el **número de prueba de Meta**. Patrón *outbox*: se escribe 
 ## 8. Código y comandos
 
 - Backend `backend/`: Java 21, Spring Boot 4.2, Maven, paquete `co.petspa`, módulos `auth`, `clientes`, `servicios`, `agenda`, `citas`, `notificaciones`,
-  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; los demás solo tienen el `package-info.java` con su diseño.
+  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementa `agenda` (HU-4 hecha) y `citas`. Los demás solo tienen el `package-info.java` con su diseño.
 - Frontend `frontend/`: React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, React Hook Form + Zod; lint con oxlint. Carpetas `api`, `components`, `features/{auth,clientes,mascotas,citas,agenda,admin}`, `lib`, `routes`.
 - Local: `docker compose up -d` (PostgreSQL :5432 y Mailpit :8025). Backend: `cd backend && ./mvnw verify` / `./mvnw spring-boot:run`. Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`.
 - Git: solo dos ramas, `main` producción (único entorno desplegado) y `develop` rama de trabajo. No se crean ramas `feature/*`: commit directo en `develop` y merge a `main` con CI en verde; commits convencionales en español con el código de la HU.
