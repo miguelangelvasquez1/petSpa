@@ -1,9 +1,56 @@
-// Pantalla provisional del esqueleto (Fase 3). Las rutas y pantallas reales se construyen en la Fase 4.
+import { Route, Routes } from 'react-router'
+import { FormularioServicio } from './features/admin/FormularioServicio'
+import { ListaServicios } from './features/admin/ListaServicios'
+import { Ingresar } from './features/auth/Ingresar'
+import { PoliticaDatos } from './features/auth/PoliticaDatos'
+import { Recuperar } from './features/auth/Recuperar'
+import { Registro } from './features/auth/Registro'
+import { Restablecer } from './features/auth/Restablecer'
+import { FichaCliente } from './features/clientes/FichaCliente'
+import { ClienteNuevo, EditarCliente } from './features/clientes/FormularioCliente'
+import { Inicio } from './features/clientes/Inicio'
+import { ListaClientes } from './features/clientes/ListaClientes'
+import { MiPerfil } from './features/clientes/MiPerfil'
+import { FichaMascota } from './features/mascotas/FichaMascota'
+import { EditarMascota, MascotaNueva } from './features/mascotas/FormularioMascota'
+import { MisMascotas } from './features/mascotas/MisMascotas'
+import { Estructura } from './routes/Estructura'
+import { IrAlInicio, Protegida, SoloSinSesion } from './routes/proteccion'
+
 export default function App() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-2xl font-semibold text-primario">🐾 PetSpa</h1>
-      <p className="text-slate-600">Sistema de agendamiento de citas. En construcción.</p>
-    </main>
+    <Routes>
+      <Route element={<SoloSinSesion />}>
+        <Route path="/ingresar" element={<Ingresar />} />
+        <Route path="/registro" element={<Registro />} />
+        <Route path="/recuperar" element={<Recuperar />} />
+      </Route>
+      <Route path="/restablecer" element={<Restablecer />} />
+      <Route path="/politica-de-datos" element={<PoliticaDatos />} />
+
+      <Route element={<Protegida roles={['CLIENTE', 'GROOMER', 'ADMIN']} />}>
+        <Route element={<Estructura />}>
+          <Route path="/mascotas/nueva" element={<MascotaNueva />} />
+          <Route path="/mascotas/:id" element={<FichaMascota />} />
+          <Route path="/mascotas/:id/editar" element={<EditarMascota />} />
+          <Route element={<Protegida roles={['CLIENTE']} />}>
+            <Route path="/inicio" element={<Inicio />} />
+            <Route path="/mascotas" element={<MisMascotas />} />
+            <Route path="/perfil" element={<MiPerfil />} />
+          </Route>
+          <Route element={<Protegida roles={['GROOMER', 'ADMIN']} />}>
+            <Route path="/clientes" element={<ListaClientes />} />
+            <Route path="/clientes/nuevo" element={<ClienteNuevo />} />
+            <Route path="/clientes/:id" element={<FichaCliente />} />
+            <Route path="/clientes/:id/editar" element={<EditarCliente />} />
+          </Route>
+          <Route element={<Protegida roles={['ADMIN']} />}>
+            <Route path="/admin/servicios" element={<ListaServicios />} />
+            <Route path="/admin/servicios/:id" element={<FormularioServicio />} />
+          </Route>
+        </Route>
+      </Route>
+      <Route path="*" element={<IrAlInicio />} />
+    </Routes>
   )
 }

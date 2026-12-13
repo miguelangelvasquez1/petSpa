@@ -23,6 +23,16 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         value: https://petspa-web.onrender.com
+      - key: FRONTEND_URL
+        value: https://petspa-web.onrender.com
+      - key: CABECERA_IP          # IP real del cliente, para el límite de intentos
+        value: CF-Connecting-IP
+      - key: ADMIN_EMAIL          # crea el primer administrador; se puede borrar después
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MAIL_FROM            # remitente verificado en Brevo
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_USERNAME
@@ -69,7 +79,7 @@ services:
         value: DENY
     envVars:
       - key: VITE_API_URL
-        value: https://petspa-api.onrender.com/api/v1
+        value: https://petspa-api-c1dm.onrender.com/api/v1
 
   # ---------- Staging (rama develop) ----------
   # Comparte las 750 h gratuitas del workspace con producción: staging NO se mantiene
@@ -96,6 +106,26 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         value: https://petspa-web-staging.onrender.com
+      - key: FRONTEND_URL
+        value: https://petspa-web-staging.onrender.com
+      - key: CABECERA_IP          # IP real del cliente, para el límite de intentos
+        value: CF-Connecting-IP
+      - key: ADMIN_EMAIL          # crea el primer administrador; se puede borrar después
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: MAIL_FROM            # remitente verificado en Brevo
+        sync: false
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
       - key: WHATSAPP_CANAL
         value: LOG
       - key: DATABASE_URL

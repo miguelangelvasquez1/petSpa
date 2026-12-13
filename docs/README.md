@@ -21,6 +21,7 @@ La fuente de verdad de la documentación es **Notion** (espacio del proyecto Pet
 
 | Documento | Para qué |
 | --- | --- |
+| [contexto-proyecto.md](contexto-proyecto.md) | Dominio, modelo de datos, reglas, API y decisiones vigentes para sesiones de desarrollo |
 | [guia-despliegue-supabase-render.md](guia-despliegue-supabase-render.md) | Configurar Supabase, Render, respaldos, cron, correo y WhatsApp (todo gratuito) |
 | [prototipo/prototipo-petspa.html](prototipo/prototipo-petspa.html) | Prototipo navegable para la prueba de usabilidad (abrir en el navegador) |
 

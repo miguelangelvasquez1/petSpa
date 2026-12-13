@@ -116,13 +116,26 @@ El archivo [`render.yaml`](../render.yaml) define 4 servicios gratuitos:
 Si Render asigna otro nombre porque `petspa-api` ya existe, actualiza `CORS_ORIGINS` y `VITE_API_URL`
 en `render.yaml` con las URL reales y vuelve a sincronizar el Blueprint.
 
-### 2.3 Despliegue continuo
+### 2.3 Variables que se agregaron en el Sprint 1
+
+Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya existe: agrégalas a mano en
+**Environment** de `petspa-api` y `petspa-api-staging`.
+
+| Variable | Para qué |
+| --- | --- |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Crean el primer administrador si no existe ninguno. Bórralas después del primer arranque |
+| `MAIL_FROM` | Remitente de los correos (verificado en Brevo) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Fotos y carnets. Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue** |
+| `FRONTEND_URL` | Enlaces de los correos (ya tiene valor en `render.yaml`) |
+| `CABECERA_IP` | Cabecera con la IP real del cliente, para el límite de 5 intentos por minuto |
+
+### 2.4 Despliegue continuo
 
 - Cada *merge* a `develop` despliega staging; cada *merge* a `main` despliega producción.
 - `buildFilter` evita reconstruir la API cuando solo cambia el frontend, y al revés.
 - Si un build falla, Render mantiene la versión anterior en línea.
 
-### 2.4 Cosas a tener en cuenta del plan gratuito
+### 2.5 Cosas a tener en cuenta del plan gratuito
 
 - **Se duerme a los 15 min sin tráfico** y tarda hasta ≈ 1 min en despertar. Producción se mantiene
   despierta con cron-job.org (sección 4). Staging se deja dormir.
@@ -184,7 +197,8 @@ para mantener despierta la API.
 2. **Senders, Domains & Dedicated IPs → Senders → Add a sender** con el correo del negocio y verifícalo.
 3. **SMTP & API → SMTP → Generate a new SMTP key**.
 4. En Render (`petspa-api`): `MAIL_HOST=smtp-relay.brevo.com`, `MAIL_PORT=587`,
-   `MAIL_USERNAME` = el *login* SMTP que muestra Brevo y `MAIL_PASSWORD` = la clave SMTP.
+   `MAIL_USERNAME` = el *login* SMTP que muestra Brevo, `MAIL_PASSWORD` = la clave SMTP y
+   `MAIL_FROM` = el remitente verificado en el paso 2.
 
 En local no hace falta: Mailpit (`docker compose up -d`) captura los correos en <http://localhost:8025>.
 

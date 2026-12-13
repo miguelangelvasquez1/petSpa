@@ -10,3 +10,11 @@ spring:
 logging:
   level:
     co.petspa: DEBUG
+
+# Solo para desarrollo y pruebas locales: estos valores no se usan en staging ni en producción.
+petspa:
+  jwt:
+    secreto: secreto-solo-para-desarrollo-local-0123456789
+  admin-inicial:
+    email: admin@petspa.local
+    password: admin-local-2027

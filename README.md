@@ -3,8 +3,7 @@
 Aplicación web para que los clientes agenden servicios de peluquería para sus perros, que los groomers
 gestionen la agenda del día y que los avisos (confirmación, recordatorio, "mascota lista") lleguen por WhatsApp.
 
-> **Estado:** Fase 3 (Diseño). El repositorio contiene solo el esqueleto del proyecto; las funcionalidades
-> se desarrollan en la Fase 4 (4 sprints, enero–marzo 2027).
+> **Estado:** Fase 4 (Desarrollo). Sprint 1 implementado: cuentas y roles, clientes y mascotas, y catálogo de servicios.
 >
 > La documentación funcional y de diseño (ERS, HU, casos de uso, arquitectura, ADR, modelo de datos,
 > API, wireframes) vive en **Notion**. Ver [docs/README.md](docs/README.md).
@@ -84,6 +83,8 @@ npm run dev
 | http://localhost:8080/swagger-ui.html | Documentación interactiva de la API |
 | http://localhost:8025 | Correos de prueba (Mailpit) |
 
+Administrador local (lo crea el perfil `dev` en el primer arranque): `admin@petspa.local` / `admin-local-2027`.
+
 ## Pruebas y calidad
 
 ```bash
@@ -95,8 +96,8 @@ El workflow [`ci.yml`](.github/workflows/ci.yml) ejecuta lo mismo en cada push y
 
 ## Flujo de trabajo (Git)
 
-- `main`: producción. `develop`: staging. Ramas de trabajo: `feature/HU-05-agendar-cita`, `fix/BUG-12-...`.
-- Un PR por HU hacia `develop`, con CI en verde y la checklist de la DoD (plantilla de PR).
+- Solo dos ramas: `main` = producción (único entorno desplegado) y `develop` = rama de trabajo. **No se crean ramas `feature/*`**:
+  se hace commit directo en `develop` y, con CI en verde, se hace merge de `develop` a `main`.
 - Commits con [Conventional Commits](https://www.conventionalcommits.org/es/): `feat(citas): HU-05 reserva con validación de cruce`.
 - Las migraciones Flyway ya aplicadas **no se editan**; los cambios van en una nueva versión.
 

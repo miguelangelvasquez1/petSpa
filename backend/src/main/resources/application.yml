@@ -15,6 +15,10 @@ spring:
     locations: classpath:db/migration
   jackson:
     time-zone: America/Bogota
+    factory:
+      constraints:
+        read:
+          max-document-length: 65536   # 64 KB por cuerpo JSON
   servlet:
     multipart:
       max-file-size: 5MB
@@ -48,9 +52,20 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 
-# Propiedades propias de PetSpa (se usan desde la Fase 4)
+# Propiedades propias de PetSpa
 petspa:
   zona-horaria: America/Bogota
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}   # para los enlaces de los correos
+  correo:
+    remitente: ${MAIL_FROM:no-responder@petspa.local}
+  politica-datos:
+    version: "0.1"             # se guarda con cada autorización; subirla al cambiar el texto de la política
+  admin-inicial:               # crea el primer ADMIN si no existe ninguno
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  limite-intentos:
+    por-minuto: 5              # por IP, en login y recuperación de contraseña
+    cabecera-ip: ${CABECERA_IP:}   # cabecera con la IP real si hay un proxy delante
   cors:
     origenes-permitidos: ${CORS_ORIGINS:http://localhost:5173}
   jwt:
@@ -68,3 +83,4 @@ petspa:
     supabase-url: ${SUPABASE_URL:}
     supabase-service-key: ${SUPABASE_SERVICE_KEY:}
     bucket: ${SUPABASE_BUCKET:petspa-privado}
+    ruta-local: ${java.io.tmpdir}/petspa-archivos   # solo si no hay Supabase

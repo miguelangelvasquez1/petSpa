@@ -3,6 +3,8 @@
 Sistema de agendamiento de citas para una peluquería canina. Proyecto de una sola persona (Miguel Vasquez):
 no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81 puntos).
 
+Contexto completo del dominio, modelo de datos, API y reglas vigentes: **`docs/contexto-proyecto.md`** (leerlo al empezar).
+
 ## Reglas de trabajo
 - Responde siempre en **español**.
 - Redacción: **no usar "aprobación"** ni sus variantes en hitos o entregables. Usar "completo", "definitivo" o "vigente".
@@ -39,7 +41,8 @@ no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81
 - Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`.
 
 ## Git
-- `main` = producción, `develop` = staging, ramas `feature/HU-xx-descripcion`; un PR por HU hacia `develop` con CI en verde.
+- Solo dos ramas: `main` = producción y `develop` = staging. **No se crean ramas `feature/*`**: se trabaja y se hace commit directo en `develop`;
+  cuando staging esté en verde (CI y deploy), se hace merge de `develop` a `main`.
 - Conventional Commits en español con el código de la HU: `feat(citas): HU-05 reserva con validación de cruce`.
 
 ## Notion (fuente de verdad de la documentación)

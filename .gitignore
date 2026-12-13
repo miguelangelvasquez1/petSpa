@@ -1,7 +1,6 @@
 # Secretos
 .env
 .env.*
-!.env.example
 
 # Backend (Maven)
 backend/target/
