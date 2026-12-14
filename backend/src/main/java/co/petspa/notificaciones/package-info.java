@@ -1,6 +1,6 @@
 /**
  * Módulo notificaciones: outbox, plantillas, CanalMensajeria (WhatsApp Cloud API, wa.me, log) y webhook
- * (REQ-8, REQ-21, REQ-23, REQ-27; HU-9, HU-12, HU-15).
+ * (REQ-8, REQ-21, REQ-23, REQ-27; HU-9, HU-12, HU-14, HU-15).
  *
  * <ul>
  * <li>{@code ProgramadorAvisos} escucha {@code CitaEvento} y escribe en la tabla {@code notificacion} en la misma
@@ -14,6 +14,9 @@
  * {@code petspa.whatsapp.canal}. Las credenciales están en variables de entorno, nunca en la base de datos.</li>
  * <li>Webhook {@code /webhooks/whatsapp}: verificación (verify token) y estados de entrega firmados con el
  * App Secret.</li>
+ * <li>HU-14 ({@code AvisosAgendados}): ADELANTAR_CITA ofrece la franja de una cita cancelada o con inasistencia y RETRASO
+ * informa los minutos de retraso, a las citas confirmadas posteriores del mismo día y sede. La notificación guarda la
+ * cita de origen y los minutos; sale por el outbox como las demás.</li>
  * </ul>
  */
 package co.petspa.notificaciones;

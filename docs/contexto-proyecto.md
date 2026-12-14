@@ -92,6 +92,8 @@ erDiagram
   cita ||--o{ observacion : "origina"
   cita ||--o{ notificacion : "genera"
   plantilla_mensaje ||--o{ notificacion : "usa"
+  mascota ||--o{ cambio_alerta : "registra"
+  cliente ||--o{ cambio_alerta : "registra"
 ```
 
 | Tabla | Campos clave |
@@ -109,8 +111,9 @@ erDiagram
 | `cita` | codigo (`PS-7K3M`, único, para dictar en el check-in), mascota_id, sede_id, groomer_id (opcional), creada_por, canal (`EN_LINEA`/`WHATSAPP`/`LOCAL`), estado, inicio, fin, indicaciones (≤ 1000), hora_estimada_recogida, hora_llegada, hora_lista, hora_entrega, valor_total, motivo_cancelacion, version (bloqueo optimista) |
 | `cita_servicio` | cita_id, servicio_id, duracion_min y valor congelados al reservar |
 | `observacion` | mascota_id, cita_id (opcional), autor_id, texto (solo personal) |
-| `plantilla_mensaje` | tipo (`CONFIRMACION`, `RECORDATORIO`, `MASCOTA_LISTA`, `SEGUNDO_AVISO`, `ADELANTAR_CITA`), nombre_meta, idioma, texto con `{{n}}`, estado_meta (`BORRADOR`/`EN_REVISION`/`VIGENTE`/`RECHAZADA`) |
-| `notificacion` | cita_id, plantilla_id, tipo, canal (`WHATSAPP`/`EMAIL`/`MANUAL`), destino, estado (`PROGRAMADA`/`ENVIADA`/`ENTREGADA`/`LEIDA`/`FALLIDA`/`CANCELADA`), programada_para, enviada_en, proveedor_msg_id (único), intentos (≤ 3), error |
+| `cambio_alerta` | mascota_id o cliente_id, alerta (`AGRESIVA`/`NO_ADMITIR` de la mascota, `PROPIETARIO_COMPLICADO` del cliente), activa, autor_id, creado_en (HU-18: fecha y autor; solo personal) |
+| `plantilla_mensaje` | tipo (`CONFIRMACION`, `RECORDATORIO`, `MASCOTA_LISTA`, `SEGUNDO_AVISO`, `ADELANTAR_CITA`, `RETRASO`), nombre_meta, idioma, texto con `{{n}}`, estado_meta (`BORRADOR`/`EN_REVISION`/`VIGENTE`/`RECHAZADA`) |
+| `notificacion` | cita_id, plantilla_id, tipo, canal (`WHATSAPP`/`EMAIL`/`MANUAL`), destino, estado (`PROGRAMADA`/`ENVIADA`/`ENTREGADA`/`LEIDA`/`FALLIDA`/`CANCELADA`), programada_para, enviada_en, proveedor_msg_id (único), intentos (≤ 3), error, cita_origen_id y retraso_min (HU-14) |
 | `parametro` | clave (PK), valor (**nulo = pendiente**), tipo (`ENTERO`/`BOOLEANO`/`TEXTO`), editable, descripcion; incluye `ZONA_HORARIA = America/Bogota` (no editable), `ANTICIPACION_MINIMA_MIN = 30` y `DIAS_VISIBLES = 14` |
 | `token_recuperacion` | usuario_id, token_hash (SHA-256, único), expira_en (+30 min), usado_en |
 
@@ -118,8 +121,8 @@ erDiagram
 `notificacion (estado, programada_para) WHERE estado = 'PROGRAMADA'`, `cliente (telefono)`, `mascota (lower(nombre))`.
 
 Migraciones previstas: **V1** usuario, cliente, mascota, servicio, tarifa_servicio, token_recuperacion (S1) · **V2** sede, horario_sede,
-groomer, asignacion_trabajador, ausencia, cita, cita_servicio (S2) · **V3** observacion, plantilla_mensaje, notificacion, parametro (S3) · **V4** índices de reportes (S4).
-V1, V2 y V3 ya están escritas (V2 incluye `cita` y `cita_servicio` para HU-5; V3 siembra las cinco plantillas en `BORRADOR` con un texto de partida que el ADMIN ajusta y registra en Meta). Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
+groomer, asignacion_trabajador, ausencia, cita, cita_servicio (S2) · **V3** observacion, plantilla_mensaje, notificacion, parametro (S3) · **V4** cambio_alerta, plantilla `RETRASO`, columnas de HU-14 en notificacion e índices de reportes (S4).
+V1 a V4 ya están escritas (V2 incluye `cita` y `cita_servicio` para HU-5; V3 siembra las cinco plantillas en `BORRADOR` con un texto de partida que el ADMIN ajusta y registra en Meta). Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
 
 ## 5. Estados de la cita
 
@@ -137,7 +140,7 @@ stateDiagram-v2
 
 Otra combinación responde 409 `TRANSICION_INVALIDA`. Al pasar a `LISTA_PARA_RECOGER` se guarda `hora_lista`, se envía `MASCOTA_LISTA`
 y se programa `SEGUNDO_AVISO` (una sola vez); `ENTREGADA` lo cancela. `CANCELADA` y `NO_ASISTIO` liberan la franja y permiten avisar
-a otros clientes del día (`ADELANTAR_CITA`).
+a otros clientes del día (`ADELANTAR_CITA`, HU-14). Si la atención va tarde, el personal avisa el retraso en minutos (5 a 240) a los siguientes (`RETRASO`).
 
 ## 6. API REST (`/api/v1`, JSON `camelCase`, Bearer JWT)
 
@@ -149,12 +152,12 @@ Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&
 | Módulo (sprint) | Endpoints |
 | --- | --- |
 | auth (S1) | `POST /auth/registro` (exige `aceptaPolitica`), `/auth/login`, `/auth/recuperar` (siempre 204), `/auth/restablecer`, `GET /auth/yo` |
-| clientes y mascotas (S1, S3) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas`, `/mascotas/{id}/historial`, `POST /mascotas/{id}/observaciones` |
+| clientes y mascotas (S1, S4) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas` (`agresiva`, `noAdmitir`; lo que no venga no cambia), `PATCH /clientes/{id}/alertas` (`propietarioComplicado`), `GET /mascotas/{id}/historial` (HU-10: citas no confirmadas de la más reciente a la más antigua, observaciones y cambios de alerta), `POST /mascotas/{id}/observaciones` (`texto`, `citaId` opcional de una cita ya en atención o después). Solo personal |
 | servicios (S1) | `GET /servicios` (público), `POST/PUT /servicios`, `PATCH /servicios/{id}/estado` |
 | agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias`, `DELETE /ausencias/{id}` |
-| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/{id}/disponibilidad?sedeId=&fecha=` (HU-7: excluye la propia cita), `POST /citas/{id}/reprogramar`, `/cancelar` (HU-7), `GET /agenda?fecha=&sedeId=` (HU-8; sin sede, la del trabajador ese día), `GET /citas/buscar?q=&fecha=` (código, mascota, cliente o teléfono), `GET /citas/{id}/ficha` y `POST /citas/{id}/transiciones` (HU-17; ADMIN puede indicar `groomerId` al iniciar), `GET /citas/pendientes-recoger` (S4), `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
+| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/{id}/disponibilidad?sedeId=&fecha=` (HU-7: excluye la propia cita), `POST /citas/{id}/reprogramar`, `/cancelar` (HU-7), `GET /agenda?fecha=&sedeId=` (HU-8; sin sede, la del trabajador ese día), `GET /citas/buscar?q=&fecha=` (código, mascota, cliente o teléfono), `GET /citas/{id}/ficha` y `POST /citas/{id}/transiciones` (HU-17; ADMIN puede indicar `groomerId` al iniciar), `GET /citas/pendientes-recoger?sedeId=` (HU-13: minutos de espera, `venceEn` y `plazoVencido`, nulos sin `PLAZO_RECOGIDA_MIN`), `GET /citas/{id}/clientes-a-avisar?tipo=ADELANTAR_CITA\|RETRASO` y `POST /citas/{id}/avisar-agendados` (`tipo`, `citaIds`, `retrasoMin`; HU-14: confirmadas posteriores del mismo día y sede) |
 | notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros` (PUT solo ADMIN), `GET /condiciones` (tolerancia, plazo de recogida y anticipación para cancelar, para el cliente), `GET /plantillas`, `PUT /plantillas/{tipo}`, `GET /notificaciones/canal` (ADMIN) |
-| reportes (S4) | `GET /reportes/citas?desde=&hasta=&formato=json\|csv` |
+| reportes (S4) | `GET /reportes/citas?desde=&hasta=&sedeId=&formato=csv` (ADMIN; fechas inclusive, máximo 366 días; sin `formato`, JSON). Totales, por estado, por sede y por trabajador. Ingresos estimados = valor de las citas `ENTREGADA`; por realizar = citas en curso |
 | integraciones (sin JWT) | `GET/POST /webhooks/whatsapp` (verify token y firma `X-Hub-Signature-256`), `POST /internal/tareas/ejecutar` (`X-Cron-Token`), `GET /actuator/health` |
 
 Seguridad: CORS solo al dominio del frontend de cada ambiente; 5 intentos por minuto por IP en login y recuperar (Bucket4j); JSON ≤ 64 KB e imágenes ≤ 6 MB.
@@ -175,7 +178,7 @@ Credenciales solo en variables de entorno (`WHATSAPP_CANAL`, `WHATSAPP_TOKEN`, `
 ## 8. Código y comandos
 
 - Backend `backend/`: Java 21, Spring Boot 4.2, Maven, paquete `co.petspa`, módulos `auth`, `clientes`, `servicios`, `agenda`, `citas`, `notificaciones`,
-  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementó `agenda` (HU-4) y `citas` (HU-5, HU-6, HU-16); Sprint 3 agrega estados, reprogramación, cancelación, agenda del día y ficha (`citas`), `configuracion` (parámetros) y `notificaciones` (plantillas, outbox, WhatsApp y webhook). `reportes` solo tiene el `package-info.java` con su diseño.
+  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementó `agenda` (HU-4) y `citas` (HU-5, HU-6, HU-16); Sprint 3 agrega estados, reprogramación, cancelación, agenda del día y ficha (`citas`), `configuracion` (parámetros) y `notificaciones` (plantillas, outbox, WhatsApp y webhook). Sprint 4 agrega historial, observaciones y registro de alertas (HU-10, HU-18), pendientes de recoger (HU-13), avisos a clientes agendados (HU-14, `notificaciones`), alerta de carnet en las fichas (HU-19) y `reportes` (HU-11).
 - Frontend `frontend/`: React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, React Hook Form + Zod; lint con oxlint. Carpetas `api`, `components`, `features/{auth,clientes,mascotas,citas,agenda,admin}`, `lib`, `routes`.
 - Local: `docker compose up -d` (PostgreSQL :5432 y Mailpit :8025). Backend: `cd backend && ./mvnw verify` / `./mvnw spring-boot:run`. Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`.
 - Git: solo dos ramas, `main` producción (único entorno desplegado) y `develop` rama de trabajo. No se crean ramas `feature/*`: commit directo en `develop` y merge a `main` con CI en verde; commits convencionales en español con el código de la HU.

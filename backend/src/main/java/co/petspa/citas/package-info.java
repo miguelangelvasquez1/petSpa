@@ -24,5 +24,15 @@
  * {@code POST /citas/{id}/transiciones}. Las respuestas llevan alertas internas: solo personal.</li>
  * <li>Cada cambio que genera avisos publica {@code CitaEvento}; el módulo notificaciones lo escucha.</li>
  * </ul>
+ *
+ * <p>Sprint 4:
+ * <ul>
+ * <li>HU-10 y HU-18: {@code HistorialServicio}. {@code GET /mascotas/{id}/historial} (citas no confirmadas, de la más
+ * reciente a la más antigua, con observaciones y cambios de alerta) y {@code POST /mascotas/{id}/observaciones}
+ * (de una cita, solo si ya empezó la atención). Las alertas se marcan en el módulo clientes y quedan en
+ * {@code cambio_alerta} con fecha y autor. Solo personal.</li>
+ * <li>HU-13: {@code GET /citas/pendientes-recoger}: minutos desde que quedó lista y plazo vencido según
+ * PLAZO_RECOGIDA_MIN (nulo si está pendiente). La entrega va por {@code POST /citas/{id}/transiciones}.</li>
+ * </ul>
  */
 package co.petspa.citas;

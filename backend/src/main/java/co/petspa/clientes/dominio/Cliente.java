@@ -48,8 +48,11 @@ public class Cliente extends EntidadAuditable {
         this.autorizaDatosEn = autorizadoEn;
     }
 
-    public void marcarComplicado(boolean propietarioComplicado) {
+    /** HU-18: alerta interna, solo para el personal. Devuelve true si cambió. */
+    public boolean marcarComplicado(boolean propietarioComplicado) {
+        boolean cambio = this.propietarioComplicado != propietarioComplicado;
         this.propietarioComplicado = propietarioComplicado;
+        return cambio;
     }
 
     public Long getId() {

@@ -3,9 +3,11 @@ package co.petspa.notificaciones.dominio;
 import static co.petspa.notificaciones.dominio.Variable.CODIGO;
 import static co.petspa.notificaciones.dominio.Variable.FECHA;
 import static co.petspa.notificaciones.dominio.Variable.HORA;
+import static co.petspa.notificaciones.dominio.Variable.HORA_LIBERADA;
 import static co.petspa.notificaciones.dominio.Variable.HORA_RECOGIDA;
 import static co.petspa.notificaciones.dominio.Variable.MASCOTA;
 import static co.petspa.notificaciones.dominio.Variable.PLAZO_RECOGIDA_MIN;
+import static co.petspa.notificaciones.dominio.Variable.RETRASO_MIN;
 import static co.petspa.notificaciones.dominio.Variable.SEDE;
 import static co.petspa.notificaciones.dominio.Variable.SERVICIO;
 import static co.petspa.notificaciones.dominio.Variable.TOLERANCIA_MIN;
@@ -20,7 +22,10 @@ public enum TipoPlantilla {
             TOLERANCIA_MIN),
     MASCOTA_LISTA("Tu mascota está lista", MASCOTA, SEDE, PLAZO_RECOGIDA_MIN),
     SEGUNDO_AVISO("Tu mascota te sigue esperando", MASCOTA, SEDE),
-    ADELANTAR_CITA("Se liberó un espacio en PetSpa", MASCOTA, SEDE, FECHA, HORA);
+    /** HU-14: {{4}} es la hora de la franja que liberó una cita cancelada o con inasistencia. */
+    ADELANTAR_CITA("Se liberó un espacio en PetSpa", MASCOTA, SEDE, FECHA, HORA_LIBERADA),
+    /** HU-14: aviso a los clientes siguientes del día cuando la atención va retrasada. */
+    RETRASO("Tu cita en PetSpa va con retraso", MASCOTA, SEDE, HORA, RETRASO_MIN);
 
     private final String asunto;
     private final List<Variable> variables;

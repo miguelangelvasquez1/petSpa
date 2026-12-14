@@ -57,6 +57,9 @@ class SeguridadConfig {
                         // Agenda, ficha y avisos llevan alertas internas y datos de contacto: solo personal (Ley 1581)
                         .requestMatchers(API + "/agenda", API + "/citas/buscar", API + "/citas/*/ficha",
                                 API + "/citas/*/transiciones", API + "/citas/*/notificaciones",
+                                API + "/citas/pendientes-recoger", API + "/citas/*/clientes-a-avisar",
+                                API + "/citas/*/avisar-agendados", API + "/mascotas/*/historial",
+                                API + "/mascotas/*/observaciones", API + "/mascotas/*/alertas",
                                 API + "/notificaciones/**").hasAnyRole(groomer, admin)
                         // Sin JWT: el cron se autentica con X-Cron-Token y Meta firma el webhook (X-Hub-Signature-256)
                         .requestMatchers(API + "/internal/**", API + "/webhooks/**").permitAll()

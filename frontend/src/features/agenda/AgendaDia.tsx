@@ -6,10 +6,11 @@ import { mensajeDe } from '../../api/http'
 import type { CitaPersonal } from '../../api/tipos'
 import { Aviso, Campo, Cargando, Chip, Encabezado, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
 import { ESTADOS_CITA, diaCorto, horaDe, hoy, textoTamano } from '../../lib/formato'
+import { PendientesRecoger } from './PendientesRecoger'
 
 /**
  * HU-8: citas del día ordenadas por hora, con los datos y alertas de cada mascota. HU-17: búsqueda por código,
- * mascota, propietario o celular. HU-12: alerta si un aviso de WhatsApp no salió.
+ * mascota, propietario o celular. HU-12: alerta si un aviso de WhatsApp no salió. HU-13: pendientes de recoger.
  */
 export function AgendaDia() {
   const [parametros, setParametros] = useSearchParams()
@@ -64,11 +65,14 @@ export function AgendaDia() {
       ) : agenda.error ? <FalloCarga mensaje={mensajeDe(agenda.error)} reintentar={agenda.refetch} />
         : !agenda.data ? <Cargando />
           : (
-            <section aria-label="Citas del día" className="grid gap-2">
-              {agenda.data.citas.length === 0
-                ? <Tarjeta className="py-10 text-center text-slate-600">No hay citas este día.</Tarjeta>
-                : agenda.data.citas.map((c) => <FilaCita key={c.id} cita={c} />)}
-            </section>
+            <>
+              <PendientesRecoger sedeId={agenda.data.sedeId ?? undefined} />
+              <section aria-label="Citas del día" className="grid gap-2">
+                {agenda.data.citas.length === 0
+                  ? <Tarjeta className="py-10 text-center text-slate-600">No hay citas este día.</Tarjeta>
+                  : agenda.data.citas.map((c) => <FilaCita key={c.id} cita={c} />)}
+              </section>
+            </>
           )}
     </>
   )

@@ -5,10 +5,13 @@ import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { CitaPersonal, EstadoCita, Notificacion } from '../../api/tipos'
 import { Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Chip, Encabezado, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
-import { ESTADOS_CITA, diaDe, edad, fecha, horaDe, pesos, telefonoLegible, textoTamano } from '../../lib/formato'
+import { ESTADOS_CITA, diaDe, edad, fecha, horaDe, hoy, pesos, telefonoLegible, textoTamano } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
+import { AlertaCarnet } from '../mascotas/carnet'
 import { ImagenMascota } from '../mascotas/ImagenMascota'
+import { NuevaObservacion } from '../mascotas/NuevaObservacion'
 import { Alertas } from './AgendaDia'
+import { AvisarAgendados } from './AvisarAgendados'
 
 /** HU-17: ficha de recepción en un paso. HU-8: cambios de estado. HU-12: avisos fallidos para enviarlos a mano. */
 export function FichaRecepcion() {
@@ -17,6 +20,9 @@ export function FichaRecepcion() {
   if (error) return <FalloCarga mensaje={mensajeDe(error)} reintentar={refetch} />
   return data ? <Ficha cita={data} /> : <Cargando />
 }
+
+const ATENDIDA: EstadoCita[] = ['EN_ATENCION', 'LISTA_PARA_RECOGER', 'ENTREGADA']
+const EN_CURSO: EstadoCita[] = ['CONFIRMADA', 'RECIBIDA', 'EN_ATENCION', 'LISTA_PARA_RECOGER']
 
 const SIGUIENTE: Partial<Record<EstadoCita, { estado: EstadoCita; texto: string }>> = {
   CONFIRMADA: { estado: 'RECIBIDA', texto: 'Confirmar recepción' },
@@ -53,6 +59,8 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
   const siguiente = SIGUIENTE[c.estado]
   const [ahora] = useState(() => Date.now())
   const yaEmpezo = new Date(c.inicio).getTime() <= ahora
+  const deHoyEnAdelante = c.inicio.slice(0, 10) >= hoy()
+  const [avisandoRetraso, setAvisandoRetraso] = useState(false)
 
   return (
     <>
@@ -64,6 +72,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
           <Aviso tono="alerta">Llegó después de la tolerancia de llegada. Puedes recibirla de todos modos o reprogramar la cita.</Aviso>
         )}
         {m.noAdmitir && <Aviso tono="error">Esta mascota está marcada como «no admitir».</Aviso>}
+        <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} />
 
         <Tarjeta className="grid gap-4 sm:grid-cols-[8rem_1fr]">
           {m.tieneFoto
@@ -140,6 +149,17 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
             )}
           </Tarjeta>
         )}
+        {ATENDIDA.includes(c.estado) && (
+          <Tarjeta className="grid gap-2">
+            <h2 className="font-semibold">Observaciones del servicio</h2>
+            <NuevaObservacion mascotaId={m.id} citaId={c.id} />
+            <BotonEnlace variante="secundario" className="justify-self-start" to={`/mascotas/${m.id}`}>Ver historial de {m.nombre}</BotonEnlace>
+          </Tarjeta>
+        )}
+        {deHoyEnAdelante && (c.estado === 'CANCELADA' || c.estado === 'NO_ASISTIO') && <AvisarAgendados cita={c} tipo="ADELANTAR_CITA" />}
+        {deHoyEnAdelante && EN_CURSO.includes(c.estado) && (avisandoRetraso
+          ? <AvisarAgendados cita={c} tipo="RETRASO" />
+          : <Boton variante="secundario" className="justify-self-start" onClick={() => setAvisandoRetraso(true)}>Avisar retraso a los siguientes</Boton>)}
         <Avisos citaId={c.id} />
       </div>
     </>
@@ -148,7 +168,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
 
 const TIPOS_AVISO: Record<string, string> = {
   CONFIRMACION: 'Confirmación', RECORDATORIO: 'Recordatorio', MASCOTA_LISTA: 'Mascota lista', SEGUNDO_AVISO: 'Segundo aviso',
-  ADELANTAR_CITA: 'Adelantar cita',
+  ADELANTAR_CITA: 'Adelantar cita', RETRASO: 'Retraso',
 }
 const ESTADOS_AVISO: Record<Notificacion['estado'], string> = {
   PROGRAMADA: 'Programado', ENVIADA: 'Enviado', ENTREGADA: 'Entregado', LEIDA: 'Leído', FALLIDA: 'No se envió', CANCELADA: 'Cancelado',

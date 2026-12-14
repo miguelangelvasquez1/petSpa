@@ -1,6 +1,7 @@
 package co.petspa.agenda.repositorio;
 
 import co.petspa.agenda.dominio.Groomer;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -17,4 +18,6 @@ public interface GroomerRepositorio extends JpaRepository<Groomer, Long> {
     boolean existsByUsuarioId(Long usuarioId);
 
     Optional<Groomer> findByUsuarioId(Long usuarioId);
+
+    List<Groomer> findByUsuarioIdIn(Collection<Long> usuarioIds);
 }

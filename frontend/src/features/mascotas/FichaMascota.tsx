@@ -7,6 +7,8 @@ import type { Mascota } from '../../api/tipos'
 import { Aviso, Boton, BotonEnlace, Cargando, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
 import { fecha } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
+import { AlertaCarnet } from './carnet'
+import { AlertasInternas, HistorialMascota } from './HistorialMascota'
 import { ImagenMascota } from './ImagenMascota'
 import { Avatar, DatosBasicos } from './resumen'
 
@@ -44,6 +46,7 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
         <BotonEnlace variante="secundario" to="editar">Editar</BotonEnlace>
       </Encabezado>
       {avisoImagen && <Aviso tono="alerta">{avisoImagen}</Aviso>}
+      <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} />
       <Tarjeta className="flex items-center gap-4">
         <Avatar mascota={m} className="size-20" />
         <div className="grid min-w-0 gap-1">
@@ -67,6 +70,9 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
           ? <ImagenMascota id={m.id} tipo="carnet" alt={`Carnet de vacunación de ${m.nombre}`} className="min-h-32 w-full rounded-xl object-contain" />
           : <p className="text-slate-600">Sin foto del carnet. Puedes agregarla en Editar.</p>}
       </Tarjeta>
+
+      {!esCliente && <AlertasInternas mascota={m} />}
+      {!esCliente && <HistorialMascota mascotaId={m.id} />}
 
       {eliminar.isError && <Aviso tono="error">{mensajeDe(eliminar.error)}</Aviso>}
       {confirmando ? (

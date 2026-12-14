@@ -31,6 +31,10 @@ public final class MascotaDto {
         }
     }
 
+    /** HU-18: alertas internas, solo personal. Un valor nulo no cambia. */
+    public record AlertasPeticion(Boolean agresiva, Boolean noAdmitir) {
+    }
+
     /** La respuesta depende del rol: el cliente nunca recibe las alertas internas (REQ-24, Ley 1581). */
     public sealed interface MascotaRespuesta {
 

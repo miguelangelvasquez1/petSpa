@@ -42,6 +42,10 @@ public final class ClienteDto {
             boolean propietarioComplicado) {
     }
 
+    /** Solo personal (HU-18). */
+    public record AlertasClientePeticion(@NotNull(message = "Indica si el propietario es complicado") Boolean propietarioComplicado) {
+    }
+
     /** Solo personal (GROOMER y ADMIN). */
     public record ClienteRespuesta(Long id, String nombre, String telefono, String direccion, boolean aceptaWhatsapp,
             boolean propietarioComplicado, boolean tieneCuenta) {

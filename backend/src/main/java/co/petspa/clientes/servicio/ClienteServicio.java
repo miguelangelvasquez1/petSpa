@@ -1,6 +1,8 @@
 package co.petspa.clientes.servicio;
 
+import co.petspa.clientes.dominio.CambioAlerta;
 import co.petspa.clientes.dominio.Cliente;
+import co.petspa.clientes.repositorio.CambioAlertaRepositorio;
 import co.petspa.clientes.repositorio.ClienteRepositorio;
 import co.petspa.compartido.errores.CodigoError;
 import co.petspa.compartido.errores.ErrorNegocio;
@@ -18,10 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class ClienteServicio {
 
     private final ClienteRepositorio clientes;
+    private final CambioAlertaRepositorio cambiosAlerta;
     private final String versionPolitica;
 
-    ClienteServicio(ClienteRepositorio clientes, @Value("${petspa.politica-datos.version}") String versionPolitica) {
+    ClienteServicio(ClienteRepositorio clientes, CambioAlertaRepositorio cambiosAlerta,
+            @Value("${petspa.politica-datos.version}") String versionPolitica) {
         this.clientes = clientes;
+        this.cambiosAlerta = cambiosAlerta;
         this.versionPolitica = versionPolitica;
     }
 
@@ -34,14 +39,14 @@ public class ClienteServicio {
         clientes.saveAndFlush(cliente);
     }
 
-    /** Cliente atendido por WhatsApp o en el local, sin cuenta. */
+    /** Cliente atendido por WhatsApp o en el local, sin cuenta. {@code autorId}: quien lo registra (HU-18). */
     @Transactional
-    public Cliente registrarSinCuenta(String nombre, String telefono, String direccion, boolean aceptaWhatsapp,
-            boolean propietarioComplicado) {
+    public Cliente registrarSinCuenta(Long autorId, String nombre, String telefono, String direccion,
+            boolean aceptaWhatsapp, boolean propietarioComplicado) {
         exigirTelefonoLibre(telefono, null);
-        Cliente cliente = new Cliente(nombre, telefono, direccion, aceptaWhatsapp);
-        cliente.marcarComplicado(propietarioComplicado);
-        return clientes.saveAndFlush(cliente);
+        Cliente cliente = clientes.saveAndFlush(new Cliente(nombre, telefono, direccion, aceptaWhatsapp));
+        marcarComplicado(cliente, propietarioComplicado, autorId);
+        return cliente;
     }
 
     @Transactional
@@ -54,13 +59,27 @@ public class ClienteServicio {
     }
 
     @Transactional
-    public Cliente actualizar(Long id, String nombre, String telefono, String direccion, boolean aceptaWhatsapp,
-            boolean propietarioComplicado) {
+    public Cliente actualizar(Long autorId, Long id, String nombre, String telefono, String direccion,
+            boolean aceptaWhatsapp, boolean propietarioComplicado) {
         Cliente cliente = porId(id);
         exigirTelefonoLibre(telefono, id);
         cliente.actualizar(nombre, telefono, direccion, aceptaWhatsapp);
-        cliente.marcarComplicado(propietarioComplicado);
+        marcarComplicado(cliente, propietarioComplicado, autorId);
         return clientes.saveAndFlush(cliente);
+    }
+
+    /** HU-18: marca o quita «propietario complicado» y deja constancia de la fecha y el autor. */
+    @Transactional
+    public Cliente marcarComplicado(Long autorId, Long id, boolean propietarioComplicado) {
+        Cliente cliente = porId(id);
+        marcarComplicado(cliente, propietarioComplicado, autorId);
+        return clientes.saveAndFlush(cliente);
+    }
+
+    private void marcarComplicado(Cliente cliente, boolean valor, Long autorId) {
+        if (cliente.marcarComplicado(valor)) {
+            cambiosAlerta.save(CambioAlerta.deCliente(cliente.getId(), valor, autorId));
+        }
     }
 
     @Transactional(readOnly = true)

@@ -87,7 +87,7 @@ public class AvisosServicio {
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("el aviso"));
         Cita cita = citas.findDetalleById(n.getCitaId()).orElseThrow();
         String telefono = destinatarios.telefono(cita).orElseThrow(() -> ErrorNegocio.noEncontrado("el cliente"));
-        String texto = n.getTexto() != null ? n.getTexto() : redaccion.redactar(n.getPlantilla(), cita).texto();
+        String texto = n.getTexto() != null ? n.getTexto() : redaccion.redactar(n, cita).texto();
         return "https://wa.me/" + telefono.replace("+", "") + "?text="
                 + URLEncoder.encode(texto, StandardCharsets.UTF_8).replace("+", "%20");
     }

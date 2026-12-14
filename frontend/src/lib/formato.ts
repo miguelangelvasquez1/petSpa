@@ -66,3 +66,11 @@ export const ESTADOS_CITA: Record<string, string> = {
   CONFIRMADA: 'Confirmada', RECIBIDA: 'Recibida', EN_ATENCION: 'En atención', LISTA_PARA_RECOGER: 'Lista para recoger',
   ENTREGADA: 'Entregada', CANCELADA: 'Cancelada', NO_ASISTIO: 'No asistió',
 }
+
+/** 75 → "1 h 15 min". */
+export function duracion(minutos: number): string {
+  const h = Math.floor(minutos / 60)
+  const m = minutos % 60
+  if (h === 0) return `${m} min`
+  return m === 0 ? `${h} h` : `${h} h ${m} min`
+}

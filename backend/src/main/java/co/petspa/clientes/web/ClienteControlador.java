@@ -2,6 +2,7 @@ package co.petspa.clientes.web;
 
 import co.petspa.clientes.dominio.Cliente;
 import co.petspa.clientes.servicio.ClienteServicio;
+import co.petspa.clientes.web.ClienteDto.AlertasClientePeticion;
 import co.petspa.clientes.web.ClienteDto.ClientePeticion;
 import co.petspa.clientes.web.ClienteDto.ClienteRespuesta;
 import co.petspa.clientes.web.ClienteDto.PerfilPeticion;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -56,8 +58,8 @@ class ClienteControlador {
     }
 
     @PostMapping
-    ResponseEntity<ClienteRespuesta> crear(@Valid @RequestBody ClientePeticion p) {
-        Cliente cliente = clientes.registrarSinCuenta(p.nombre(), p.telefono(), p.direccion(), p.aceptaWhatsapp(),
+    ResponseEntity<ClienteRespuesta> crear(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ClientePeticion p) {
+        Cliente cliente = clientes.registrarSinCuenta(UsuarioActual.de(jwt).id(), p.nombre(), p.telefono(), p.direccion(), p.aceptaWhatsapp(),
                 p.propietarioComplicado());
         return ResponseEntity.created(URI.create("/api/v1/clientes/" + cliente.getId()))
                 .body(ClienteRespuesta.de(cliente));
@@ -69,8 +71,16 @@ class ClienteControlador {
     }
 
     @PutMapping("/{id}")
-    ClienteRespuesta actualizar(@PathVariable Long id, @Valid @RequestBody ClientePeticion p) {
-        return ClienteRespuesta.de(clientes.actualizar(id, p.nombre(), p.telefono(), p.direccion(),
-                p.aceptaWhatsapp(), p.propietarioComplicado()));
+    ClienteRespuesta actualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody ClientePeticion p) {
+        return ClienteRespuesta.de(clientes.actualizar(UsuarioActual.de(jwt).id(), id, p.nombre(), p.telefono(),
+                p.direccion(), p.aceptaWhatsapp(), p.propietarioComplicado()));
+    }
+
+    /** HU-18: solo la alerta «propietario complicado»; queda registrada con fecha y autor. */
+    @PatchMapping("/{id}/alertas")
+    ClienteRespuesta marcarAlertas(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody AlertasClientePeticion p) {
+        return ClienteRespuesta.de(clientes.marcarComplicado(UsuarioActual.de(jwt).id(), id, p.propietarioComplicado()));
     }
 }

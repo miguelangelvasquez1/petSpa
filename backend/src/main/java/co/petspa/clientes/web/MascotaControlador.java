@@ -3,6 +3,7 @@ package co.petspa.clientes.web;
 import co.petspa.clientes.dominio.Mascota;
 import co.petspa.clientes.dominio.TipoImagen;
 import co.petspa.clientes.servicio.MascotaServicio;
+import co.petspa.clientes.web.MascotaDto.AlertasPeticion;
 import co.petspa.clientes.web.MascotaDto.MascotaPeticion;
 import co.petspa.clientes.web.MascotaDto.MascotaRespuesta;
 import co.petspa.compartido.archivos.Imagen;
@@ -19,6 +20,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -66,6 +68,14 @@ class MascotaControlador {
             @Valid @RequestBody MascotaPeticion peticion) {
         UsuarioActual usuario = UsuarioActual.de(jwt);
         return MascotaRespuesta.de(mascotas.actualizar(usuario, id, peticion.datos()), usuario);
+    }
+
+    /** HU-18: solo personal (ver SeguridadConfig). Lo que no venga no cambia. */
+    @PatchMapping("/{id}/alertas")
+    MascotaRespuesta marcarAlertas(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @RequestBody AlertasPeticion p) {
+        UsuarioActual usuario = UsuarioActual.de(jwt);
+        return MascotaRespuesta.de(mascotas.marcarAlertas(usuario, id, p.agresiva(), p.noAdmitir()), usuario);
     }
 
     @DeleteMapping("/{id}")

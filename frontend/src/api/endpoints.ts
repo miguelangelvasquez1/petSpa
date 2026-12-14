@@ -3,6 +3,7 @@ import type {
   AgendaDia, Asignacion, Ausencia, Cita, CitaPersonal, Cliente, Condiciones, DatosCita, Disponibilidad, DatosCliente, DatosMascota,
   DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
   Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador,
+  CandidatoAviso, Historial, Observacion, PendienteRecoger, Reporte, TipoAvisoAgendados,
 } from './tipos'
 
 export interface DatosRegistro {
@@ -115,4 +116,34 @@ export const api = {
     datos: { nombreMeta: string; idioma: string; texto: string; estadoMeta: EstadoPlantilla }) =>
     http.put<Plantilla>(`/plantillas/${tipo}`, datos),
   estadoCanal: () => http.get<EstadoCanal>('/notificaciones/canal'),
+
+  // HU-10 y HU-18 (solo personal)
+  historial: (mascotaId: number) => http.get<Historial>(`/mascotas/${mascotaId}/historial`),
+  observar: (mascotaId: number, texto: string, citaId?: number) =>
+    http.post<Observacion>(`/mascotas/${mascotaId}/observaciones`, { texto, citaId }),
+  /** Lo que no se envíe no cambia. */
+  marcarAlertas: (mascotaId: number, alertas: { agresiva?: boolean; noAdmitir?: boolean }) =>
+    http.patch<Mascota>(`/mascotas/${mascotaId}/alertas`, alertas),
+  marcarComplicado: (clienteId: number, propietarioComplicado: boolean) =>
+    http.patch<Cliente>(`/clientes/${clienteId}/alertas`, { propietarioComplicado }),
+
+  // HU-13 y HU-14 (solo personal)
+  pendientesRecoger: (sedeId?: number) =>
+    http.get<PendienteRecoger[]>(`/citas/pendientes-recoger${sedeId ? `?sedeId=${sedeId}` : ''}`),
+  clientesAAvisar: (citaId: number, tipo: TipoAvisoAgendados) =>
+    http.get<CandidatoAviso[]>(`/citas/${citaId}/clientes-a-avisar?tipo=${tipo}`),
+  avisarAgendados: (citaId: number, tipo: TipoAvisoAgendados, citaIds: number[], retrasoMin?: number) =>
+    http.post<{ programados: number; sinCanal: number[] }>(`/citas/${citaId}/avisar-agendados`, { tipo, citaIds, retrasoMin }),
+
+  // HU-11 (ADMIN)
+  reporteCitas: (desde: string, hasta: string, sedeId?: number) =>
+    http.get<Reporte>(`/reportes/citas?${consultaReporte(desde, hasta, sedeId)}`),
+  reporteCsv: (desde: string, hasta: string, sedeId?: number) =>
+    http.archivo(`/reportes/citas?${consultaReporte(desde, hasta, sedeId)}&formato=csv`),
+}
+
+function consultaReporte(desde: string, hasta: string, sedeId?: number) {
+  const q = new URLSearchParams({ desde, hasta })
+  if (sedeId) q.set('sedeId', String(sedeId))
+  return q
 }

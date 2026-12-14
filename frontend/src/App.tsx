@@ -3,6 +3,7 @@ import { Configuracion } from './features/admin/Configuracion'
 import { FormularioSede } from './features/admin/FormularioSede'
 import { FormularioServicio } from './features/admin/FormularioServicio'
 import { ListaServicios } from './features/admin/ListaServicios'
+import { Reportes } from './features/admin/Reportes'
 import { Sedes } from './features/admin/Sedes'
 import { AgendaDia } from './features/agenda/AgendaDia'
 import { FichaRecepcion } from './features/agenda/FichaRecepcion'
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/admin/sedes" element={<Sedes />} />
             <Route path="/admin/sedes/:id" element={<FormularioSede />} />
             <Route path="/admin/configuracion" element={<Configuracion />} />
+            <Route path="/admin/reportes" element={<Reportes />} />
           </Route>
         </Route>
       </Route>

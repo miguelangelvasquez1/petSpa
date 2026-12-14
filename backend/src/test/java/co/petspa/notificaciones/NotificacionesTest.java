@@ -196,7 +196,7 @@ class NotificacionesTest extends EscenarioCitas {
     @Test
     @DisplayName("HU-15 escenario 2: plantillas con variables permitidas; editar el texto la devuelve a borrador")
     void plantillas() throws Exception {
-        enviar(get("/api/v1/plantillas"), admin).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(5)))
+        enviar(get("/api/v1/plantillas"), admin).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(6)))
                 .andExpect(jsonPath("$[?(@.tipo == 'SEGUNDO_AVISO')].variables[0].nombre").value("MASCOTA"));
         enviar(get("/api/v1/plantillas"), tokenTrabajador).andExpect(status().isForbidden());
 

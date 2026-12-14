@@ -1,7 +1,10 @@
 package co.petspa.clientes.servicio;
 
+import co.petspa.clientes.dominio.Alerta;
+import co.petspa.clientes.dominio.CambioAlerta;
 import co.petspa.clientes.dominio.Mascota;
 import co.petspa.clientes.dominio.TipoImagen;
+import co.petspa.clientes.repositorio.CambioAlertaRepositorio;
 import co.petspa.clientes.repositorio.MascotaRepositorio;
 import co.petspa.compartido.archivos.AlmacenamientoArchivos;
 import co.petspa.compartido.archivos.Imagen;
@@ -25,11 +28,14 @@ public class MascotaServicio {
     private final MascotaRepositorio mascotas;
     private final ClienteServicio clientes;
     private final AlmacenamientoArchivos archivos;
+    private final CambioAlertaRepositorio cambiosAlerta;
 
-    MascotaServicio(MascotaRepositorio mascotas, ClienteServicio clientes, AlmacenamientoArchivos archivos) {
+    MascotaServicio(MascotaRepositorio mascotas, ClienteServicio clientes, AlmacenamientoArchivos archivos,
+            CambioAlertaRepositorio cambiosAlerta) {
         this.mascotas = mascotas;
         this.clientes = clientes;
         this.archivos = archivos;
+        this.cambiosAlerta = cambiosAlerta;
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +52,22 @@ public class MascotaServicio {
     public Mascota actualizar(UsuarioActual usuario, Long id, Mascota.Datos datos) {
         Mascota mascota = buscar(usuario, id);
         mascota.actualizar(datos);
+        return mascota;
+    }
+
+    /**
+     * HU-18: marca o quita «agresiva» y «no admitir» (solo personal; un valor nulo no cambia). Cada cambio queda
+     * registrado con fecha y autor.
+     */
+    @Transactional
+    public Mascota marcarAlertas(UsuarioActual autor, Long id, Boolean agresiva, Boolean noAdmitir) {
+        Mascota mascota = buscar(autor, id);
+        if (agresiva != null && mascota.marcarAgresiva(agresiva)) {
+            cambiosAlerta.save(CambioAlerta.deMascota(id, Alerta.AGRESIVA, agresiva, autor.id()));
+        }
+        if (noAdmitir != null && mascota.marcarNoAdmitir(noAdmitir)) {
+            cambiosAlerta.save(CambioAlerta.deMascota(id, Alerta.NO_ADMITIR, noAdmitir, autor.id()));
+        }
         return mascota;
     }
 

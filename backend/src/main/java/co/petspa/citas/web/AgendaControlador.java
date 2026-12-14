@@ -3,6 +3,7 @@ package co.petspa.citas.web;
 import co.petspa.citas.servicio.AgendaServicio;
 import co.petspa.citas.web.CitaDto.AgendaRespuesta;
 import co.petspa.citas.web.CitaDto.CitaPersonal;
+import co.petspa.citas.web.CitaDto.PendienteRecoger;
 import co.petspa.citas.web.CitaDto.TransicionPeticion;
 import co.petspa.compartido.seguridad.UsuarioActual;
 import jakarta.validation.Valid;
@@ -43,6 +44,12 @@ class AgendaControlador {
     @GetMapping("/api/v1/citas/buscar")
     List<CitaPersonal> buscar(@RequestParam String q, @RequestParam(required = false) LocalDate fecha) {
         return agenda.buscar(q, fecha == null ? hoy() : fecha).stream().map(f -> CitaPersonal.de(f, hoy())).toList();
+    }
+
+    /** HU-13: sin {@code sedeId}, todas las sedes. */
+    @GetMapping("/api/v1/citas/pendientes-recoger")
+    List<PendienteRecoger> pendientesDeRecoger(@RequestParam(required = false) Long sedeId) {
+        return agenda.pendientesDeRecoger(sedeId).stream().map(PendienteRecoger::de).toList();
     }
 
     @GetMapping("/api/v1/citas/{id}/ficha")

@@ -91,7 +91,7 @@ public class DespachadorAvisos {
         }
         Redaccion.Redactado r;
         try {
-            r = redaccion.redactar(n.getPlantilla(), cita);
+            r = redaccion.redactar(n, cita);
         } catch (ErrorNegocio e) {
             // Falta un parámetro o la plantilla quedó mal: reintentar no lo arregla.
             n.fallo(e.getMessage(), null, false, ahora);
@@ -133,14 +133,13 @@ public class DespachadorAvisos {
         if (n.getCanal() == CanalNotificacion.EMAIL) {
             return;
         }
-        destinatarios.correo(cita).ifPresent(d -> notificaciones.save(
-                new Notificacion(cita.getId(), n.getPlantilla(), d.canal(), d.valor(), ahora)));
+        destinatarios.correo(cita).ifPresent(d -> notificaciones.save(n.porOtroCanal(d.canal(), d.valor(), ahora)));
     }
 
     /** Un aviso que ya no aplica (la cita cambió de estado) se cancela en vez de enviarse. */
     private static boolean vigente(TipoPlantilla tipo, EstadoCita estado) {
         return switch (tipo) {
-            case CONFIRMACION, RECORDATORIO, ADELANTAR_CITA -> estado == EstadoCita.CONFIRMADA;
+            case CONFIRMACION, RECORDATORIO, ADELANTAR_CITA, RETRASO -> estado == EstadoCita.CONFIRMADA;
             case MASCOTA_LISTA, SEGUNDO_AVISO -> estado == EstadoCita.LISTA_PARA_RECOGER;
         };
     }

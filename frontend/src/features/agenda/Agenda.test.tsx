@@ -32,6 +32,7 @@ describe('HU-8, HU-12 y HU-17: agenda del día y ficha de recepción', () => {
     simularApi({
       'GET /sedes': { cuerpo: [{ id: 1, nombre: 'Sede Centro', direccion: 'Calle 1', activa: true, horarios: [] }] },
       [`GET /agenda?fecha=${DIA}`]: { cuerpo: { fecha: DIA, sedeId: 1, citas: [CITA] } },
+      'GET /citas/pendientes-recoger?sedeId=1': { cuerpo: [] },
     })
     abrir(`/agenda?fecha=${DIA}`)
     const lista = await screen.findByRole('region', { name: 'Citas del día' })

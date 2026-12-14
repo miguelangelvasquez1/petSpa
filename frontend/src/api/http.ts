@@ -71,4 +71,6 @@ export const http = {
   },
   /** Como data URL, para mostrarla en un <img> sin tener que liberar memoria a mano. */
   imagen: async (ruta: string) => aDataUrl(await (await pedir('GET', ruta)).blob()),
+  /** Descarga (por ejemplo, un CSV). */
+  archivo: async (ruta: string) => (await pedir('GET', ruta)).blob(),
 }

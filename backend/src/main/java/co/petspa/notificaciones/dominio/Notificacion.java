@@ -41,6 +41,10 @@ public class Notificacion extends EntidadAuditable {
     private short intentos;
     private String texto;
     private String error;
+    /** HU-14: la cita que liberó la franja (ADELANTAR_CITA) o la que se retrasa (RETRASO). */
+    private Long citaOrigenId;
+    /** HU-14: solo RETRASO. */
+    private Short retrasoMin;
 
     protected Notificacion() {
     }
@@ -53,6 +57,21 @@ public class Notificacion extends EntidadAuditable {
         this.canal = canal;
         this.destino = destino;
         this.programadaPara = programadaPara;
+    }
+
+    /** HU-14: aviso a un cliente agendado a partir de otra cita del mismo día. */
+    public static Notificacion aAgendado(Long citaId, PlantillaMensaje plantilla, CanalNotificacion canal, String destino,
+            OffsetDateTime programadaPara, Long citaOrigenId, Integer retrasoMin) {
+        Notificacion n = new Notificacion(citaId, plantilla, canal, destino, programadaPara);
+        n.citaOrigenId = citaOrigenId;
+        n.retrasoMin = retrasoMin == null ? null : retrasoMin.shortValue();
+        return n;
+    }
+
+    /** El mismo aviso por otro canal (respaldo por correo de un WhatsApp fallido). */
+    public Notificacion porOtroCanal(CanalNotificacion otroCanal, String otroDestino, OffsetDateTime cuando) {
+        return aAgendado(citaId, plantilla, otroCanal, otroDestino, cuando, citaOrigenId,
+                retrasoMin == null ? null : retrasoMin.intValue());
     }
 
     public void enviada(String proveedorMsgId, String texto, OffsetDateTime ahora) {
@@ -155,5 +174,13 @@ public class Notificacion extends EntidadAuditable {
 
     public String getError() {
         return error;
+    }
+
+    public Long getCitaOrigenId() {
+        return citaOrigenId;
+    }
+
+    public Integer getRetrasoMin() {
+        return retrasoMin == null ? null : retrasoMin.intValue();
     }
 }

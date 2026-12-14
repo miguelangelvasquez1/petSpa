@@ -106,6 +106,21 @@ public final class CitaDto {
         }
     }
 
+    /** HU-13: {@code plazoVencido} y {@code venceEn} son null si el plazo de recogida no está definido. */
+    public record PendienteRecoger(Long id, String codigo, MascotaCita mascota, ClienteFicha cliente, SedeCita sede,
+            OffsetDateTime horaLista, long minutosEsperando, OffsetDateTime venceEn, Boolean plazoVencido) {
+
+        static PendienteRecoger de(AgendaServicio.Pendiente p) {
+            Cita c = p.cita();
+            Cliente cl = p.cliente();
+            return new PendienteRecoger(c.getId(), c.getCodigo(),
+                    new MascotaCita(c.getMascota().getId(), c.getMascota().getNombre()),
+                    new ClienteFicha(cl.getId(), cl.getNombre(), cl.getTelefono(), cl.isPropietarioComplicado()),
+                    new SedeCita(c.getSede().getId(), c.getSede().getNombre(), c.getSede().getDireccion()),
+                    c.getHoraLista(), p.minutosEsperando(), p.venceEn(), p.plazoVencido());
+        }
+    }
+
     public record AgendaRespuesta(LocalDate fecha, Long sedeId, List<CitaPersonal> citas) {
     }
 

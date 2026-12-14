@@ -54,6 +54,20 @@ public class Mascota extends EntidadAuditable {
         this.notas = datos.notas() == null || datos.notas().isBlank() ? null : datos.notas().strip();
     }
 
+    /** HU-18: solo el personal. Devuelve true si cambió. */
+    public boolean marcarAgresiva(boolean agresiva) {
+        boolean cambio = this.agresiva != agresiva;
+        this.agresiva = agresiva;
+        return cambio;
+    }
+
+    /** HU-18: impide agendarla en línea (422 MASCOTA_NO_ADMITIDA). Devuelve true si cambió. */
+    public boolean marcarNoAdmitir(boolean noAdmitir) {
+        boolean cambio = this.noAdmitir != noAdmitir;
+        this.noAdmitir = noAdmitir;
+        return cambio;
+    }
+
     /** Borrado lógico: conserva el historial de citas. */
     public void inactivar() {
         this.activa = false;

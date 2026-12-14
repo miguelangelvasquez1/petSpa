@@ -49,6 +49,17 @@ public interface CitaRepositorio extends JpaRepository<Cita, Long> {
     List<Cita> buscar(@Param("desde") OffsetDateTime desde, @Param("hasta") OffsetDateTime hasta,
             @Param("codigo") String codigo, @Param("texto") String texto, @Param("telefono") String telefono);
 
+    /** HU-10: citas de la mascota en los estados dados, de la más reciente a la más antigua. */
+    @EntityGraph(attributePaths = {"mascota", "sede", "groomer", "servicios", "servicios.servicio"})
+    List<Cita> findByMascotaIdAndEstadoInOrderByInicioDesc(Long mascotaId, Collection<EstadoCita> estados);
+
+    /** HU-13: mascotas listas que aún no se recogen, de la que lleva más tiempo esperando a la que menos. */
+    @EntityGraph(attributePaths = {"mascota", "sede", "groomer", "servicios", "servicios.servicio"})
+    @Query("""
+            select c from Cita c where c.estado = co.petspa.citas.dominio.EstadoCita.LISTA_PARA_RECOGER
+              and (:sedeId is null or c.sede.id = :sedeId) order by c.horaLista, c.id""")
+    List<Cita> pendientesDeRecoger(@Param("sedeId") Long sedeId);
+
     List<Cita> findByEstadoAndInicioAfter(EstadoCita estado, OffsetDateTime inicio);
 
     List<Cita> findByEstado(EstadoCita estado);

@@ -17,4 +17,8 @@ public abstract class EntidadAuditable {
     @UpdateTimestamp
     @Column(name = "actualizado_en", nullable = false)
     private OffsetDateTime actualizadoEn;
+
+    public OffsetDateTime getCreadoEn() {
+        return creadoEn;
+    }
 }

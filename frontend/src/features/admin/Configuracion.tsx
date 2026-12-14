@@ -105,7 +105,7 @@ function Parametros() {
 
 const TIPOS = {
   CONFIRMACION: 'Confirmación de la cita', RECORDATORIO: 'Recordatorio', MASCOTA_LISTA: 'Mascota lista para recoger',
-  SEGUNDO_AVISO: 'Segundo aviso de recogida', ADELANTAR_CITA: 'Adelantar la cita',
+  SEGUNDO_AVISO: 'Segundo aviso de recogida', ADELANTAR_CITA: 'Adelantar la cita', RETRASO: 'Retraso en la atención',
 }
 const ESTADOS: Record<EstadoPlantilla, [string, 'neutro' | 'alerta' | 'exito' | 'error']> = {
   BORRADOR: ['Borrador', 'neutro'], EN_REVISION: ['En revisión en Meta', 'alerta'], VIGENTE: ['Vigente en Meta', 'exito'],

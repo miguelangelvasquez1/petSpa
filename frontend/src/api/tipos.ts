@@ -222,7 +222,7 @@ export interface Parametro {
   descripcion: string
 }
 
-export type TipoPlantilla = 'CONFIRMACION' | 'RECORDATORIO' | 'MASCOTA_LISTA' | 'SEGUNDO_AVISO' | 'ADELANTAR_CITA'
+export type TipoPlantilla = 'CONFIRMACION' | 'RECORDATORIO' | 'MASCOTA_LISTA' | 'SEGUNDO_AVISO' | 'ADELANTAR_CITA' | 'RETRASO'
 export type EstadoPlantilla = 'BORRADOR' | 'EN_REVISION' | 'VIGENTE' | 'RECHAZADA'
 
 export interface Plantilla {
@@ -249,4 +249,86 @@ export interface Notificacion {
   enviadaEn: string | null
   intentos: number
   error: string | null
+}
+
+// ---- Sprint 4: solo personal (alertas internas y contacto, Ley 1581) salvo el reporte, que es del ADMIN ----
+
+export type Alerta = 'AGRESIVA' | 'NO_ADMITIR' | 'PROPIETARIO_COMPLICADO'
+
+export interface Observacion {
+  id: number
+  citaId: number | null
+  texto: string
+  /** Nombre del trabajador o, si no tiene perfil de trabajador, su correo. */
+  autor: string
+  fecha: string
+}
+
+/** HU-10 y HU-18. */
+export interface Historial {
+  mascotaId: number
+  citas: {
+    id: number
+    codigo: string
+    estado: EstadoCita
+    inicio: string
+    sede: { id: number; nombre: string; direccion: string }
+    groomer: { id: number; nombre: string } | null
+    servicios: { id: number; nombre: string; duracionMin: number; valor: number }[]
+    valorTotal: number
+    indicaciones: string | null
+    motivoCancelacion: string | null
+    observaciones: Observacion[]
+  }[]
+  observacionesGenerales: Observacion[]
+  cambiosAlerta: { alerta: Alerta; etiqueta: string; activa: boolean; autor: string; fecha: string }[]
+}
+
+/** HU-13: `plazoVencido` y `venceEn` son null si el plazo de recogida no está definido. */
+export interface PendienteRecoger {
+  id: number
+  codigo: string
+  mascota: { id: number; nombre: string }
+  cliente: { id: number; nombre: string; telefono: string; propietarioComplicado: boolean }
+  sede: { id: number; nombre: string; direccion: string }
+  horaLista: string
+  minutosEsperando: number
+  venceEn: string | null
+  plazoVencido: boolean | null
+}
+
+/** HU-14. */
+export type TipoAvisoAgendados = 'ADELANTAR_CITA' | 'RETRASO'
+
+export interface CandidatoAviso {
+  citaId: number
+  codigo: string
+  inicio: string
+  mascota: string
+  cliente: string
+  telefono: string
+  yaAvisado: boolean
+  /** false: el cliente no acepta WhatsApp ni tiene correo; hay que llamarlo. */
+  tieneCanal: boolean
+}
+
+/** HU-11. Los ingresos son estimados: valor de la cita al reservar, no pagos. */
+export interface TotalesReporte {
+  citas: number
+  atendidas: number
+  enCurso: number
+  canceladas: number
+  noAsistio: number
+  ingresosEstimados: number
+  ingresosPorRealizar: number
+}
+
+export interface Reporte {
+  desde: string
+  hasta: string
+  sedeId: number | null
+  totales: TotalesReporte
+  porEstado: { estado: EstadoCita; citas: number; valor: number }[]
+  porSede: { id: number; nombre: string; totales: TotalesReporte }[]
+  porTrabajador: { id: number; nombre: string; totales: TotalesReporte }[]
 }

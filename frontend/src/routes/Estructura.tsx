@@ -18,6 +18,7 @@ const MENU: Record<Rol, { a: string; icono: string; texto: string }[]> = {
     { a: '/clientes', icono: '👥', texto: 'Clientes' },
     { a: '/admin/servicios', icono: '✂️', texto: 'Servicios' },
     { a: '/admin/sedes', icono: '📍', texto: 'Sedes' },
+    { a: '/admin/reportes', icono: '📊', texto: 'Reportes' },
     { a: '/admin/configuracion', icono: '⚙️', texto: 'Ajustes' },
   ],
 }

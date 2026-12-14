@@ -15,6 +15,7 @@ import co.petspa.compartido.errores.ErrorNegocio;
 import co.petspa.compartido.seguridad.UsuarioActual;
 import co.petspa.configuracion.dominio.ClaveParametro;
 import co.petspa.configuracion.servicio.Parametros;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -97,6 +98,28 @@ public class AgendaServicio {
     }
 
     /**
+     * HU-13: mascotas listas que aún no se recogen. {@code plazoVencido} es null si PLAZO_RECOGIDA_MIN no está
+     * definido: sin plazo no se resalta ninguna.
+     */
+    public record Pendiente(Cita cita, Cliente cliente, long minutosEsperando, OffsetDateTime venceEn,
+            Boolean plazoVencido) {
+    }
+
+    @Transactional(readOnly = true)
+    public List<Pendiente> pendientesDeRecoger(Long sedeId) {
+        List<Cita> lista = citas.pendientesDeRecoger(sedeId);
+        Map<Long, Cliente> porId = clientesDe(lista);
+        Optional<Integer> plazo = parametros.entero(ClaveParametro.PLAZO_RECOGIDA_MIN);
+        OffsetDateTime ahora = OffsetDateTime.now(zona);
+        return lista.stream().map(c -> {
+            OffsetDateTime vence = plazo.map(p -> c.getHoraLista().plusMinutes(p)).orElse(null);
+            return new Pendiente(c, porId.get(c.getMascota().getClienteId()),
+                    Math.max(0, Duration.between(c.getHoraLista(), ahora).toMinutes()), vence,
+                    vence == null ? null : ahora.isAfter(vence));
+        }).toList();
+    }
+
+    /**
      * Cambios de estado del personal (HU-8, HU-17). Pasar a EN_ATENCION asigna el trabajador: el indicado o, si no se
      * indica, el perfil de trabajador de quien hace el cambio. CANCELADA va por {@code ReservaServicio#cancelar}.
      */
@@ -145,8 +168,7 @@ public class AgendaServicio {
         if (lista.isEmpty()) {
             return List.of();
         }
-        Map<Long, Cliente> porId = clientes.findAllById(lista.stream().map(c -> c.getMascota().getClienteId())
-                .distinct().toList()).stream().collect(Collectors.toMap(Cliente::getId, Function.identity()));
+        Map<Long, Cliente> porId = clientesDe(lista);
         Map<Long, List<AvisoFallido>> fallidos = avisos.fallidos(lista.stream().map(Cita::getId).toList());
         Optional<Integer> tolerancia = parametros.entero(ClaveParametro.TOLERANCIA_LLEGADA_MIN);
         OffsetDateTime ahora = OffsetDateTime.now(zona);
@@ -155,6 +177,11 @@ public class AgendaServicio {
                 tolerancia.map(t -> c.getEstado() == EstadoCita.CONFIRMADA
                         && ahora.isAfter(c.getInicio().plusMinutes(t))).orElse(null)))
                 .toList();
+    }
+
+    private Map<Long, Cliente> clientesDe(List<Cita> lista) {
+        return clientes.findAllById(lista.stream().map(c -> c.getMascota().getClienteId()).distinct().toList())
+                .stream().collect(Collectors.toMap(Cliente::getId, Function.identity()));
     }
 
     private static String escapar(String texto) {

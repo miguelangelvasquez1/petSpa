@@ -33,5 +33,11 @@ public interface NotificacionRepositorio extends JpaRepository<Notificacion, Lon
 
     List<Notificacion> findByCitaIdInAndEstado(Collection<Long> citaIds, EstadoNotificacion estado);
 
+    /** HU-14: citas que ya recibieron un aviso de este tipo a partir de la cita de origen (no cancelado). */
+    @Query("""
+            select distinct n.citaId from Notificacion n
+            where n.citaOrigenId = :origenId and n.tipo = :tipo and n.estado <> co.petspa.notificaciones.dominio.EstadoNotificacion.CANCELADA""")
+    List<Long> yaAvisadas(@Param("origenId") Long origenId, @Param("tipo") TipoPlantilla tipo);
+
     Optional<Notificacion> findByProveedorMsgId(String proveedorMsgId);
 }
