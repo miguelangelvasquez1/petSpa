@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Save } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { z } from 'zod'
@@ -35,7 +36,9 @@ export function MascotaNueva() {
   const esCliente = useSesion()?.usuario.rol === 'CLIENTE'
   const clienteId = Number(useSearchParams()[0].get('clienteId')) || undefined
   if (esCliente) return <Formulario volver="/mascotas" />
-  if (!clienteId) return <Aviso tono="error">Para registrar una mascota, abre primero la ficha de su dueño.</Aviso>
+  if (!clienteId) {
+    return <div className="mx-auto w-full max-w-xl"><Aviso tono="error">Para registrar una mascota, abre primero la ficha de su dueño.</Aviso></div>
+  }
   return <Formulario clienteId={clienteId} volver={`/clientes/${clienteId}`} />
 }
 
@@ -87,9 +90,9 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
   })
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-xl">
       <Encabezado titulo={mascota ? `Editar a ${mascota.nombre}` : 'Nueva mascota'} volver={volver} />
-      <Tarjeta>
+      <Tarjeta className="sm:p-6!">
         <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
           <Campo etiqueta="Nombre" requerido error={errors.nombre?.message} {...register('nombre')} />
           <Campo etiqueta="Raza" requerido ayuda="Si no tiene raza definida, escribe Criollo" error={errors.raza?.message} {...register('raza')} />
@@ -100,16 +103,18 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
           <Campo etiqueta="Fecha de nacimiento" type="date" max={hoy()} ayuda="Puede ser aproximada"
             error={errors.fechaNacimiento?.message} {...register('fechaNacimiento')} />
           <CampoLargo etiqueta="Notas" ayuda="Alergias, temperamento u otros cuidados" error={errors.notas?.message} {...register('notas')} />
-          <Campo etiqueta="Vence la vacuna" type="date" error={errors.vacunacionVence?.message} {...register('vacunacionVence')} />
-          <Campo etiqueta="Vence la desparasitación" type="date" error={errors.desparasitacionVence?.message} {...register('desparasitacionVence')} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo etiqueta="Vence la vacuna" type="date" error={errors.vacunacionVence?.message} {...register('vacunacionVence')} />
+            <Campo etiqueta="Vence la desparasitación" type="date" error={errors.desparasitacionVence?.message} {...register('desparasitacionVence')} />
+          </div>
           <Campo etiqueta="Foto de la mascota" type="file" accept={TIPOS_IMAGEN} error={errors.foto?.message}
             ayuda={mascota?.tieneFoto ? 'Ya tiene foto. Elige otra solo si quieres reemplazarla' : 'JPG, PNG o WebP de máximo 5 MB'} {...register('foto')} />
           <Campo etiqueta="Foto del carnet" type="file" accept={TIPOS_IMAGEN} error={errors.carnet?.message}
             ayuda={mascota?.tieneCarnet ? 'Ya tiene carnet. Elige otro solo si quieres reemplazarlo' : 'JPG, PNG o WebP de máximo 5 MB'} {...register('carnet')} />
           {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
-          <Boton type="submit" disabled={guardar.isPending}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
+          <Boton type="submit" icono={Save} cargando={guardar.isPending} className="mt-2">{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
         </form>
       </Tarjeta>
-    </>
+    </div>
   )
 }
