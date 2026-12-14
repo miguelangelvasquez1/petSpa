@@ -52,7 +52,7 @@ function Lista({ titulo, citas, vacio, pasadas = false }: { titulo: string; cita
 function TarjetaCita({ cita: c, pasada }: { cita: Cita; pasada: boolean }) {
   const fecha = new Date(c.inicio)
   return (
-    <TarjetaEnlace to={`/citas/${c.id}`} className={`flex items-center gap-3 sm:gap-4 ${pasada ? 'bg-fondo!' : ''}`}>
+    <TarjetaEnlace to={`/citas/${c.id}`} tono={pasada ? 'apagada' : 'normal'} className="flex items-center gap-3 sm:gap-4">
       <span aria-hidden="true"
         className={`grid w-14 shrink-0 justify-items-center rounded-control border py-1.5 leading-tight sm:w-16
           ${pasada ? 'border-borde bg-superficie text-tinta-suave' : 'border-primario-200 bg-primario-50 text-primario-800'}`}>

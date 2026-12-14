@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { LucideIcon } from 'lucide-react'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Hourglass, MapPin, PawPrint, Scissors, StickyNote } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
@@ -8,7 +7,7 @@ import { api } from '../../api/endpoints'
 import { ErrorApi, mensajeDe } from '../../api/http'
 import type { CanalCita, Mascota, Sede, Servicio } from '../../api/tipos'
 import {
-  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Encabezado, EstadoVacio, FalloCarga, Opcion, Pasos, Tarjeta,
+  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Dato, Encabezado, EstadoVacio, FalloCarga, Opcion, Pasos, Tarjeta,
 } from '../../components/ui'
 import { diaCorto, diaDe, horaDe, pesos, textoTamano } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
@@ -301,22 +300,13 @@ function PasoHorario({ eleccion: e, cambiar, atras, seguir }:
   )
 }
 
-function Dato({ icono: Icono, titulo, children }: { icono: LucideIcon; titulo: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[1.25rem_1fr] gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.25rem_10rem_1fr]">
-      <Icono aria-hidden="true" className="mt-0.5 size-5 text-primario-700" />
-      <dt className="text-sm text-tinta-suave">{titulo}</dt>
-      <dd className="col-start-2 min-w-0 break-words text-tinta sm:col-start-3">{children}</dd>
-    </div>
-  )
-}
 
 function Resumen({ e }: { e: Eleccion }) {
   const minutos = e.servicios.reduce((total, s) => total + (s.tarifas.find((t) => t.tamano === e.mascota!.tamano)?.duracionMin ?? 0), 0)
   const total = e.servicios.reduce((suma, s) => suma + (s.tarifas.find((t) => t.tamano === e.mascota!.tamano)?.valor ?? 0), 0)
   const recogida = new Date(new Date(e.inicio!).getTime() + minutos * 60_000).toISOString()
   return (
-    <Tarjeta className="grid gap-0 p-0! overflow-hidden">
+    <Tarjeta relleno={false} className="grid gap-0 overflow-hidden">
       <dl className="divide-y divide-borde px-4">
         <Dato icono={PawPrint} titulo="Mascota"><span className="font-semibold">{e.mascota!.nombre}</span></Dato>
         <Dato icono={Scissors} titulo="Servicios">{e.servicios.map((s) => s.nombre).join(' + ')}</Dato>

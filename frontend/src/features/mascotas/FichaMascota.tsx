@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Mascota } from '../../api/tipos'
-import { Aviso, Boton, BotonEnlace, Cargando, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import { Aviso, Boton, BotonEnlace, Cargando, DatoFicha, Encabezado, FalloCarga, Tarjeta, TituloSeccion } from '../../components/ui'
 import { fecha } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
 import { AlertaCarnet } from './carnet'
@@ -50,7 +50,7 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
       {avisoImagen && <Aviso tono="alerta">{avisoImagen}</Aviso>}
       <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} />
 
-      <Tarjeta className="grid gap-4 overflow-hidden p-0!">
+      <Tarjeta relleno={false} className="grid gap-4 overflow-hidden">
         <div className="flex items-center gap-4 bg-cielo-50 p-4 sm:p-5">
           <Avatar mascota={m} className="size-20 sm:size-24" />
           <div className="grid min-w-0 gap-1">
@@ -60,15 +60,10 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
         </div>
         <dl className="grid gap-4 px-4 pb-4 sm:grid-cols-2 sm:px-5 sm:pb-5">
           {datos.map(([nombre, valor, Icono]) => (
-            <div key={nombre} className={`flex gap-3 ${nombre === 'Notas' ? 'sm:col-span-2' : ''}`}>
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primario-50 text-primario-700">
-                <Icono aria-hidden="true" className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <dt className="text-sm text-tinta-suave">{nombre}</dt>
-                <dd className={`break-words whitespace-pre-line ${valor ? 'font-medium' : 'text-tinta-suave'}`}>{valor ?? 'Sin registrar'}</dd>
-              </div>
-            </div>
+            <DatoFicha key={nombre} icono={Icono} nombre={nombre} className={nombre === 'Notas' ? 'sm:col-span-2' : ''}
+              claseValor={`whitespace-pre-line ${valor ? 'font-medium' : 'text-tinta-suave'}`}>
+              {valor ?? 'Sin registrar'}
+            </DatoFicha>
           ))}
         </dl>
       </Tarjeta>
@@ -76,9 +71,7 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
       {!esCliente && <AlertasInternas mascota={m} />}
 
       <Tarjeta className="grid gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <FileImage aria-hidden="true" className="size-5 text-primario-700" />Carnet de vacunación
-        </h2>
+        <TituloSeccion icono={FileImage}>Carnet de vacunación</TituloSeccion>
         {m.tieneCarnet
           ? <ImagenMascota id={m.id} tipo="carnet" alt={`Carnet de vacunación de ${m.nombre}`}
               className="max-h-96 min-h-32 w-full rounded-control border border-borde bg-fondo object-contain" />
@@ -90,7 +83,7 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
       <div className="grid gap-3 border-t border-borde pt-4">
         {eliminar.isError && <Aviso tono="error">{mensajeDe(eliminar.error)}</Aviso>}
         {confirmando ? (
-          <Tarjeta className="grid gap-3 border-error-200! bg-error-50!">
+          <Tarjeta tono="error" className="grid gap-3">
             <p className="font-medium">¿Eliminar a {m.nombre}? Dejará de aparecer en la lista.</p>
             <div className="flex flex-wrap gap-2">
               <Boton variante="peligro" icono={Trash2} disabled={eliminar.isPending} onClick={() => eliminar.mutate()}>Sí, eliminar</Boton>

@@ -47,7 +47,7 @@ function Formulario({ perfil }: { perfil: Perfil }) {
     },
   })
   return (
-    <Tarjeta className="p-0! sm:p-0!">
+    <Tarjeta relleno={false}>
       <div className="flex items-center gap-3 rounded-t-tarjeta border-b border-borde bg-linear-to-br from-cielo-100 to-superficie p-4 sm:p-6">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-pildora bg-secundario-100 text-secundario-800">
           <UserRound aria-hidden="true" className="size-6" />

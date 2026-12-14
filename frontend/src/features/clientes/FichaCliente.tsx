@@ -3,10 +3,11 @@ import { CalendarPlus, MapPin, MessageCircle, PawPrint, Pencil, Phone, Plus, Shi
 import { useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
-import { Aviso, BotonEnlace, Cargando, Casilla, Chip, Encabezado, EstadoVacio, FalloCarga, Tarjeta } from '../../components/ui'
+import {
+  Aviso, BotonEnlace, Cargando, Casilla, Chip, DatoFicha, Encabezado, EstadoVacio, FalloCarga, Inicial, Tarjeta, TituloSeccion,
+} from '../../components/ui'
 import { telefonoLegible } from '../../lib/formato'
 import { ListaMascotas } from '../mascotas/resumen'
-import { Inicial } from './ListaClientes'
 
 const icono = 'size-3.5 shrink-0'
 
@@ -31,9 +32,9 @@ export function FichaCliente() {
     <div className="mx-auto grid w-full max-w-3xl gap-4">
       <Encabezado titulo={c.nombre} volver="/clientes" />
 
-      <Tarjeta className="grid gap-4 overflow-hidden p-0!">
+      <Tarjeta relleno={false} className="grid gap-4 overflow-hidden">
         <div className="flex flex-wrap items-center gap-4 bg-cielo-50 p-4 sm:p-5">
-          <Inicial nombre={c.nombre} className="size-16 text-2xl ring-2 ring-superficie shadow-suave sm:size-20 sm:text-3xl" />
+          <Inicial nombre={c.nombre} grande />
           <div className="flex min-w-0 flex-1 flex-wrap gap-1">
             <Chip tono="neutro">
               {c.tieneCuenta ? <UserCheck aria-hidden="true" className={icono} /> : <UserX aria-hidden="true" className={icono} />}
@@ -50,36 +51,19 @@ export function FichaCliente() {
           </div>
         </div>
         <dl className="grid gap-4 px-4 pb-4 sm:grid-cols-2 sm:px-5 sm:pb-5">
-          <div className="flex gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primario-50 text-primario-700">
-              <Phone aria-hidden="true" className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <dt className="text-sm text-tinta-suave">Celular:</dt>
-              <dd>
-                <a className="font-medium text-primario-700 underline underline-offset-2 hover:text-primario-800" href={`tel:${c.telefono}`}>
-                  {telefonoLegible(c.telefono)}
-                </a>
-              </dd>
-            </div>
-          </div>
-          <div className="flex gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primario-50 text-primario-700">
-              <MapPin aria-hidden="true" className="size-5" />
-            </span>
-            <div className="min-w-0">
-              <dt className="text-sm text-tinta-suave">Dirección:</dt>
-              <dd className={`break-words ${c.direccion ? 'font-medium' : 'text-tinta-suave'}`}>{c.direccion ?? 'Sin registrar'}</dd>
-            </div>
-          </div>
+          <DatoFicha icono={Phone} nombre="Celular:">
+            <a className="font-medium text-primario-700 underline underline-offset-2 hover:text-primario-800" href={`tel:${c.telefono}`}>
+              {telefonoLegible(c.telefono)}
+            </a>
+          </DatoFicha>
+          <DatoFicha icono={MapPin} nombre="Dirección:" claseValor={c.direccion ? 'font-medium' : 'text-tinta-suave'}>
+            {c.direccion ?? 'Sin registrar'}
+          </DatoFicha>
         </dl>
       </Tarjeta>
 
-      <Tarjeta className={`grid gap-1 ${c.propietarioComplicado ? 'border-error-200! bg-error-50!' : ''}`}>
-        <h2 className={`flex items-center gap-2 text-lg font-bold ${c.propietarioComplicado ? 'text-error-800' : ''}`}>
-          <ShieldAlert aria-hidden="true" className={`size-5 ${c.propietarioComplicado ? 'text-error-700' : 'text-primario-700'}`} />
-          Alerta interna
-        </h2>
+      <Tarjeta tono={c.propietarioComplicado ? 'error' : 'normal'} className="grid gap-1">
+        <TituloSeccion icono={ShieldAlert} alerta={c.propietarioComplicado}>Alerta interna</TituloSeccion>
         <Casilla checked={c.propietarioComplicado} disabled={complicado.isPending} onChange={(e) => complicado.mutate(e.target.checked)}>
           Propietario complicado (alerta interna, solo la ve el personal)
         </Casilla>
@@ -88,9 +72,7 @@ export function FichaCliente() {
 
       <section className="grid gap-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <PawPrint aria-hidden="true" className="size-5 text-primario-700" />Mascotas
-          </h2>
+          <TituloSeccion icono={PawPrint}>Mascotas</TituloSeccion>
           <BotonEnlace to={`/mascotas/nueva?clienteId=${id}`} icono={Plus}><span className="sr-only">+ </span>Mascota</BotonEnlace>
         </div>
         {mascotas.error ? <FalloCarga mensaje={mensajeDe(mascotas.error)} reintentar={mascotas.refetch} />

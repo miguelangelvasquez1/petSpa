@@ -94,7 +94,7 @@ estilos sueltos que ya cubre la base. Revisar contra los wireframes W1–W8 de N
 
 | ID | Tarea | Archivos | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| V-30 | Revisión de conjunto: capturas «después» de todo, comparar con «antes», consistencia entre pantallas, contraste AA, teclado, 360 px. Atender las «Solicitudes a la base» y borrar estilos que quedaron duplicados | cualquiera, avisando en Notas | Fase 2 | Libre |
+| V-30 | Revisión de conjunto: capturas «después» de todo, comparar con «antes», consistencia entre pantallas, contraste AA, teclado, 360 px. Atender las «Solicitudes a la base» y borrar estilos que quedaron duplicados | cualquiera, avisando en Notas | Fase 2 | Hecha (14/12) |
 | V-31 | Documentación: actualizar la guía visual en Notion (paleta, tipografía, logo, componentes) con un cambio mínimo; actualizar CLAUDE.md si cambió la paleta; borrar este plan o dejarlo como registro; quitar el pendiente de `pendientes.md` | Notion, `CLAUDE.md`, `docs/` | V-30 | Libre |
 
 ## Decisiones (V-00, las toma el dueño)
@@ -124,9 +124,9 @@ Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se
 
 - ~~(V-14) CampoLargo sin requerido y Casilla sin error/ayuda~~ resuelto en 69daa35.
 - ~~(V-14) Pestanas con rounded-[0.5rem]~~ resuelto en 69daa35 (rounded-lg).
-- (V-22) `Campo type="file"`: el botón nativo «Choose File» queda sin estilo (`Campo` no admite clases propias). Sugerencia: en `ENTRADA` de `ui.tsx` agregar `file:` (p. ej. `file:mr-3 file:rounded-lg file:border-0 file:bg-primario-50 file:px-3 file:py-1 file:font-semibold file:text-primario-700`). Sin resolver en local en `FormularioMascota`.
-- (V-25) `Campo` con ícono (`icono={Search}` dentro del campo, a la izquierda). Resuelto en local en `AgendaDia`: envoltura `relative [&_input]:pl-10` y el ícono en `absolute top-9 left-3` (depende de que la etiqueta mida 24 px).
-- (V-26) `Avatar` de `mascotas/resumen.tsx` pide una `Mascota` completa, pero solo usa `id`, `nombre` y `tieneFoto`. Sugerencia: tipar la prop como `Pick<Mascota, 'id' | 'nombre' | 'tieneFoto'>`. Resuelto en local en `FichaRecepcion` pasando `{ ...m, clienteId, tieneCarnet: false }` (`tieneCarnet` no se usa).
+- ~~(V-22) `Campo type="file"` sin estilo~~ resuelto en la base (`file:` en `ENTRADA`), se ve en `/muestra`.
+- ~~(V-25) `Campo` con ícono~~ resuelto en V-30: `<Campo icono={Search} …>`; `AgendaDia` ya lo usa.
+- ~~(V-26) `Avatar` con `Mascota` completa~~ resuelto en b0fffe4 (solo pide `id`, `nombre` y `tieneFoto`).
 
 ## Notas entre sesiones
 
@@ -183,3 +183,4 @@ Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se
 - (V-29) La `Tabla` local de `Reportes` ya no existe: usa la `Tabla` de la base (`TablaSimple` local solo arma `thead`/`tbody`). Ojo en `Campo` lado a lado: si solo uno tiene `ayuda`, la rejilla estira el otro `input`; poner `items-start` en la rejilla (pasaba en las plantillas). Sin gráficos en reportes (las tablas ya dan el desglose; fila de KPI según la skill `dataviz`).
 - (V-24) Mis citas queda sin `Pestanas` (no tenía ese comportamiento): secciones «Próximas» y «Anteriores» con tarjetas `TarjetaEnlace` e insignia de calendario (mes, día y semana con `Intl` local en zona del negocio; la fecha completa va en `sr-only`). Detalle: resumen `Tarjeta p-0!` con el mismo `Dato` (copia local) y franja de total que la confirmación de V-23. `Dato` ya está repetido en `Agendar` y `DetalleCita`: candidato a la base (V-30). Las tarjetas «Indicaciones» y «¿Necesitas cambiarla?» usan título `font-titulo text-lg` con ícono; los textos de plazo son `Aviso` (info; alerta si está fuera de plazo).
 - (V-20) Las capturas `PUBLICO muestra` fallan a propósito: `/muestra` enseña `FalloCarga` y la prueba lo detecta como fallo de carga (ajuste para quien agregue `/muestra` a las capturas). Enlaces secundarios de las pantallas de ingreso: constante local `ENLACE` (min-h-11, `primario-700`, subrayado `primario-300`) repetida en los 4 formularios; candidata a la base (V-30).
+- (V-30) Componentes que subieron a la base (`ui.tsx`, todos en `/muestra`): `Campo icono={…}`; `Tarjeta`/`TarjetaEnlace` con `relleno={false}`, `tono` (`normal`, `marca`, `error`, `apagada`) y `elevada` (ya no se usan `p-0!`, `shadow-elevada!` ni `bg-fondo!`); `Enlace` (enlaces secundarios del ingreso); `IconoCaja`, `TituloSeccion`, `Dato` (fila de resumen), `DatoFicha` (dato de ficha con ícono en cuadro) e `Inicial`. Se borraron las copias locales y los alias `primario`/`acento` sin número de `index.css`. Queda un único `!` a propósito: `normal-case! tracking-normal!` en las cabeceras de trabajadores de `Sedes` (la `Tabla` pone `uppercase` con un selector de descendiente, más específico). La fila con casilla o radio de `Agendar` (`has-checked:`) sigue local porque no se repite. `npm run capturas` ya incluye `/muestra` (opción `conFallo`); las 122 capturas «después» completas están en `frontend/capturas/despues/`.

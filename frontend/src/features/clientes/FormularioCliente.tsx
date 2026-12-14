@@ -56,7 +56,7 @@ function Formulario({ cliente, volver }: { cliente?: Cliente; volver: string }) 
   return (
     <div className="mx-auto w-full max-w-xl">
       <Encabezado titulo={cliente ? `Editar a ${cliente.nombre}` : 'Nuevo cliente'} volver={volver} />
-      <Tarjeta className="sm:p-6!">
+      <Tarjeta relleno={false} className="p-4 sm:p-6">
         <form noValidate className="grid gap-6" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
           <fieldset className="grid gap-4">
             <legend className={`${LEYENDA} float-left w-full`}><UserRound aria-hidden="true" className="size-5 text-primario-700" />Datos de contacto</legend>

@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
 import { useState } from 'react'
-import { CalendarPlus, Inbox, Save, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft, Cake, CalendarDays, CalendarPlus, Inbox, MapPin, PawPrint, Ruler, Save, Scissors, Search, Trash2, TriangleAlert,
+} from 'lucide-react'
 import type { EstadoCita as Estado } from '../api/tipos'
 import { Marca } from '../components/Marca'
 import {
-  Aviso, Boton, BotonEnlace, Campo, CampoLargo, Cargando, Casilla, Chip, Encabezado, EstadoCita, EstadoVacio, FalloCarga,
-  Opcion, Pasos, Pestanas, Seleccion, Tabla, Tarjeta, TarjetaEnlace,
+  Aviso, Boton, BotonEnlace, Campo, CampoLargo, Cargando, Casilla, Chip, Dato, DatoFicha, Encabezado, Enlace, EstadoCita,
+  EstadoVacio, FalloCarga, IconoCaja, Inicial, Opcion, Pasos, Pestanas, Seleccion, Tabla, Tarjeta, TarjetaEnlace, TituloSeccion,
 } from '../components/ui'
 
 /*
@@ -183,6 +185,8 @@ export function Muestra() {
           <Campo etiqueta="Teléfono" defaultValue="300 12" error="El teléfono debe tener 10 dígitos." />
           <Campo etiqueta="Documento" requerido />
           <Campo etiqueta="Campo deshabilitado" defaultValue="No editable" disabled />
+          <Campo etiqueta="Búsqueda con ícono" type="search" icono={Search} placeholder="Nombre o código" />
+          <Campo etiqueta="Archivo" type="file" />
           <Seleccion etiqueta="Sede" requerido value={sede} onChange={(e) => setSede(e.target.value)}>
             <option value="norte">Sede Norte</option>
             <option value="sur">Sede Sur</option>
@@ -232,6 +236,61 @@ export function Muestra() {
             <p className="font-semibold">Tarjeta enlace</p>
             <p className="text-sm text-tinta-suave">Pasa el cursor o usa Tab para ver el hover y el foco.</p>
           </TarjetaEnlace>
+          <Tarjeta tono="marca">
+            <p className="font-semibold text-tinta">tono="marca"</p>
+            <p className="text-sm text-tinta-suave">Formulario destacado.</p>
+          </Tarjeta>
+          <Tarjeta tono="error">
+            <p className="font-semibold text-tinta">tono="error"</p>
+            <p className="text-sm text-tinta-suave">Alerta interna activa o confirmación peligrosa.</p>
+          </Tarjeta>
+          <TarjetaEnlace to="/muestra" tono="apagada">
+            <p className="font-semibold">tono="apagada"</p>
+            <p className="text-sm text-tinta-suave">Inactiva o pasada, sin sombra.</p>
+          </TarjetaEnlace>
+          <Tarjeta elevada relleno={false} className="p-6 sm:p-8">
+            <p className="font-semibold text-tinta">elevada, relleno=false</p>
+            <p className="text-sm text-tinta-suave">La pantalla pone su propio relleno.</p>
+          </Tarjeta>
+        </div>
+      </Seccion>
+
+      <Seccion titulo="Títulos, datos e íconos">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Tarjeta className="grid gap-3">
+            <TituloSeccion icono={Scissors}>Título de sección</TituloSeccion>
+            <TituloSeccion icono={Scissors} como="h3" pequeno>Título pequeño</TituloSeccion>
+            <TituloSeccion icono={TriangleAlert} como="h3" alerta>Título de alerta</TituloSeccion>
+            <div className="flex flex-wrap gap-2">
+              <IconoCaja icono={PawPrint} />
+              <IconoCaja icono={PawPrint} tono="secundario" />
+              <IconoCaja icono={PawPrint} tono="cielo" />
+              <IconoCaja icono={PawPrint} tono="exito" />
+              <IconoCaja icono={PawPrint} tono="alerta" />
+              <IconoCaja icono={PawPrint} tono="error" />
+              <IconoCaja icono={PawPrint} tono="neutro" />
+              <IconoCaja icono={PawPrint} tamano="xs" />
+              <IconoCaja icono={PawPrint} tamano="lg" />
+            </div>
+            <div className="flex items-center gap-3">
+              <Inicial nombre="Laura" />
+              <Inicial nombre="Laura" grande />
+            </div>
+          </Tarjeta>
+          <Tarjeta className="grid gap-3">
+            <dl className="grid gap-3">
+              <DatoFicha icono={Ruler} nombre="Raza y tamaño">Criollo · Mediana</DatoFicha>
+              <DatoFicha icono={Cake} nombre="Edad" claseValor="text-tinta-suave">Sin dato</DatoFicha>
+            </dl>
+            <dl className="divide-y divide-borde">
+              <Dato icono={CalendarDays} titulo="Fecha">martes, 15 de diciembre · 9:30 a. m.</Dato>
+              <Dato icono={MapPin} titulo="Sede">Sede Norte</Dato>
+            </dl>
+            <p className="flex flex-wrap gap-2">
+              <Enlace to="/muestra">Enlace secundario</Enlace>
+              <Enlace to="/muestra" icono={ArrowLeft}>Con ícono</Enlace>
+            </p>
+          </Tarjeta>
         </div>
       </Seccion>
 

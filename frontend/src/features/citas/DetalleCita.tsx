@@ -1,21 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { LucideIcon } from 'lucide-react'
 import {
   CalendarClock, CalendarDays, CalendarX, ClipboardList, Hash, Hourglass, MapPin, Pencil, Save, Scissors, StickyNote, X,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Cita } from '../../api/tipos'
-import { Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Encabezado, EstadoCita, FalloCarga, Tarjeta } from '../../components/ui'
+import {
+  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Dato, Encabezado, EstadoCita, FalloCarga, Tarjeta, TituloSeccion,
+} from '../../components/ui'
 import { diaDe, horaDe, pesos } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
-
-// Título de cada tarjeta del detalle (V-24), con el mismo peso que las leyendas del asistente de agendar.
-const TITULO = 'flex items-center gap-2 font-titulo text-lg font-bold text-tinta'
-const ICONO_TITULO = 'size-5 shrink-0 text-primario-700'
 
 export function DetalleCita() {
   const id = Number(useParams().id)
@@ -38,7 +34,7 @@ export function DetalleCita() {
             Abrir ficha de recepción
           </BotonEnlace>
         )}
-        <Tarjeta className="grid gap-0 overflow-hidden p-0!">
+        <Tarjeta relleno={false} className="grid gap-0 overflow-hidden">
           <div className="grid grid-cols-[1.5rem_1fr] items-center gap-x-3 gap-y-2 border-b border-borde px-4 py-4 sm:flex">
             <CalendarDays aria-hidden="true" className="size-6 shrink-0 text-primario-700" />
             <p className="min-w-0 flex-1 font-titulo text-lg font-bold text-tinta first-letter:uppercase sm:text-xl">
@@ -64,16 +60,6 @@ export function DetalleCita() {
   )
 }
 
-/** Fila del resumen: ícono, dato y valor (mismo patrón que la confirmación de Agendar). */
-function Dato({ icono: Icono, titulo, children }: { icono: LucideIcon; titulo: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[1.25rem_1fr] gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.25rem_10rem_1fr]">
-      <Icono aria-hidden="true" className="mt-0.5 size-5 text-primario-700" />
-      <dt className="text-sm text-tinta-suave">{titulo}</dt>
-      <dd className="col-start-2 min-w-0 break-words text-tinta sm:col-start-3">{children}</dd>
-    </div>
-  )
-}
 
 /** HU-16: se ven siempre; se editan mientras la cita esté confirmada y no haya empezado. */
 function Indicaciones({ cita }: { cita: Cita }) {
@@ -92,7 +78,7 @@ function Indicaciones({ cita }: { cita: Cita }) {
   })
   return (
     <Tarjeta className="grid gap-3">
-      <h2 className={TITULO}><StickyNote aria-hidden="true" className={ICONO_TITULO} />Indicaciones</h2>
+      <TituloSeccion icono={StickyNote}>Indicaciones</TituloSeccion>
       {editando ? (
         <>
           <CampoLargo etiqueta="¿Qué quieres que le hagamos?" maxLength={1000} rows={5} value={texto} onChange={(e) => setTexto(e.target.value)} />
@@ -138,7 +124,7 @@ function CambiarCita({ cita }: { cita: Cita }) {
   const fueraDePlazo = horas != null && new Date(cita.inicio).getTime() - horas * 3_600_000 < ahora
   return (
     <Tarjeta className="grid gap-3">
-      <h2 className={TITULO}><CalendarClock aria-hidden="true" className={ICONO_TITULO} />¿Necesitas cambiarla?</h2>
+      <TituloSeccion icono={CalendarClock}>¿Necesitas cambiarla?</TituloSeccion>
       {fueraDePlazo || horas === null ? (
         <Aviso tono={fueraDePlazo ? 'alerta' : 'info'}>
           {fueraDePlazo ? `Faltan menos de ${horas} horas para la cita. ` : ''}Escríbenos por WhatsApp para cambiarla o cancelarla.

@@ -25,7 +25,8 @@ const CARPETA = path.join(import.meta.dirname, '..', 'capturas', process.env.CAP
 const ANCHOS = [360, 1280] as const
 
 type Pasos = (page: Page) => Promise<void>
-interface Pantalla { nombre: string; ruta: string; pasos?: Pasos; sinEspera?: boolean }
+// `sinEspera`: no espera a que desaparezca «Cargando…». `conFallo`: muestra `FalloCarga` a propósito (no es un fallo de carga).
+interface Pantalla { nombre: string; ruta: string; pasos?: Pasos; sinEspera?: boolean; conFallo?: boolean }
 
 const PUBLICAS: Pantalla[] = [
   { nombre: 'ingresar', ruta: '/ingresar' },
@@ -33,8 +34,8 @@ const PUBLICAS: Pantalla[] = [
   { nombre: 'recuperar', ruta: '/recuperar' },
   { nombre: 'restablecer', ruta: '/restablecer?token=token-de-ejemplo' },
   { nombre: 'politica-de-datos', ruta: '/politica-de-datos' },
-  // Página de muestra (solo en desarrollo). Muestra el componente Cargando a propósito, así que no se espera a que desaparezca.
-  { nombre: 'muestra', ruta: '/muestra', sinEspera: true },
+  // Página de muestra (solo en desarrollo). Muestra Cargando y FalloCarga a propósito.
+  { nombre: 'muestra', ruta: '/muestra', sinEspera: true, conFallo: true },
 ]
 
 /** Rutas de cualquier rol con sesión. */
@@ -160,7 +161,7 @@ for (const [rol, pantallas] of GRUPOS) {
 
           expect(imprevistas, 'peticiones que la API simulada no conoce').toEqual([])
           // FalloCarga: un <p role="alert"> seguido del botón «Reintentar» (otros «Reintentar», como el de un aviso, no cuentan).
-          await expect(page.locator('p[role="alert"] + button', { hasText: 'Reintentar' }), 'la pantalla mostró un fallo de carga')
+          if (!pantalla.conFallo) await expect(page.locator('p[role="alert"] + button', { hasText: 'Reintentar' }), 'la pantalla mostró un fallo de carga')
             .toHaveCount(0)
           const rutaFinal = new URL(page.url()).pathname
           expect(rutaFinal, 'la ruta redirigió a otra pantalla').toBe(pantalla.ruta.split('?')[0])

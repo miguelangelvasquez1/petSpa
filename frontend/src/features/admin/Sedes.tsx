@@ -332,7 +332,7 @@ function Ausencias({ trabajadores }: { trabajadores: Trabajador[] }) {
         : !data ? <Cargando />
           : data.length === 0 ? <p className="rounded-control border border-dashed border-borde px-4 py-3 text-sm text-tinta-suave">No hay ausencias registradas desde hoy.</p>
             : (
-              <Tarjeta className="p-0!">
+              <Tarjeta relleno={false}>
                 <ul className="divide-y divide-borde">
                   {data.map((a) => (
                     <li key={a.id} className="flex items-center gap-3 px-4 py-2">

@@ -41,7 +41,7 @@ export function MarcoAuth({ titulo, children }: { titulo: string; children: Reac
           height={160}
           className="mx-auto h-auto w-40 rounded-tarjeta shadow-elevada ring-4 ring-superficie sm:w-44"
         />
-        <Tarjeta className="p-6! shadow-elevada! sm:p-8!">
+        <Tarjeta relleno={false} elevada className="p-6 sm:p-8">
           <h1 className="mb-5 font-titulo text-2xl font-extrabold text-secundario-950">{titulo}</h1>
           {children}
         </Tarjeta>

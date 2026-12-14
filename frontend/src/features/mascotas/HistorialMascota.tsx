@@ -3,7 +3,7 @@ import { History, Lock, MessageSquareText, ShieldAlert, ShieldCheck } from 'luci
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Historial, Mascota, Observacion } from '../../api/tipos'
-import { Aviso, Cargando, Casilla, EstadoCita, EstadoVacio, Tarjeta } from '../../components/ui'
+import { Aviso, Cargando, Casilla, EstadoCita, EstadoVacio, Tarjeta, TituloSeccion } from '../../components/ui'
 import { diaDe, horaDe, pesos } from '../../lib/formato'
 import { NuevaObservacion } from './NuevaObservacion'
 
@@ -24,8 +24,8 @@ export function AlertasInternas({ mascota: m }: { mascota: Mascota }) {
   const activa = Boolean(m.agresiva || m.noAdmitir)
   const Icono = activa ? ShieldAlert : ShieldCheck
   return (
-    <Tarjeta className={`grid gap-1 ${activa ? 'border-error-200! bg-error-50!' : ''}`}>
-      <h2 className={`flex items-center gap-2 text-lg font-bold ${activa ? 'text-error-800' : ''}`}>
+    <Tarjeta tono={activa ? 'error' : 'normal'} className="grid gap-1">
+      <h2 className={`flex items-center gap-2 font-titulo text-lg font-bold ${activa ? 'text-error-800' : 'text-tinta'}`}>
         <Icono aria-hidden="true" className={`size-5 shrink-0 ${activa ? 'text-error-700' : 'text-tinta-suave'}`} />
         Alertas internas
       </h2>
@@ -51,9 +51,7 @@ export function HistorialMascota({ mascotaId }: { mascotaId: number }) {
   const { data, error } = useQuery({ queryKey: ['historial', mascotaId], queryFn: () => api.historial(mascotaId) })
   return (
     <section aria-labelledby="titulo-historial" className="grid gap-3">
-      <h2 id="titulo-historial" className="flex items-center gap-2 text-lg font-bold">
-        <History aria-hidden="true" className="size-5 shrink-0 text-primario-700" />Historial y observaciones
-      </h2>
+      <TituloSeccion id="titulo-historial" icono={History}>Historial y observaciones</TituloSeccion>
       <Tarjeta><NuevaObservacion mascotaId={mascotaId} /></Tarjeta>
       {error ? <Aviso tono="error">{mensajeDe(error)}</Aviso> : !data ? <Cargando /> : <Contenido historial={data} />}
     </section>

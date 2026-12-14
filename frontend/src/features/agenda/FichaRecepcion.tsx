@@ -5,14 +5,14 @@ import {
   LogIn, Mail, MessageCircle, MessageSquareText, NotebookPen, Phone, Pill, RotateCw, Ruler, Scissors, ShieldAlert, Syringe,
   Timer, UserRound, UserX,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { CitaPersonal, EstadoCita as Estado, Notificacion } from '../../api/tipos'
 import {
-  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Chip, Encabezado, EstadoCita, FalloCarga, Seleccion, Tarjeta,
+  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Chip, DatoFicha, Encabezado, EstadoCita, FalloCarga, IconoCaja, Seleccion, Tarjeta,
+  TituloSeccion,
 } from '../../components/ui'
 import { diaDe, edad, fecha, horaDe, hoy, pesos, telefonoLegible, textoTamano } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
@@ -38,29 +38,6 @@ const SIGUIENTE: Partial<Record<Estado, { estado: Estado; texto: string; icono: 
   RECIBIDA: { estado: 'EN_ATENCION', texto: 'Iniciar atención', icono: Scissors },
   EN_ATENCION: { estado: 'LISTA_PARA_RECOGER', texto: 'Lista para recoger', icono: BellRing },
   LISTA_PARA_RECOGER: { estado: 'ENTREGADA', texto: 'Entregada al propietario', icono: CircleCheckBig },
-}
-
-/** Ícono en un cuadro suave, igual que los datos de la ficha de la mascota (V-22). */
-function IconoDato({ icono: Icono, tono = 'bg-primario-50 text-primario-700' }: { icono: LucideIcon; tono?: string }) {
-  return (
-    <span className={`flex size-9 shrink-0 items-center justify-center rounded-control ${tono}`}>
-      <Icono aria-hidden="true" className="size-5" />
-    </span>
-  )
-}
-
-/** Par dt/dd con ícono. Va dentro de un `dl` (el `div` que los agrupa es válido en HTML). */
-function Dato({ icono, nombre, className = '', claseValor = '', children }:
-  { icono: LucideIcon; nombre: string; className?: string; claseValor?: string; children: ReactNode }) {
-  return (
-    <div className={`flex gap-3 ${className}`}>
-      <IconoDato icono={icono} />
-      <div className="min-w-0">
-        <dt className="text-sm text-tinta-suave">{nombre}</dt>
-        <dd className={`break-words ${claseValor || 'font-medium'}`}>{children}</dd>
-      </div>
-    </div>
-  )
 }
 
 function Ficha({ cita: c }: { cita: CitaPersonal }) {
@@ -111,7 +88,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
       <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} alDia={c.inicio.slice(0, 10)} />
 
       {/* Cabecera de la mascota: foto, dueño, alertas y datos para recibirla. */}
-      <Tarjeta className="grid overflow-hidden p-0!">
+      <Tarjeta relleno={false} className="grid overflow-hidden">
         <div className="flex flex-wrap items-center gap-4 bg-cielo-50 p-4 sm:flex-nowrap sm:p-5">
           <Avatar mascota={m} className="size-20 sm:size-24" />
           <dl className="grid min-w-0 flex-1 gap-1">
@@ -134,31 +111,29 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
           </div>
         )}
         <dl className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
-          <Dato icono={Ruler} nombre="Raza y tamaño">{m.raza} · {textoTamano(m.tamano)}</Dato>
-          <Dato icono={Cake} nombre="Edad" claseValor={m.fechaNacimiento ? '' : 'text-tinta-suave'}>
+          <DatoFicha icono={Ruler} nombre="Raza y tamaño">{m.raza} · {textoTamano(m.tamano)}</DatoFicha>
+          <DatoFicha icono={Cake} nombre="Edad" claseValor={m.fechaNacimiento ? '' : 'text-tinta-suave'}>
             {m.fechaNacimiento ? edad(m.fechaNacimiento) : 'Sin dato'}
-          </Dato>
-          <Dato icono={Syringe} nombre="Vacuna"
+          </DatoFicha>
+          <DatoFicha icono={Syringe} nombre="Vacuna"
             claseValor={m.vacunacionVencida ? 'font-semibold text-error-700' : m.vacunacionVence ? '' : 'text-tinta-suave'}>
             {vence(m.vacunacionVence, m.vacunacionVencida)}
-          </Dato>
-          <Dato icono={Pill} nombre="Desparasitación"
+          </DatoFicha>
+          <DatoFicha icono={Pill} nombre="Desparasitación"
             claseValor={m.desparasitacionVencida ? 'font-semibold text-error-700' : m.desparasitacionVence ? '' : 'text-tinta-suave'}>
             {vence(m.desparasitacionVence, m.desparasitacionVencida)}
-          </Dato>
-          <Dato icono={NotebookPen} nombre="Notas del dueño" className="sm:col-span-2"
+          </DatoFicha>
+          <DatoFicha icono={NotebookPen} nombre="Notas del dueño" className="sm:col-span-2"
             claseValor={`whitespace-pre-line ${m.notas ? '' : 'text-tinta-suave'}`}>
             {m.notas ?? 'Sin notas'}
-          </Dato>
+          </DatoFicha>
         </dl>
       </Tarjeta>
 
       {/* Cita de hoy: servicio, total e indicaciones arriba; la acción de estado al pie. */}
-      <Tarjeta className="grid overflow-hidden p-0!">
+      <Tarjeta relleno={false} className="grid overflow-hidden">
         <div className="grid gap-4 p-4 sm:p-5">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <Scissors aria-hidden="true" className="size-5 shrink-0 text-primario-700" />Servicio
-          </h2>
+          <TituloSeccion icono={Scissors}>Servicio</TituloSeccion>
           <div className="grid gap-4">
             <dl className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-control border border-primario-100 bg-primario-50 p-4">
               <div className="min-w-0">
@@ -179,17 +154,17 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
               </dd>
             </dl>
             <dl className="grid gap-4 sm:grid-cols-2">
-              <Dato icono={CalendarDays} nombre="Fecha" className="sm:col-span-2">
+              <DatoFicha icono={CalendarDays} nombre="Fecha" className="sm:col-span-2">
                 {diaDe(c.inicio)} · {horaDe(c.inicio)} · {c.sede.nombre}
-              </Dato>
-              <Dato icono={Hash} nombre="Código" claseValor="font-mono font-medium tracking-wider">{c.codigo}</Dato>
-              <Dato icono={Clock} nombre="Recogida aprox.">{horaDe(c.horaEstimadaRecogida)}</Dato>
-              {c.groomer && <Dato icono={UserRound} nombre="La atiende">{c.groomer.nombre}</Dato>}
-              {c.horaLlegada && <Dato icono={LogIn} nombre="Llegó">{horaDe(c.horaLlegada)}</Dato>}
-              {c.horaLista && <Dato icono={BellRing} nombre="Lista">{horaDe(c.horaLista)}</Dato>}
-              {c.horaEntrega && <Dato icono={CircleCheckBig} nombre="Entregada">{horaDe(c.horaEntrega)}</Dato>}
+              </DatoFicha>
+              <DatoFicha icono={Hash} nombre="Código" claseValor="font-mono font-medium tracking-wider">{c.codigo}</DatoFicha>
+              <DatoFicha icono={Clock} nombre="Recogida aprox.">{horaDe(c.horaEstimadaRecogida)}</DatoFicha>
+              {c.groomer && <DatoFicha icono={UserRound} nombre="La atiende">{c.groomer.nombre}</DatoFicha>}
+              {c.horaLlegada && <DatoFicha icono={LogIn} nombre="Llegó">{horaDe(c.horaLlegada)}</DatoFicha>}
+              {c.horaLista && <DatoFicha icono={BellRing} nombre="Lista">{horaDe(c.horaLista)}</DatoFicha>}
+              {c.horaEntrega && <DatoFicha icono={CircleCheckBig} nombre="Entregada">{horaDe(c.horaEntrega)}</DatoFicha>}
               {c.motivoCancelacion && (
-                <Dato icono={CircleX} nombre="Motivo" className="sm:col-span-2">{c.motivoCancelacion}</Dato>
+                <DatoFicha icono={CircleX} nombre="Motivo" className="sm:col-span-2">{c.motivoCancelacion}</DatoFicha>
               )}
             </dl>
           </div>
@@ -242,9 +217,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
 
       {ATENDIDA.includes(c.estado) && (
         <Tarjeta className="grid gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <MessageSquareText aria-hidden="true" className="size-5 shrink-0 text-primario-700" />Observaciones del servicio
-          </h2>
+          <TituloSeccion icono={MessageSquareText}>Observaciones del servicio</TituloSeccion>
           <NuevaObservacion mascotaId={m.id} citaId={c.id} />
           <BotonEnlace variante="fantasma" icono={History} className="justify-self-start" to={`/mascotas/${m.id}`}>
             Ver historial de {m.nombre}
@@ -286,9 +259,7 @@ function Avisos({ citaId }: { citaId: number }) {
   if (!data || data.length === 0) return null
   return (
     <Tarjeta className="grid gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-bold">
-        <BellRing aria-hidden="true" className="size-5 shrink-0 text-primario-700" />Avisos al cliente
-      </h2>
+      <TituloSeccion icono={BellRing}>Avisos al cliente</TituloSeccion>
       {(reintentar.isError || manual.isError) && <Aviso tono="error">{mensajeDe(reintentar.error ?? manual.error)}</Aviso>}
       <ul className="grid gap-2">
         {data.map((n) => {
@@ -297,7 +268,7 @@ function Avisos({ citaId }: { citaId: number }) {
           return (
             <li key={n.id}
               className={`flex gap-3 rounded-control border p-3 text-sm ${fallida ? 'border-error-200 bg-error-50' : 'border-borde'}`}>
-              <IconoDato icono={Canal} tono={fallida ? 'bg-error-100 text-error-700' : 'bg-cielo-100 text-cielo-700'} />
+              <IconoCaja icono={Canal} tono={fallida ? 'error' : 'cielo'} />
               <div className="grid min-w-0 flex-1 gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="min-w-0 flex-1 font-semibold">{TIPOS_AVISO[n.tipo]} · {n.canal === 'EMAIL' ? 'Correo' : 'WhatsApp'}</span>

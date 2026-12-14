@@ -57,11 +57,9 @@ export function AgendaDia() {
           <option value="">Todas las sedes</option>
           {sedes.data?.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
         </Seleccion>
-        {/* Ícono de lupa sobre el campo: la etiqueta mide 24 px (línea de 20 + espacio de 4) y el campo 44 px. */}
-        <div className="relative sm:col-span-2 lg:col-span-1 [&_input]:pl-10">
-          <Campo etiqueta="Buscar cita" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Campo etiqueta="Buscar cita" type="search" icono={Search} value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
             ayuda="Código de la cita, nombre de la mascota o del propietario, o celular." />
-          <Search aria-hidden="true" className="pointer-events-none absolute top-9 left-3 size-5 text-tinta-suave" />
         </div>
       </Tarjeta>
 
@@ -97,10 +95,9 @@ export function AgendaDia() {
 function FilaCita({ cita: c }: { cita: CitaPersonal }) {
   const inactiva = c.estado === 'CANCELADA' || c.estado === 'NO_ASISTIO'
   return (
-    <TarjetaEnlace to={`/agenda/citas/${c.id}`}
+    <TarjetaEnlace to={`/agenda/citas/${c.id}`} tono={inactiva ? 'apagada' : 'normal'}
       className={`group grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 [grid-template-areas:'hora_estado'_'datos_datos']
-        sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:[grid-template-areas:'hora_datos_estado']
-        ${inactiva ? 'bg-fondo! opacity-70 shadow-none!' : ''}`}>
+        sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:[grid-template-areas:'hora_datos_estado']`}>
       <p className={`[grid-area:hora] self-center font-titulo text-lg font-extrabold whitespace-nowrap tabular-nums
         sm:self-stretch sm:border-r sm:border-borde sm:pt-0.5 sm:pr-3 sm:text-xl
         ${inactiva ? 'text-tinta-suave line-through' : 'text-secundario-900'}`}>
@@ -112,9 +109,9 @@ function FilaCita({ cita: c }: { cita: CitaPersonal }) {
           <span className="text-tinta-suave"> · {c.mascota.raza} · {textoTamano(c.mascota.tamano)}</span>
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-tinta-suave">
-          <Dato icono={UserRound}>{c.cliente.nombre}</Dato>
-          <Dato icono={ClipboardList}>{c.servicios.map((s) => s.nombre).join(' + ')}</Dato>
-          <Dato icono={MapPin}>{c.sede.nombre}</Dato>
+          <DatoLinea icono={UserRound}>{c.cliente.nombre}</DatoLinea>
+          <DatoLinea icono={ClipboardList}>{c.servicios.map((s) => s.nombre).join(' + ')}</DatoLinea>
+          <DatoLinea icono={MapPin}>{c.sede.nombre}</DatoLinea>
         </ul>
         <Alertas cita={c} />
       </div>
@@ -127,7 +124,7 @@ function FilaCita({ cita: c }: { cita: CitaPersonal }) {
   )
 }
 
-function Dato({ icono: Icono, children }: { icono: LucideIcon; children: string }) {
+function DatoLinea({ icono: Icono, children }: { icono: LucideIcon; children: string }) {
   return (
     <li className="flex min-w-0 items-start gap-1.5">
       <Icono aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

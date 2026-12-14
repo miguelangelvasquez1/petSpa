@@ -92,7 +92,7 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
   return (
     <div className="mx-auto w-full max-w-xl">
       <Encabezado titulo={mascota ? `Editar a ${mascota.nombre}` : 'Nueva mascota'} volver={volver} />
-      <Tarjeta className="sm:p-6!">
+      <Tarjeta relleno={false} className="p-4 sm:p-6">
         <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
           <Campo etiqueta="Nombre" requerido error={errors.nombre?.message} {...register('nombre')} />
           <Campo etiqueta="Raza" requerido ayuda="Si no tiene raza definida, escribe Criollo" error={errors.raza?.message} {...register('raza')} />

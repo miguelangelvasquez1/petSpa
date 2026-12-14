@@ -2,18 +2,16 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, Database, Scale, Target } from 'lucide-react'
 import { Marca } from '../../components/Marca'
-import { Aviso, Tarjeta } from '../../components/ui'
+import { Aviso, IconoCaja, Tarjeta } from '../../components/ui'
 
 // Al cambiar este texto, subir también `petspa.politica-datos.version` en el backend: se guarda con cada autorización.
 const VERSION = '0.1'
 
-function Seccion({ titulo, icono: Icono, children }: { titulo: string; icono: LucideIcon; children: ReactNode }) {
+function Seccion({ titulo, icono, children }: { titulo: string; icono: LucideIcon; children: ReactNode }) {
   return (
     <section className="grid gap-2 border-t border-borde pt-5 first:border-t-0 first:pt-0">
       <h2 className="flex items-center gap-2 font-titulo text-lg font-bold text-secundario-950">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-primario-50 text-primario-700">
-          <Icono aria-hidden="true" className="size-5" />
-        </span>
+        <IconoCaja icono={icono} />
         {titulo}
       </h2>
       {children}
@@ -34,7 +32,7 @@ export function PoliticaDatos() {
         <Aviso tono="alerta">
           Versión {VERSION}. Borrador: falta completar los datos del responsable y el canal de atención antes de abrir el servicio al público.
         </Aviso>
-        <Tarjeta className="grid gap-5 p-5! sm:p-8!">
+        <Tarjeta relleno={false} className="grid gap-5 p-5 sm:p-8">
           <Seccion titulo="Responsable" icono={Building2}>
             <p>PetSpa, peluquería canina. Razón social, NIT, dirección y canal de atención: <strong>pendiente</strong>.</p>
           </Seccion>

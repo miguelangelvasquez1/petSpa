@@ -136,12 +136,6 @@
   --color-tinta: #1e1a2b; /* texto principal */
   --color-tinta-suave: #5c5670; /* texto secundario, ayudas y metadatos */
 
-  /* Alias temporal, se elimina en V-30: el código actual usa bg-primario, text-primario, accent-primario,
-     ring-primario y border-primario sin número. Apuntan al tono AA del magenta. */
-  --color-primario: var(--color-primario-600);
-  /* Alias temporal, se elimina en V-30: acento de la paleta anterior. */
-  --color-acento: var(--color-secundario-600);
-
   /* Radios por función. */
   --radius-control: 0.75rem; /* botones, campos, opciones */
   --radius-tarjeta: 1rem; /* tarjetas y paneles */
@@ -158,7 +152,7 @@
 
 /*
  * Paleta alternativa: turquesa de la guía vigente en Notion (primario #0F766E = teal-700, acento #F97316 = orange-500).
- * Cambiar de paleta es reemplazar el bloque de colores de arriba (primario, secundario, tierra, cielo y los alias)
+ * Cambiar de paleta es reemplazar el bloque de colores de arriba (primario, secundario, tierra y cielo)
  * por este. Los estados, superficies, radios, sombras y fuentes se mantienen. Mismos nombres de tokens.
  * Aquí #0F766E queda en el 600 para que los botones sigan usando primario-600 (blanco sobre #0f766e: 5.47).
  *
@@ -210,9 +204,6 @@
  *   --color-cielo-800: #005379;
  *   --color-cielo-900: #034462;
  *   --color-cielo-950: #002a40;
- *
- *   --color-primario: var(--color-primario-600);  (alias temporal, se elimina en V-30)
- *   --color-acento: var(--color-secundario-500);  (alias temporal, se elimina en V-30)
  * }
  */
 

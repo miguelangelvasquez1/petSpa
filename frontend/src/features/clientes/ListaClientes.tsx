@@ -3,18 +3,8 @@ import { ChevronLeft, ChevronRight, Phone, Plus, Search, ShieldAlert, Users } fr
 import { useState } from 'react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
-import { Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, EstadoVacio, FalloCarga, TarjetaEnlace } from '../../components/ui'
+import { Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, EstadoVacio, FalloCarga, Inicial, TarjetaEnlace } from '../../components/ui'
 import { telefonoLegible } from '../../lib/formato'
-
-/** Inicial del nombre en un círculo (decorativa: el nombre va al lado). */
-export function Inicial({ nombre, className = 'size-11 text-lg' }: { nombre: string; className?: string }) {
-  return (
-    <span aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-pildora bg-secundario-100 font-titulo font-bold text-secundario-800 ${className}`}>
-      {nombre.trim().charAt(0).toUpperCase()}
-    </span>
-  )
-}
 
 export function ListaClientes() {
   const [texto, setTexto] = useState('')
