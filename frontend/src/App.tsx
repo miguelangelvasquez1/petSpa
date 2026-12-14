@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router'
 import { Configuracion } from './features/admin/Configuracion'
 import { FormularioSede } from './features/admin/FormularioSede'
@@ -26,6 +27,12 @@ import { EditarMascota, MascotaNueva } from './features/mascotas/FormularioMasco
 import { MisMascotas } from './features/mascotas/MisMascotas'
 import { Estructura } from './routes/Estructura'
 import { IrAlInicio, Protegida, SoloSinSesion } from './routes/proteccion'
+
+// Página de muestra de componentes (V-14): solo en desarrollo. En producción import.meta.env.DEV es false,
+// Vite elimina esta rama y Muestra.tsx no entra al bundle.
+const Muestra = import.meta.env.DEV
+  ? lazy(() => import('./routes/Muestra').then((m) => ({ default: m.Muestra })))
+  : null
 
 export default function App() {
   return (
@@ -71,6 +78,9 @@ export default function App() {
           </Route>
         </Route>
       </Route>
+      {import.meta.env.DEV && Muestra && (
+        <Route path="/muestra" element={<Suspense fallback={null}><Muestra /></Suspense>} />
+      )}
       <Route path="*" element={<IrAlInicio />} />
     </Routes>
   )
