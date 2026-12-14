@@ -113,8 +113,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
       {/* Cabecera de la mascota: foto, dueño, alertas y datos para recibirla. */}
       <Tarjeta className="grid overflow-hidden p-0!">
         <div className="flex flex-wrap items-center gap-4 bg-cielo-50 p-4 sm:flex-nowrap sm:p-5">
-          {/* Avatar pide una Mascota completa; solo usa id, nombre y tieneFoto. */}
-          <Avatar mascota={{ ...m, clienteId: c.cliente.id, tieneCarnet: false }} className="size-20 sm:size-24" />
+          <Avatar mascota={m} className="size-20 sm:size-24" />
           <dl className="grid min-w-0 flex-1 gap-1">
             <dt className="text-sm text-tinta-suave">Propietario</dt>
             <dd className="grid gap-0.5">

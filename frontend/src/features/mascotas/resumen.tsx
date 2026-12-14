@@ -5,7 +5,8 @@ import { edad, hoy, textoTamano } from '../../lib/formato'
 import { ImagenMascota } from './ImagenMascota'
 
 /** Foto redonda con marco; sin foto, una huella sobre celeste (decorativa: el nombre siempre va al lado). */
-export function Avatar({ mascota, className = 'size-14' }: { mascota: Mascota; className?: string }) {
+export function Avatar({ mascota, className = 'size-14' }:
+  { mascota: Pick<Mascota, 'id' | 'nombre' | 'tieneFoto'>; className?: string }) {
   const estilo = `${className} shrink-0 rounded-full object-cover ring-2 ring-superficie shadow-suave`
   return mascota.tieneFoto
     ? <ImagenMascota id={mascota.id} tipo="foto" alt={`Foto de ${mascota.nombre}`} className={estilo} />
