@@ -179,10 +179,11 @@ class CitasTest extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("HU-6: el groomer agenda a nombre del cliente indicando el canal, con la misma regla de capacidad")
+    @DisplayName("HU-6: el groomer agenda a nombre del cliente (aunque esté marcada no admitir) indicando el canal, con la misma capacidad")
     void porElPersonal() throws Exception {
         trabajadores(1);
         String groomer = tokenGroomer();
+        bd.update("update mascota set no_admitir = true where id = ?", mascota); // el personal sí puede agendarla
         reservar(groomer, corto, A_LAS_8, null).andExpect(status().isBadRequest());
         reservar(groomer, corto, A_LAS_8, "\"canal\": \"WHATSAPP\"").andExpect(status().isCreated())
                 .andExpect(jsonPath("$.canal").value("WHATSAPP"));
