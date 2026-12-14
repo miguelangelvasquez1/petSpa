@@ -64,7 +64,8 @@ export function BotonEnlace({ variante = 'primario', className = '', icono: Icon
 }
 
 const ENTRADA = `min-h-11 w-full rounded-control border border-borde bg-superficie px-3 py-2 text-base text-tinta
-  placeholder:text-tinta-suave transition-colors outline-none hover:border-primario-300
+  placeholder:text-tinta-suave file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primario-50 file:px-3 file:py-1
+  file:font-semibold file:text-primario-700 hover:file:bg-primario-100 transition-colors outline-none hover:border-primario-300
   focus:border-primario-600 focus:outline-2 focus:outline-offset-0 focus:outline-primario-600
   aria-invalid:border-error-600 aria-invalid:bg-error-50 aria-invalid:focus:outline-error-600
   disabled:cursor-not-allowed disabled:bg-fondo disabled:text-tinta-suave`
