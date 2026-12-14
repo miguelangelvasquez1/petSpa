@@ -4,6 +4,10 @@ import co.petspa.citas.dominio.CanalCita;
 import co.petspa.citas.dominio.Cita;
 import co.petspa.citas.dominio.CitaServicio;
 import co.petspa.citas.dominio.EstadoCita;
+import co.petspa.citas.servicio.AgendaServicio;
+import co.petspa.clientes.dominio.Cliente;
+import co.petspa.clientes.dominio.Mascota;
+import co.petspa.compartido.dominio.Tamano;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -40,6 +44,69 @@ public final class CitaDto {
     /** Sin {@code fecha}: los días con cupo. Con {@code fecha}: las horas de inicio libres ese día. */
     public record DisponibilidadRespuesta(int duracionMin, BigDecimal valorTotal, List<LocalDate> dias,
             List<OffsetDateTime> franjas) {
+    }
+
+    /** HU-7: sin {@code sedeId} se queda en la misma sede. */
+    public record ReprogramarPeticion(Long sedeId, @NotNull(message = "Elige la nueva hora") OffsetDateTime inicio) {
+    }
+
+    public record CancelarPeticion(@Size(max = 300, message = "Máximo 300 caracteres") String motivo) {
+    }
+
+    /** {@code groomerId} solo al pasar a EN_ATENCION; si falta, la atiende quien hace el cambio. */
+    public record TransicionPeticion(@NotNull(message = "Indica el nuevo estado") EstadoCita estado, Long groomerId) {
+    }
+
+    // ---- Solo para el personal: incluye datos de contacto y alertas internas (Ley 1581, nunca al CLIENTE) ----
+
+    public record ClienteFicha(Long id, String nombre, String telefono, boolean propietarioComplicado) {
+    }
+
+    public record MascotaFicha(Long id, String nombre, String raza, Tamano tamano, LocalDate fechaNacimiento,
+            String notas, boolean tieneFoto, LocalDate vacunacionVence, boolean vacunacionVencida,
+            LocalDate desparasitacionVence, boolean desparasitacionVencida, boolean agresiva, boolean noAdmitir) {
+
+        static MascotaFicha de(Mascota m, LocalDate hoy) {
+            return new MascotaFicha(m.getId(), m.getNombre(), m.getRaza(), m.getTamano(), m.getFechaNacimiento(),
+                    m.getNotas(), m.getFotoRuta() != null, m.getVacunacionVence(), vencida(m.getVacunacionVence(), hoy),
+                    m.getDesparasitacionVence(), vencida(m.getDesparasitacionVence(), hoy), m.isAgresiva(),
+                    m.isNoAdmitir());
+        }
+
+        private static boolean vencida(LocalDate vence, LocalDate hoy) {
+            return vence != null && vence.isBefore(hoy);
+        }
+    }
+
+    public record GroomerCita(Long id, String nombre) {
+    }
+
+    public record AvisoFallido(Long id, String tipo, String error) {
+    }
+
+    /** Ficha de recepción y fila de la agenda del día (HU-8, HU-17). */
+    public record CitaPersonal(Long id, String codigo, EstadoCita estado, CanalCita canal, ClienteFicha cliente,
+            MascotaFicha mascota, SedeCita sede, GroomerCita groomer, OffsetDateTime inicio, OffsetDateTime fin,
+            OffsetDateTime horaEstimadaRecogida, OffsetDateTime horaLlegada, OffsetDateTime horaLista,
+            OffsetDateTime horaEntrega, BigDecimal valorTotal, String indicaciones, String motivoCancelacion,
+            List<ServicioCita> servicios, Boolean llegadaTarde, List<AvisoFallido> avisosFallidos) {
+
+        static CitaPersonal de(AgendaServicio.Fila f, LocalDate hoy) {
+            Cita c = f.cita();
+            Cliente cl = f.cliente();
+            return new CitaPersonal(c.getId(), c.getCodigo(), c.getEstado(), c.getCanal(),
+                    new ClienteFicha(cl.getId(), cl.getNombre(), cl.getTelefono(), cl.isPropietarioComplicado()),
+                    MascotaFicha.de(c.getMascota(), hoy),
+                    new SedeCita(c.getSede().getId(), c.getSede().getNombre(), c.getSede().getDireccion()),
+                    c.getGroomer() == null ? null : new GroomerCita(c.getGroomer().getId(), c.getGroomer().getNombre()),
+                    c.getInicio(), c.getFin(), c.getHoraEstimadaRecogida(), c.getHoraLlegada(), c.getHoraLista(),
+                    c.getHoraEntrega(), c.getValorTotal().setScale(2), c.getIndicaciones(), c.getMotivoCancelacion(),
+                    c.getServicios().stream().map(ServicioCita::de).toList(), f.llegadaTarde(),
+                    f.avisosFallidos().stream().map(a -> new AvisoFallido(a.id(), a.tipo(), a.error())).toList());
+        }
+    }
+
+    public record AgendaRespuesta(LocalDate fecha, Long sedeId, List<CitaPersonal> citas) {
     }
 
     public record ServicioCita(Long id, String nombre, int duracionMin, BigDecimal valor) {

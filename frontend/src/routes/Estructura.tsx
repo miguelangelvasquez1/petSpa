@@ -9,11 +9,16 @@ const MENU: Record<Rol, { a: string; icono: string; texto: string }[]> = {
     { a: '/mascotas', icono: '🐶', texto: 'Mascotas' },
     { a: '/perfil', icono: '👤', texto: 'Perfil' },
   ],
-  GROOMER: [{ a: '/clientes', icono: '👥', texto: 'Clientes' }],
+  GROOMER: [
+    { a: '/agenda', icono: '📋', texto: 'Agenda' },
+    { a: '/clientes', icono: '👥', texto: 'Clientes' },
+  ],
   ADMIN: [
+    { a: '/agenda', icono: '📋', texto: 'Agenda' },
+    { a: '/clientes', icono: '👥', texto: 'Clientes' },
     { a: '/admin/servicios', icono: '✂️', texto: 'Servicios' },
     { a: '/admin/sedes', icono: '📍', texto: 'Sedes' },
-    { a: '/clientes', icono: '👥', texto: 'Clientes' },
+    { a: '/admin/configuracion', icono: '⚙️', texto: 'Ajustes' },
   ],
 }
 

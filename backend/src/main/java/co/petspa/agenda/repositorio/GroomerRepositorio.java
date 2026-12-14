@@ -15,4 +15,6 @@ public interface GroomerRepositorio extends JpaRepository<Groomer, Long> {
     Optional<Groomer> findConUsuarioById(Long id);
 
     boolean existsByUsuarioId(Long usuarioId);
+
+    Optional<Groomer> findByUsuarioId(Long usuarioId);
 }

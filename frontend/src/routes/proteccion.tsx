@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router'
 import type { Rol } from '../api/tipos'
 import { useSesion } from '../lib/sesion'
 
-const INICIO: Record<Rol, string> = { CLIENTE: '/inicio', GROOMER: '/clientes', ADMIN: '/admin/servicios' }
+const INICIO: Record<Rol, string> = { CLIENTE: '/inicio', GROOMER: '/agenda', ADMIN: '/admin/servicios' }
 
 /** Solo mejora la navegación: quien protege los datos es la API. */
 export function Protegida({ roles }: { roles: Rol[] }) {
