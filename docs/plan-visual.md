@@ -66,7 +66,7 @@ los nombres accesibles, las rutas ni los datos que ve cada rol.
 | V-10 | Tokens en `@theme`: escala del primario y del acento (50–900), superficies (fondo, tarjeta, borde), texto (`tinta`, `tinta-suave`), estados (éxito, alerta, error e info, con fondo y texto), radios, sombras y fuente de títulos si se decide. Comentar cada grupo. Revisar el contraste AA | `src/index.css` | V-00 | Hecha (e9d6278) |
 | V-11 | Íconos: instalar `lucide-react`, cambiar los emojis del menú, la marca y el botón «volver». Logo según V-00 en `public/` y favicon | `package.json`, `Estructura.tsx`, `MarcoAuth.tsx`, `ui.tsx` (solo `Encabezado`), `public/`, `index.html` | V-10 | Hecha (7dc58fd) |
 | V-12 | Componentes de `ui.tsx`: estados hover, activo y foco en `Boton` y en los campos; `Boton` con ícono y estado «guardando»; `Tarjeta` interactiva (enlace); `Aviso` con ícono; `Cargando` con esqueleto; **nuevos**: `EstadoVacio`, `EstadoCita` (estado → tono e ícono en un solo lugar; mover el tono desde las pantallas sale en la fase 2), `Opcion` (botón con `aria-pressed` para elegir sede, día, hora o mascota), `Pestanas` (Hoy / Mañana, Próximas / Pasadas), `Tabla` (envoltura con scroll horizontal) y `Pasos` (indicador «Paso 2 de 5»). Mantener las firmas actuales | `src/components/ui.tsx` (y archivos nuevos en `src/components/`) | V-10 | Hecha (7dc58fd) |
-| V-13 | Estructura: encabezado con marca, nombre y rol del usuario, menú lateral con sección activa clara, barra inferior con ícono y texto, ancho de contenido según la pantalla (formularios angostos, agenda y tablas más anchas). `MarcoAuth` con fondo y marca | `Estructura.tsx`, `MarcoAuth.tsx` | V-11, V-12 | Hecha (este commit) |
+| V-13 | Estructura: encabezado con marca, nombre y rol del usuario, menú lateral con sección activa clara, barra inferior con ícono y texto, ancho de contenido según la pantalla (formularios angostos, agenda y tablas más anchas). `MarcoAuth` con fondo y marca | `Estructura.tsx`, `MarcoAuth.tsx` | V-11, V-12 | Hecha (3c8b3fc) |
 | V-14 | Página de muestra `/muestra`, solo en desarrollo (`import.meta.env.DEV`), con todos los componentes y sus variantes. Agregarla a `npm run capturas` | `src/App.tsx` (solo la ruta), `src/routes/Muestra.tsx` | V-12 | Hecha (233c224) |
 
 ## Fase 2: pantallas (en paralelo)
@@ -76,16 +76,16 @@ estilos sueltos que ya cubre la base. Revisar contra los wireframes W1–W8 de N
 
 | ID | Tarea | Archivos (`src/features/…`) | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| V-20 | Ingreso, registro, recuperar, restablecer y política de datos (W1) | `auth/*` excepto `MarcoAuth.tsx` | V-13 | Libre |
-| V-21 | Inicio del cliente (accesos rápidos, próxima cita) y Mi perfil | `clientes/Inicio.tsx`, `clientes/MiPerfil.tsx` | V-13 | Libre |
-| V-22 | Mascotas: lista con foto, ficha, formulario, historial, carnet y observaciones (W2) | `mascotas/*` | V-13 | Libre |
-| V-23 | Asistente de agendar en 5 pasos con `Pasos` y `Opcion` (W3). Es la pantalla más importante para el cliente | `citas/Agendar.tsx` | V-13 | Libre |
-| V-24 | Mis citas con `Pestanas` y `EstadoCita`, detalle y reprogramar (mismo selector que V-23) (W4) | `citas/MisCitas.tsx`, `citas/DetalleCita.tsx`, `citas/Reprogramar.tsx` | V-13 | Libre |
-| V-25 | Agenda del día: tarjetas por franja, una acción principal por tarjeta, alertas visibles; pendientes de recoger y aviso a agendados (W5, W7) | `agenda/AgendaDia.tsx`, `agenda/PendientesRecoger.tsx`, `agenda/AvisarAgendados.tsx` | V-13 | Libre |
-| V-26 | Ficha de recepción: búsqueda, cabecera de la mascota con alertas, cita de hoy, historial (W6) | `agenda/FichaRecepcion.tsx` | V-13, V-22* | Libre |
-| V-27 | Clientes del personal: lista con búsqueda, ficha y formulario | `clientes/ListaClientes.tsx`, `clientes/FichaCliente.tsx`, `clientes/FormularioCliente.tsx` | V-13 | Libre |
-| V-28 | Admin: servicios y tarifas, sedes, horarios, asignación y ausencias (W8) | `admin/ListaServicios.tsx`, `admin/FormularioServicio.tsx`, `admin/Sedes.tsx`, `admin/FormularioSede.tsx` | V-13 | Libre |
-| V-29 | Admin: configuración (parámetros «Pendiente» y plantillas) y reportes. Si se agregan gráficos, usar la skill `dataviz` | `admin/Configuracion.tsx`, `admin/Reportes.tsx` | V-13 | Libre |
+| V-20 | Ingreso, registro, recuperar, restablecer y política de datos (W1) | `auth/*` excepto `MarcoAuth.tsx` | V-13 | Hecha (8c8c4a3) |
+| V-21 | Inicio del cliente (accesos rápidos, próxima cita) y Mi perfil | `clientes/Inicio.tsx`, `clientes/MiPerfil.tsx` | V-13 | Hecha (8c8c4a3) |
+| V-22 | Mascotas: lista con foto, ficha, formulario, historial, carnet y observaciones (W2) | `mascotas/*` | V-13 | Hecha (ebbd12f) |
+| V-23 | Asistente de agendar en 5 pasos con `Pasos` y `Opcion` (W3). Es la pantalla más importante para el cliente | `citas/Agendar.tsx` | V-13 | Hecha (3da13a8) |
+| V-24 | Mis citas con `Pestanas` y `EstadoCita`, detalle y reprogramar (mismo selector que V-23) (W4) | `citas/MisCitas.tsx`, `citas/DetalleCita.tsx`, `citas/Reprogramar.tsx` | V-13 | Hecha (d31d821) |
+| V-25 | Agenda del día: tarjetas por franja, una acción principal por tarjeta, alertas visibles; pendientes de recoger y aviso a agendados (W5, W7) | `agenda/AgendaDia.tsx`, `agenda/PendientesRecoger.tsx`, `agenda/AvisarAgendados.tsx` | V-13 | Hecha (913ae4a) |
+| V-26 | Ficha de recepción: búsqueda, cabecera de la mascota con alertas, cita de hoy, historial (W6) | `agenda/FichaRecepcion.tsx` | V-13, V-22* | Hecha (555f03f) |
+| V-27 | Clientes del personal: lista con búsqueda, ficha y formulario | `clientes/ListaClientes.tsx`, `clientes/FichaCliente.tsx`, `clientes/FormularioCliente.tsx` | V-13 | Hecha (659e81d) |
+| V-28 | Admin: servicios y tarifas, sedes, horarios, asignación y ausencias (W8) | `admin/ListaServicios.tsx`, `admin/FormularioServicio.tsx`, `admin/Sedes.tsx`, `admin/FormularioSede.tsx` | V-13 | Hecha (be5ee48) |
+| V-29 | Admin: configuración (parámetros «Pendiente» y plantillas) y reportes. Si se agregan gráficos, usar la skill `dataviz` | `admin/Configuracion.tsx`, `admin/Reportes.tsx` | V-13 | Hecha (ba929b5) |
 
 \* `FichaRecepcion.tsx` y `FichaCliente.tsx` importan componentes de `mascotas/`. V-26 puede avanzar sin V-22, pero lo que use de
 `mascotas/` se verá como lo deje V-22.
@@ -124,6 +124,9 @@ Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se
 
 - ~~(V-14) CampoLargo sin requerido y Casilla sin error/ayuda~~ resuelto en 69daa35.
 - ~~(V-14) Pestanas con rounded-[0.5rem]~~ resuelto en 69daa35 (rounded-lg).
+- (V-22) `Campo type="file"`: el botón nativo «Choose File» queda sin estilo (`Campo` no admite clases propias). Sugerencia: en `ENTRADA` de `ui.tsx` agregar `file:` (p. ej. `file:mr-3 file:rounded-lg file:border-0 file:bg-primario-50 file:px-3 file:py-1 file:font-semibold file:text-primario-700`). Sin resolver en local en `FormularioMascota`.
+- (V-25) `Campo` con ícono (`icono={Search}` dentro del campo, a la izquierda). Resuelto en local en `AgendaDia`: envoltura `relative [&_input]:pl-10` y el ícono en `absolute top-9 left-3` (depende de que la etiqueta mida 24 px).
+- (V-26) `Avatar` de `mascotas/resumen.tsx` pide una `Mascota` completa, pero solo usa `id`, `nombre` y `tieneFoto`. Sugerencia: tipar la prop como `Pick<Mascota, 'id' | 'nombre' | 'tieneFoto'>`. Resuelto en local en `FichaRecepcion` pasando `{ ...m, clienteId, tieneCarnet: false }` (`tieneCarnet` no se usa).
 
 ## Notas entre sesiones
 
@@ -136,7 +139,7 @@ Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se
 - (V-11) Marca pequeña: `<Marca className="size-8 text-secundario-950" />` (`src/components/Marca.tsx`, decorativa, siempre con el
   texto «PetSpa» al lado; la insignia toma `currentColor`). Logo completo en `src/assets/logo.png` (importado en `MarcoAuth`).
   Íconos de lucide con `aria-hidden="true"` y `className="size-5"`. Emoji que queda: 🐶 en `agenda/FichaRecepcion.tsx:80`
-  (foto vacía de la mascota, pasa a V-26).
+  (foto vacía de la mascota, pasa a V-26): resuelto en V-26 con `Avatar`.
 - (V-12) `Boton`/`BotonEnlace` aceptan `icono={Save}` (lucide) y `variante="fantasma"`; `Boton` acepta `cargando` (spinner, mismo texto).
   `Aviso` y `Chip` aceptan tono `info`; `Chip` también `marca`. Enlaces con forma de tarjeta: `TarjetaEnlace` en vez de `<Link><Tarjeta>`.
 - (V-12) Estados de cita: `<EstadoCita estado={c.estado} />` reemplaza a `<Chip tono=...>{ESTADOS_CITA[c.estado]}</Chip>` (V-24, V-25,
@@ -158,4 +161,25 @@ Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se
 - (V-13) `MarcoAuth`: degradado `cielo-100 → fondo` con un patrón de huellas en SVG (clases `fill-*-200/30`, sin hex), logo con marco
   redondeado y la tarjeta con `p-6! shadow-elevada!` (el `!` hace falta porque `Tarjeta` ya trae `p-4 shadow-suave` y Tailwind no garantiza
   el orden entre clases del mismo tipo). El h1 de `MarcoAuth` ahora es `font-titulo text-2xl font-extrabold text-secundario-950`.
-- (V-13) Visto en capturas: en `admin/Sedes.tsx` a 360 px los trabajadores parten el nombre y el correo letra a letra (fila flex sin `min-w-0`/`break-words`); lo resuelve V-28.
+- (V-13) Visto en capturas: en `admin/Sedes.tsx` a 360 px los trabajadores parten el nombre y el correo letra a letra (fila flex sin `min-w-0`/`break-words`); ~~lo resuelve V-28~~ resuelto en V-28.
+- (V-22) Componentes de `mascotas/` que usan otras pantallas (mismas firmas): `Avatar` (foto redonda con marco; sin foto, `PawPrint` sobre `cielo-100`; el tamaño va en `className`, p. ej. `size-20 sm:size-24`), `DatosBasicos` (chips de alerta con ícono), `ListaMascotas` (`TarjetaEnlace` con chevron, 2 columnas desde `lg`: la usa `FichaCliente`), `NuevaObservacion` (botón con ícono y `cargando`) e `ImagenMascota` (esqueleto `bg-borde`). V-26 puede reutilizar `Avatar` en vez del 🐶 de `FichaRecepcion`. `AlertasInternas` se tiñe de `error` cuando hay alguna alerta activa.
+- (V-28) Para conservar un nombre accesible con «+» (`+ Sede`, `+ Servicio`, `+ Trabajador`) junto al ícono `Plus`: `<BotonEnlace icono={Plus}><span className="sr-only">+ </span>Sede</BotonEnlace>`. En celdas de `Tabla` las clases de la base (`uppercase`, `p-4` de `Tarjeta`) ganan a las locales: usar `normal-case!`, `p-0!`. Ojo: `Campo` pasa `className` al `input` y reemplaza su estilo; no se le puede poner `className`.
+- (V-23) Selector de sede, día y hora en `Agendar.tsx` (V-24 lo replica en `Reprogramar.tsx`; su `opcion(...)` es local, no importa nada de Agendar):
+  cada grupo es un `fieldset` con `legend` `mb-2 font-titulo text-lg font-bold text-tinta` (las capturas buscan el `fieldset` por el texto de la `legend`).
+  Sedes: `<div className="grid gap-2 sm:grid-cols-2">` con `<Opcion className="text-left">` y la dirección en `text-tinta-suave`. Días:
+  `grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4`; horas: `grid grid-cols-2 gap-2 min-[400px]:grid-cols-3 md:grid-cols-4`. Días y horas
+  usan en `Opcion` la clase `relative justify-center px-2 text-center tabular-nums [&>svg]:absolute [&>svg]:top-1 [&>svg]:right-1 [&>svg]:size-3.5`
+  (el check va a la esquina; si no, «mié, 16 de dic» seleccionado se parte en dos líneas a 360 px). Textos vacíos en `p.text-sm.text-tinta-suave`,
+  errores en `Aviso tono="error"`. Navegación al final del paso, no fija: `grid grid-cols-[auto_1fr] gap-3 sm:flex sm:justify-between` con
+  `border-t border-borde pt-4` dentro de la tarjeta; «Atrás» `variante="secundario" icono={ArrowLeft}` y la principal a la derecha
+  (`Continuar` con `ArrowRight` después del texto como hijo con `aria-hidden`; confirmar con `icono={Check}` y `cargando`, el texto sigue cambiando a «Agendando…»).
+  Raíz: `mx-auto grid w-full max-w-2xl gap-4` (asistente: `max-w-2xl` para que días y horas quepan en 4 columnas).
+- (V-23) El indicador `<ol aria-label="Pasos">` con `aria-current="step"` se cambió por `<Pasos>` («Paso 3 de 5: Sede, día y hora», texto visible); ninguna prueba lo usaba.
+  Resumen de confirmación: `Tarjeta p-0!` con un `dl` por filas (ícono, `dt`, `dd`) y el total en una franja `bg-primario-50`; las condiciones de
+  puntualidad pasaron de filas del `dl` a un `Aviso tono="info"`. Las filas con casilla o radio (servicios, canal del personal) imitan a `Opcion` con
+  `has-checked:`; si se repite en otra pantalla, candidata a la base (V-30).
+- (V-25) `Alertas` (exportada desde `agenda/AgendaDia.tsx`, la usa `FichaRecepcion`, V-26) ahora pinta cada alerta como píldora `text-xs sm:text-sm` con ícono (Ban, TriangleAlert, MessageCircleWarning, Syringe, Pill, Clock, MessageSquareOff); misma firma y `ul aria-label="Alertas"`. `AvisarAgendados` (también en la ficha) ya es una `Tarjeta` completa con título e ícono: V-26 no necesita envolverla. Tarjeta de cita de la agenda: `TarjetaEnlace` con rejilla por áreas (hora | datos | estado; en el celular hora y estado arriba); las canceladas y no asistidas con `bg-fondo! opacity-70` y hora tachada.
+- (V-27) `Inicial` (exportada desde `clientes/ListaClientes.tsx`, la usa `FichaCliente`): círculo `secundario-100` con la inicial del nombre, decorativo, tamaño en `className`; mismo estilo que los trabajadores de `Sedes` (V-28). Candidata a la base junto con `Avatar` de mascotas (V-30). La búsqueda lleva el ícono `Search` en el botón «Buscar», no dentro del campo: `Campo` no admite clases ni ícono (posible solicitud a la base). En la ficha del cliente las acciones «Agendar cita» y «Editar» pasaron del `Encabezado` a la cabecera de la tarjeta para que el título no se parta a 360 px; secciones de formulario con `fieldset` + `legend float-left w-full` (la leyenda flotada no corta el `border-t`).
+- (V-29) La `Tabla` local de `Reportes` ya no existe: usa la `Tabla` de la base (`TablaSimple` local solo arma `thead`/`tbody`). Ojo en `Campo` lado a lado: si solo uno tiene `ayuda`, la rejilla estira el otro `input`; poner `items-start` en la rejilla (pasaba en las plantillas). Sin gráficos en reportes (las tablas ya dan el desglose; fila de KPI según la skill `dataviz`).
+- (V-24) Mis citas queda sin `Pestanas` (no tenía ese comportamiento): secciones «Próximas» y «Anteriores» con tarjetas `TarjetaEnlace` e insignia de calendario (mes, día y semana con `Intl` local en zona del negocio; la fecha completa va en `sr-only`). Detalle: resumen `Tarjeta p-0!` con el mismo `Dato` (copia local) y franja de total que la confirmación de V-23. `Dato` ya está repetido en `Agendar` y `DetalleCita`: candidato a la base (V-30). Las tarjetas «Indicaciones» y «¿Necesitas cambiarla?» usan título `font-titulo text-lg` con ícono; los textos de plazo son `Aviso` (info; alerta si está fuera de plazo).
+- (V-20) Las capturas `PUBLICO muestra` fallan a propósito: `/muestra` enseña `FalloCarga` y la prueba lo detecta como fallo de carga (ajuste para quien agregue `/muestra` a las capturas). Enlaces secundarios de las pantallas de ingreso: constante local `ENLACE` (min-h-11, `primario-700`, subrayado `primario-300`) repetida en los 4 formularios; candidata a la base (V-30).
