@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Capturas de pantalla (npm run capturas)
+capturas/
+test-results/
+playwright-report/
