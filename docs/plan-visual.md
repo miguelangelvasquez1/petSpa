@@ -57,17 +57,17 @@ los nombres accesibles, las rutas ni los datos que ve cada rol.
 | ID | Tarea | Archivos | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | V-00 | Decisiones de estilo con el dueño (sección «Decisiones») | este archivo | — | Hecha (14/12) |
-| V-01 | Capturas automáticas: Playwright como devDependency y `npm run capturas`, que recorre las rutas de cada rol a 360 px y 1280 px con la API simulada (`page.route` y datos de ejemplo en `frontend/e2e/datos/`). Salida en `frontend/capturas/<antes|despues>/` (agregar a `.gitignore`). Sacar las capturas «antes» | `frontend/e2e/**`, `package.json`, `.gitignore`, `playwright.config.ts` | — | Libre |
+| V-01 | Capturas automáticas: Playwright como devDependency y `npm run capturas`, que recorre las rutas de cada rol a 360 px y 1280 px con la API simulada (`page.route` y datos de ejemplo en `frontend/e2e/datos/`). Salida en `frontend/capturas/<antes|despues>/` (agregar a `.gitignore`). Sacar las capturas «antes» | `frontend/e2e/**`, `package.json`, `.gitignore`, `playwright.config.ts` | — | Hecha (f9008d7) |
 
 ## Fase 1: base (en orden, una sesión a la vez)
 
 | ID | Tarea | Archivos | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| V-10 | Tokens en `@theme`: escala del primario y del acento (50–900), superficies (fondo, tarjeta, borde), texto (`tinta`, `tinta-suave`), estados (éxito, alerta, error e info, con fondo y texto), radios, sombras y fuente de títulos si se decide. Comentar cada grupo. Revisar el contraste AA | `src/index.css` | V-00 | Libre |
-| V-11 | Íconos: instalar `lucide-react`, cambiar los emojis del menú, la marca y el botón «volver». Logo según V-00 en `public/` y favicon | `package.json`, `Estructura.tsx`, `MarcoAuth.tsx`, `ui.tsx` (solo `Encabezado`), `public/`, `index.html` | V-10 | Libre |
-| V-12 | Componentes de `ui.tsx`: estados hover, activo y foco en `Boton` y en los campos; `Boton` con ícono y estado «guardando»; `Tarjeta` interactiva (enlace); `Aviso` con ícono; `Cargando` con esqueleto; **nuevos**: `EstadoVacio`, `EstadoCita` (estado → tono e ícono en un solo lugar; mover el tono desde las pantallas sale en la fase 2), `Opcion` (botón con `aria-pressed` para elegir sede, día, hora o mascota), `Pestanas` (Hoy / Mañana, Próximas / Pasadas), `Tabla` (envoltura con scroll horizontal) y `Pasos` (indicador «Paso 2 de 5»). Mantener las firmas actuales | `src/components/ui.tsx` (y archivos nuevos en `src/components/`) | V-10 | Libre |
-| V-13 | Estructura: encabezado con marca, nombre y rol del usuario, menú lateral con sección activa clara, barra inferior con ícono y texto, ancho de contenido según la pantalla (formularios angostos, agenda y tablas más anchas). `MarcoAuth` con fondo y marca | `Estructura.tsx`, `MarcoAuth.tsx` | V-11, V-12 | Libre |
-| V-14 | Página de muestra `/muestra`, solo en desarrollo (`import.meta.env.DEV`), con todos los componentes y sus variantes. Agregarla a `npm run capturas` | `src/App.tsx` (solo la ruta), `src/routes/Muestra.tsx` | V-12 | Libre |
+| V-10 | Tokens en `@theme`: escala del primario y del acento (50–900), superficies (fondo, tarjeta, borde), texto (`tinta`, `tinta-suave`), estados (éxito, alerta, error e info, con fondo y texto), radios, sombras y fuente de títulos si se decide. Comentar cada grupo. Revisar el contraste AA | `src/index.css` | V-00 | Hecha (e9d6278) |
+| V-11 | Íconos: instalar `lucide-react`, cambiar los emojis del menú, la marca y el botón «volver». Logo según V-00 en `public/` y favicon | `package.json`, `Estructura.tsx`, `MarcoAuth.tsx`, `ui.tsx` (solo `Encabezado`), `public/`, `index.html` | V-10 | Hecha (7dc58fd) |
+| V-12 | Componentes de `ui.tsx`: estados hover, activo y foco en `Boton` y en los campos; `Boton` con ícono y estado «guardando»; `Tarjeta` interactiva (enlace); `Aviso` con ícono; `Cargando` con esqueleto; **nuevos**: `EstadoVacio`, `EstadoCita` (estado → tono e ícono en un solo lugar; mover el tono desde las pantallas sale en la fase 2), `Opcion` (botón con `aria-pressed` para elegir sede, día, hora o mascota), `Pestanas` (Hoy / Mañana, Próximas / Pasadas), `Tabla` (envoltura con scroll horizontal) y `Pasos` (indicador «Paso 2 de 5»). Mantener las firmas actuales | `src/components/ui.tsx` (y archivos nuevos en `src/components/`) | V-10 | Hecha (7dc58fd) |
+| V-13 | Estructura: encabezado con marca, nombre y rol del usuario, menú lateral con sección activa clara, barra inferior con ícono y texto, ancho de contenido según la pantalla (formularios angostos, agenda y tablas más anchas). `MarcoAuth` con fondo y marca | `Estructura.tsx`, `MarcoAuth.tsx` | V-11, V-12 | Hecha (este commit) |
+| V-14 | Página de muestra `/muestra`, solo en desarrollo (`import.meta.env.DEV`), con todos los componentes y sus variantes. Agregarla a `npm run capturas` | `src/App.tsx` (solo la ruta), `src/routes/Muestra.tsx` | V-12 | Hecha (233c224) |
 
 ## Fase 2: pantallas (en paralelo)
 
@@ -122,8 +122,40 @@ estilos sueltos que ya cubre la base. Revisar contra los wireframes W1–W8 de N
 
 Componentes o tokens que hicieron falta en la fase 2. Formato: `- (V-2x) qué se necesita y dónde se resolvió de forma local`.
 
-- (ninguna)
+- ~~(V-14) CampoLargo sin requerido y Casilla sin error/ayuda~~ resuelto en 69daa35.
+- ~~(V-14) Pestanas con rounded-[0.5rem]~~ resuelto en 69daa35 (rounded-lg).
 
 ## Notas entre sesiones
 
-- (ninguna)
+- (V-01) Capturas: `cd frontend && npm run capturas` (salida en `capturas/despues/`; `CAPTURAS=antes` cambia la carpeta; `-- -g "ADMIN"` filtra por rol o pantalla), sin backend y con hora fija 15/12/2026 9:30; las «antes» (120) ya están en `frontend/capturas/antes/`, tomadas de `d66e2bb` sin los cambios de la fase 1.
+- (V-10) Tokens en `index.css`: escalas 50–950 `primario` (magenta), `secundario` (morado), `tierra` (café), `cielo` (celeste),
+  `exito`, `alerta`, `error`, `info`; superficies `fondo`, `superficie`, `borde`, `tinta`, `tinta-suave`; radios `rounded-control`,
+  `rounded-tarjeta`, `rounded-pildora`; sombras `shadow-suave`, `shadow-elevada`; fuente `font-titulo` (Nunito, ya aplicada a h1–h3).
+- (V-10) Botones con texto blanco: `bg-primario-600` y `hover:bg-primario-700`; el `primario-500` (magenta puro) no llega a AA con
+  blanco. Avisos y chips de estado: fondo `-100`, borde `-200`, texto `-800`. `primario` y `acento` sin número son alias temporales (V-30).
+- (V-11) Marca pequeña: `<Marca className="size-8 text-secundario-950" />` (`src/components/Marca.tsx`, decorativa, siempre con el
+  texto «PetSpa» al lado; la insignia toma `currentColor`). Logo completo en `src/assets/logo.png` (importado en `MarcoAuth`).
+  Íconos de lucide con `aria-hidden="true"` y `className="size-5"`. Emoji que queda: 🐶 en `agenda/FichaRecepcion.tsx:80`
+  (foto vacía de la mascota, pasa a V-26).
+- (V-12) `Boton`/`BotonEnlace` aceptan `icono={Save}` (lucide) y `variante="fantasma"`; `Boton` acepta `cargando` (spinner, mismo texto).
+  `Aviso` y `Chip` aceptan tono `info`; `Chip` también `marca`. Enlaces con forma de tarjeta: `TarjetaEnlace` en vez de `<Link><Tarjeta>`.
+- (V-12) Estados de cita: `<EstadoCita estado={c.estado} />` reemplaza a `<Chip tono=...>{ESTADOS_CITA[c.estado]}</Chip>` (V-24, V-25,
+  V-26, V-22 en `HistorialMascota`; borrar `TONO_ESTADO` de `AgendaDia`). Vacíos: `<EstadoVacio icono={Inbox} titulo="…" accion={…}>`.
+- (V-12) Selector de sede, día y hora: `<Opcion seleccionada={x} onClick={…} className="text-left">` reemplaza al `button` con `opcion(x)`
+  (V-23, V-24); el seleccionado ya no es magenta lleno sino borde y fondo `primario-50` con check. Pasos del asistente: `<Pasos actual={2} total={5} titulos={[…]} />`.
+- (V-12) `Pestanas` es `role="group"` + botones con `aria-pressed` (no tablist), así las `section aria-label` siguen siendo regiones:
+  `<Pestanas etiqueta="Día" opciones={[{ valor: 'hoy', texto: 'Hoy', cantidad: 3 }]} valor={v} onCambio={setV} />`. Tablas:
+  `<Tabla titulo="Por estado"><thead>…</thead><tbody>…</tbody></Tabla>` (el título va en `caption`; quitar la `Tabla` local de `Reportes`).
+- (V-14) Página de muestra en `src/routes/Muestra.tsx`, ruta `/muestra` solo con `npm run dev` (carga perezosa dentro de `import.meta.env.DEV`;
+  verificado que no entra a `dist/`). Al agregar un componente o variante a `ui.tsx`, agregarlo también ahí. **Pendiente:** agregar `/muestra`
+  a `npm run capturas` (lo hace el dueño; ojo: las capturas deben correr contra el servidor de desarrollo, no contra `vite preview`).
+- (V-13) Ancho del contenido: `main` de `Estructura` es `max-w-5xl` (`p-4`, `md:p-8`, `pb-28` por la barra inferior). Convención para la fase 2:
+  **formularios** (mascota, cliente, servicio, sede, perfil, indicaciones) dentro de un contenedor `max-w-xl`; **detalles y fichas** `max-w-3xl`;
+  **agenda, listas, tablas y reportes** usan el ancho completo (`max-w-5xl`). El `max-w-*` lo pone cada pantalla en su raíz, no la estructura.
+- (V-13) El encabezado muestra `usuario.nombre` (si viene) y el rol como «Cliente», «Groomer» o «Administrador». En el celular «Cerrar sesión»
+  queda solo con ícono y el texto en `sr-only` (el nombre accesible no cambia). El menú activo usa `aria-[current=page]:` (lo pone `NavLink`):
+  en md+ fondo `primario-50`, texto `primario-700` y barra a la izquierda; en el celular rayita arriba y el ícono en una píldora `primario-50`.
+- (V-13) `MarcoAuth`: degradado `cielo-100 → fondo` con un patrón de huellas en SVG (clases `fill-*-200/30`, sin hex), logo con marco
+  redondeado y la tarjeta con `p-6! shadow-elevada!` (el `!` hace falta porque `Tarjeta` ya trae `p-4 shadow-suave` y Tailwind no garantiza
+  el orden entre clases del mismo tipo). El h1 de `MarcoAuth` ahora es `font-titulo text-2xl font-extrabold text-secundario-950`.
+- (V-13) Visto en capturas: en `admin/Sedes.tsx` a 360 px los trabajadores parten el nombre y el correo letra a letra (fila flex sin `min-w-0`/`break-words`); lo resuelve V-28.
