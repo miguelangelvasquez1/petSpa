@@ -9,7 +9,7 @@ Al cerrar un pendiente, bórralo de aquí.
 - Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V4 están escritas: **no editarlas**, los cambios van en V5.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
-- Cambio visual del frontend en curso: tareas, estado y protocolo entre sesiones en [plan-visual.md](plan-visual.md).
+
 ## Git y despliegue
 
 - `develop` tiene commits sin push (Sprint 3: HU-7, 8, 9, 12, 15, 17; Sprint 4; y esta documentación). Revisar con `git status -sb`.

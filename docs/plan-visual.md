@@ -1,6 +1,8 @@
 # Plan del cambio visual del frontend
 
-Creado el 14/12/2026. Lo trabajan varias sesiones de Claude, una tarea a la vez. **Cada sesión lee este archivo completo
+**Estado: completo (14/12/2026). Se conserva solo como registro de decisiones y notas.**
+
+Creado el 14/12/2026. Lo trabajaron varias sesiones de Claude, una tarea a la vez. **Cada sesión lee este archivo completo
 antes de empezar y actualiza la tabla de tareas al tomar y al terminar una.**
 
 Objetivo: que la app se vea cuidada y propia del negocio **sin cambiar el comportamiento**. No cambian la lógica, los textos,
@@ -95,7 +97,7 @@ estilos sueltos que ya cubre la base. Revisar contra los wireframes W1–W8 de N
 | ID | Tarea | Archivos | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | V-30 | Revisión de conjunto: capturas «después» de todo, comparar con «antes», consistencia entre pantallas, contraste AA, teclado, 360 px. Atender las «Solicitudes a la base» y borrar estilos que quedaron duplicados | cualquiera, avisando en Notas | Fase 2 | Hecha (14/12) |
-| V-31 | Documentación: actualizar la guía visual en Notion (paleta, tipografía, logo, componentes) con un cambio mínimo; actualizar CLAUDE.md si cambió la paleta; borrar este plan o dejarlo como registro; quitar el pendiente de `pendientes.md` | Notion, `CLAUDE.md`, `docs/` | V-30 | Libre |
+| V-31 | Documentación: actualizar la guía visual en Notion (paleta, tipografía, logo, componentes) con un cambio mínimo; actualizar CLAUDE.md si cambió la paleta; borrar este plan o dejarlo como registro; quitar el pendiente de `pendientes.md` | Notion, `CLAUDE.md`, `docs/` | V-30 | Hecha (14/12). Guía de Notion y CLAUDE.md al día; el plan se conserva como registro de decisiones |
 
 ## Decisiones (V-00, las toma el dueño)
 

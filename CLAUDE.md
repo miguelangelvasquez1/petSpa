@@ -5,7 +5,9 @@ no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81
 
 Contexto completo del dominio, modelo de datos, API y reglas vigentes: **`docs/contexto-proyecto.md`** (leerlo al empezar).
 Lo que falta por hacer, las decisiones sin confirmar y las notas del entorno: **`docs/pendientes.md`** (leerlo al empezar y mantenerlo al día).
-Cambio visual del frontend (en curso, varias sesiones): **`docs/plan-visual.md`**. Si la tarea es visual, leerlo completo y seguir su protocolo para tomar tareas.
+Cambio visual del frontend (**completo el 14/12/2026**): `docs/plan-visual.md` queda como registro de decisiones. Para una tarea visual leer
+sus secciones «Decisiones» y «Notas entre sesiones». Paleta (logo del negocio), fuentes (Nunito e Inter) y componentes: `frontend/src/index.css` y `components/ui.tsx`;
+la página `/muestra` (solo en desarrollo) los enseña. Usar solo los tokens, nunca hex sueltos.
 
 ## Reglas de trabajo
 - Responde siempre en **español**.
