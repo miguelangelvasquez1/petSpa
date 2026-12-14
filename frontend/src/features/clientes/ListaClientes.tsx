@@ -1,10 +1,20 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { ChevronLeft, ChevronRight, Phone, Plus, Search, ShieldAlert, Users } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
-import { Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import { Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, EstadoVacio, FalloCarga, TarjetaEnlace } from '../../components/ui'
 import { telefonoLegible } from '../../lib/formato'
+
+/** Inicial del nombre en un círculo (decorativa: el nombre va al lado). */
+export function Inicial({ nombre, className = 'size-11 text-lg' }: { nombre: string; className?: string }) {
+  return (
+    <span aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-pildora bg-secundario-100 font-titulo font-bold text-secundario-800 ${className}`}>
+      {nombre.trim().charAt(0).toUpperCase()}
+    </span>
+  )
+}
 
 export function ListaClientes() {
   const [texto, setTexto] = useState('')
@@ -17,44 +27,56 @@ export function ListaClientes() {
   const irA = (pagina: number) => setFiltro({ ...filtro, pagina })
 
   return (
-    <>
-      <Encabezado titulo="Clientes"><BotonEnlace to="/clientes/nuevo">+ Nuevo</BotonEnlace></Encabezado>
+    <div className="grid gap-4">
+      <Encabezado titulo="Clientes">
+        <BotonEnlace to="/clientes/nuevo" icono={Plus}><span className="sr-only">+ </span>Nuevo</BotonEnlace>
+      </Encabezado>
       <form
         role="search"
-        className="mb-4 flex items-end gap-2"
+        className="flex items-end gap-2 rounded-tarjeta border border-borde bg-superficie p-3 shadow-suave sm:p-4"
         onSubmit={(e) => {
           e.preventDefault()
           setFiltro({ q: texto.trim(), pagina: 0 })
         }}
       >
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Campo etiqueta="Nombre o celular" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} />
         </div>
-        <Boton type="submit" variante="secundario">Buscar</Boton>
+        <Boton type="submit" variante="secundario" icono={Search}>Buscar</Boton>
       </form>
       {error ? <FalloCarga mensaje={mensajeDe(error)} reintentar={refetch} /> : !data ? <Cargando /> : (
         <>
-          {data.content.length === 0 && <Tarjeta className="py-10 text-center text-slate-600">No encontramos clientes.</Tarjeta>}
-          <ul className="grid gap-3">
+          {data.content.length === 0 && <EstadoVacio icono={Users} titulo="No encontramos clientes." />}
+          <ul className="grid gap-3 empty:hidden lg:grid-cols-2">
             {data.content.map((c) => (
-              <li key={c.id}>
-                <Link to={`/clientes/${c.id}`} className="grid gap-1 rounded-2xl border border-slate-200 bg-white p-4 hover:border-primario">
-                  <span className="font-semibold break-words">{c.nombre}</span>
-                  <span className="text-sm text-slate-600">{telefonoLegible(c.telefono)}</span>
-                  {c.propietarioComplicado && <span><Chip tono="alerta">Propietario complicado</Chip></span>}
-                </Link>
+              <li key={c.id} className="grid">
+                <TarjetaEnlace to={`/clientes/${c.id}`} className="flex items-center gap-4">
+                  <Inicial nombre={c.nombre} />
+                  <span className="grid min-w-0 flex-1 gap-1">
+                    <span className="font-titulo text-lg leading-snug font-bold break-words">{c.nombre}</span>
+                    <span className="flex items-center gap-1.5 text-sm text-tinta-suave">
+                      <Phone aria-hidden="true" className="size-4 shrink-0" />{telefonoLegible(c.telefono)}
+                    </span>
+                    {c.propietarioComplicado && (
+                      <span><Chip tono="alerta"><ShieldAlert aria-hidden="true" className="size-3.5 shrink-0" />Propietario complicado</Chip></span>
+                    )}
+                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-tinta-suave" />
+                </TarjetaEnlace>
               </li>
             ))}
           </ul>
           {data.totalElements > data.size && (
-            <div className="mt-4 flex items-center justify-between gap-2">
-              <Boton variante="secundario" disabled={data.page === 0} onClick={() => irA(data.page - 1)}>Anterior</Boton>
-              <span className="text-sm">Página {data.page + 1} de {Math.ceil(data.totalElements / data.size)}</span>
-              <Boton variante="secundario" disabled={(data.page + 1) * data.size >= data.totalElements} onClick={() => irA(data.page + 1)}>Siguiente</Boton>
+            <div className="flex items-center justify-between gap-2">
+              <Boton variante="secundario" icono={ChevronLeft} disabled={data.page === 0} onClick={() => irA(data.page - 1)}>Anterior</Boton>
+              <span className="text-sm text-tinta-suave">Página {data.page + 1} de {Math.ceil(data.totalElements / data.size)}</span>
+              <Boton variante="secundario" disabled={(data.page + 1) * data.size >= data.totalElements} onClick={() => irA(data.page + 1)}>
+                Siguiente<ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+              </Boton>
             </div>
           )}
         </>
       )}
-    </>
+    </div>
   )
 }

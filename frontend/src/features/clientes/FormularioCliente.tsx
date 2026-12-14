@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Save, SlidersHorizontal, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
@@ -17,6 +18,8 @@ const esquema = z.object({
   aceptaWhatsapp: z.boolean(),
   propietarioComplicado: z.boolean(),
 })
+
+const LEYENDA = 'mb-1 flex items-center gap-2 font-titulo text-base font-bold text-tinta'
 
 export function ClienteNuevo() {
   return <Formulario volver="/clientes" />
@@ -51,21 +54,27 @@ function Formulario({ cliente, volver }: { cliente?: Cliente; volver: string }) 
   })
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-xl">
       <Encabezado titulo={cliente ? `Editar a ${cliente.nombre}` : 'Nuevo cliente'} volver={volver} />
-      <Tarjeta>
-        <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
-          <Campo etiqueta="Nombre completo" requerido error={errors.nombre?.message} {...register('nombre')} />
-          <Campo etiqueta="Celular (+57)" type="tel" requerido error={errors.telefono?.message} {...register('telefono')} />
-          <Campo etiqueta="Dirección" error={errors.direccion?.message} {...register('direccion')} />
-          <div>
+      <Tarjeta className="sm:p-6!">
+        <form noValidate className="grid gap-6" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
+          <fieldset className="grid gap-4">
+            <legend className={`${LEYENDA} float-left w-full`}><UserRound aria-hidden="true" className="size-5 text-primario-700" />Datos de contacto</legend>
+            <Campo etiqueta="Nombre completo" requerido error={errors.nombre?.message} {...register('nombre')} />
+            <Campo etiqueta="Celular (+57)" type="tel" requerido error={errors.telefono?.message} {...register('telefono')} />
+            <Campo etiqueta="Dirección" error={errors.direccion?.message} {...register('direccion')} />
+          </fieldset>
+          <fieldset className="grid gap-1 border-t border-borde pt-4">
+            <legend className={`${LEYENDA} float-left w-full`}>
+              <SlidersHorizontal aria-hidden="true" className="size-5 text-primario-700" />Avisos y alertas
+            </legend>
             <Casilla {...register('aceptaWhatsapp')}>El cliente acepta recibir avisos por WhatsApp</Casilla>
             <Casilla {...register('propietarioComplicado')}>Propietario complicado (alerta interna, el cliente no la ve)</Casilla>
-          </div>
+          </fieldset>
           {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
-          <Boton type="submit" disabled={guardar.isPending}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
+          <Boton type="submit" icono={Save} cargando={guardar.isPending}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
         </form>
       </Tarjeta>
-    </>
+    </div>
   )
 }
