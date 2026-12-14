@@ -5,6 +5,7 @@ no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81
 
 Contexto completo del dominio, modelo de datos, API y reglas vigentes: **`docs/contexto-proyecto.md`** (leerlo al empezar).
 Lo que falta por hacer, las decisiones sin confirmar y las notas del entorno: **`docs/pendientes.md`** (leerlo al empezar y mantenerlo al día).
+Cambio visual del frontend (en curso, varias sesiones): **`docs/plan-visual.md`**. Si la tarea es visual, leerlo completo y seguir su protocolo para tomar tareas.
 
 ## Reglas de trabajo
 - Responde siempre en **español**.
