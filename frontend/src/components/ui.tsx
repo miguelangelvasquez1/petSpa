@@ -111,11 +111,12 @@ export function Campo({ etiqueta, error, ayuda, requerido, ...resto }:
   )
 }
 
-export function CampoLargo({ etiqueta, error, ayuda, ...resto }: PropsCampo & ComponentProps<'textarea'>) {
+export function CampoLargo({ etiqueta, error, ayuda, requerido, ...resto }:
+  PropsCampo & { requerido?: boolean } & ComponentProps<'textarea'>) {
   const id = useId()
   return (
-    <Envoltura {...{ id, etiqueta, error, ayuda }}>
-      <textarea rows={3} className={ENTRADA} {...accesibilidad(id, { etiqueta, error, ayuda })} {...resto} />
+    <Envoltura {...{ id, etiqueta, error, ayuda, requerido }}>
+      <textarea rows={3} className={ENTRADA} {...accesibilidad(id, { etiqueta, error, ayuda }, requerido)} {...resto} />
     </Envoltura>
   )
 }
@@ -130,12 +131,23 @@ export function Seleccion({ etiqueta, error, ayuda, requerido, ...resto }:
   )
 }
 
-export function Casilla({ children, ...resto }: ComponentProps<'input'> & { children: ReactNode }) {
+export function Casilla({ children, error, ayuda, ...resto }:
+  ComponentProps<'input'> & { children: ReactNode; error?: string; ayuda?: string }) {
+  const id = useId()
+  const nota = error || ayuda ? `${id}-nota` : undefined
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-tinta">
-      <input type="checkbox" className={`size-5 shrink-0 cursor-pointer rounded accent-primario-600 ${FOCO}`} {...resto} />
-      <span>{children}</span>
-    </label>
+    <div className="grid gap-1">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-tinta">
+        <input type="checkbox" className={`size-5 shrink-0 cursor-pointer rounded accent-primario-600 ${FOCO}`}
+          aria-invalid={error ? true : undefined} aria-describedby={nota} {...resto} />
+        <span>{children}</span>
+      </label>
+      {error ? (
+        <p id={nota} role="alert" className="flex items-start gap-1 text-sm text-error-700">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{error}
+        </p>
+      ) : ayuda && <p id={nota} className="text-sm text-tinta-suave">{ayuda}</p>}
+    </div>
   )
 }
 
@@ -304,7 +316,7 @@ export function Pestanas<T extends string>({ etiqueta, opciones, valor, onCambio
         const activa = o.valor === valor
         return (
           <button key={o.valor} type="button" aria-pressed={activa} onClick={() => onCambio(o.valor)}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-[0.5rem] px-4 text-sm font-semibold transition-colors ${FOCO}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors ${FOCO}
               ${activa ? 'bg-superficie text-primario-700 shadow-suave' : 'text-tinta-suave hover:bg-superficie/60 hover:text-tinta'}`}>
             {o.texto}
             {o.cantidad !== undefined && (

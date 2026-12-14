@@ -25,7 +25,7 @@ const CARPETA = path.join(import.meta.dirname, '..', 'capturas', process.env.CAP
 const ANCHOS = [360, 1280] as const
 
 type Pasos = (page: Page) => Promise<void>
-interface Pantalla { nombre: string; ruta: string; pasos?: Pasos }
+interface Pantalla { nombre: string; ruta: string; pasos?: Pasos; sinEspera?: boolean }
 
 const PUBLICAS: Pantalla[] = [
   { nombre: 'ingresar', ruta: '/ingresar' },
@@ -33,6 +33,8 @@ const PUBLICAS: Pantalla[] = [
   { nombre: 'recuperar', ruta: '/recuperar' },
   { nombre: 'restablecer', ruta: '/restablecer?token=token-de-ejemplo' },
   { nombre: 'politica-de-datos', ruta: '/politica-de-datos' },
+  // Página de muestra (solo en desarrollo). Muestra el componente Cargando a propósito, así que no se espera a que desaparezca.
+  { nombre: 'muestra', ruta: '/muestra', sinEspera: true },
 ]
 
 /** Rutas de cualquier rol con sesión. */
@@ -144,7 +146,8 @@ for (const [rol, pantallas] of GRUPOS) {
             await page.addInitScript((valor) => sessionStorage.setItem('petspa.sesion', valor), sesion)
           }
           await page.goto(pantalla.ruta)
-          await esperarContenido(page)
+          if (pantalla.sinEspera) await page.waitForLoadState('networkidle')
+          else await esperarContenido(page)
           if (pantalla.pasos) {
             await pantalla.pasos(page)
             await esperarContenido(page)
