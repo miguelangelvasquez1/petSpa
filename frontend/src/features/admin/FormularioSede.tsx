@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
+import { Clock, MapPin, Save } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { DiaSemana, Horario, Sede } from '../../api/tipos'
@@ -76,33 +77,49 @@ function Formulario({ sede }: { sede?: Sede }) {
   })
 
   return (
-    <>
+    <div className="max-w-xl">
       <Encabezado titulo={sede ? 'Editar sede' : 'Nueva sede'} volver="/admin/sedes" />
-      <Tarjeta>
-        <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
+      <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
+        <Tarjeta className="grid gap-4">
+          <h2 className="flex items-center gap-2 text-base font-bold text-tinta">
+            <MapPin aria-hidden="true" className="size-5 text-primario-600" />Datos de la sede
+          </h2>
           <Campo etiqueta="Nombre" requerido error={errors.nombre?.message} {...register('nombre')} />
           <Campo etiqueta="Dirección" requerido error={errors.direccion?.message} {...register('direccion')} />
+        </Tarjeta>
+        <Tarjeta>
           <fieldset className="grid gap-2">
-            <legend className="mb-1 font-medium">Días y horario de atención</legend>
-            <p className="text-sm text-slate-600">Marca solo los días en que la sede atiende. Los demás no se ofrecerán al agendar.</p>
+            <legend className="mb-1 flex items-center gap-2 font-titulo text-base font-bold text-tinta">
+              <Clock aria-hidden="true" className="size-5 text-primario-600" />Días y horario de atención
+            </legend>
+            <p className="text-sm text-tinta-suave">Marca solo los días en que la sede atiende. Los demás no se ofrecerán al agendar.</p>
             {DIAS.map(({ valor, largo }, i) => {
               const atiende = dias[i]?.atiende
               const error = errors.dias?.[i]
               return (
-                <div key={valor} className="grid items-start gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[9rem_1fr_1fr]">
-                  <Casilla {...register(`dias.${i}.atiende`)}>{largo}</Casilla>
+                <div key={valor} className={`grid grid-cols-2 items-start gap-x-3 gap-y-1 rounded-control border px-3 py-1 transition-colors
+                  sm:grid-cols-[9rem_1fr_1fr] ${atiende ? 'border-primario-200 bg-primario-50/50' : 'border-borde bg-superficie'}`}>
+                  <div className={`col-span-2 sm:col-span-1 ${atiende ? 'sm:pt-6' : ''}`}>
+                    <Casilla {...register(`dias.${i}.atiende`)}><span className="font-medium">{largo}</span></Casilla>
+                  </div>
                   {atiende && <>
-                    <Campo etiqueta={`Abre (${largo.toLowerCase()})`} type="time" error={error?.apertura?.message} {...register(`dias.${i}.apertura`)} />
-                    <Campo etiqueta={`Cierra (${largo.toLowerCase()})`} type="time" error={error?.cierre?.message} {...register(`dias.${i}.cierre`)} />
+                    <div className="pb-2">
+                      <Campo etiqueta={`Abre (${largo.toLowerCase()})`} type="time" error={error?.apertura?.message} {...register(`dias.${i}.apertura`)} />
+                    </div>
+                    <div className="pb-2">
+                      <Campo etiqueta={`Cierra (${largo.toLowerCase()})`} type="time" error={error?.cierre?.message} {...register(`dias.${i}.cierre`)} />
+                    </div>
                   </>}
                 </div>
               )
             })}
           </fieldset>
-          {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
-          <Boton type="submit" disabled={guardar.isPending}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
-        </form>
-      </Tarjeta>
-    </>
+        </Tarjeta>
+        {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
+        <Boton type="submit" icono={Save} cargando={guardar.isPending} className="sm:justify-self-start">
+          {guardar.isPending ? 'Guardando…' : 'Guardar'}
+        </Boton>
+      </form>
+    </div>
   )
 }

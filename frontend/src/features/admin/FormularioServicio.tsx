@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
+import { Save, Scissors, Tag } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Servicio, Tamano } from '../../api/tipos'
@@ -68,24 +69,34 @@ function Formulario({ servicio }: { servicio?: Servicio }) {
   })
 
   return (
-    <>
+    <div className="max-w-xl">
       <Encabezado titulo={servicio ? 'Editar servicio' : 'Nuevo servicio'} volver="/admin/servicios" />
-      <Tarjeta>
-        <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
+      <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => guardar.mutate(datos))}>
+        <Tarjeta className="grid gap-4">
+          <h2 className="flex items-center gap-2 text-base font-bold text-tinta">
+            <Scissors aria-hidden="true" className="size-5 text-primario-600" />Datos del servicio
+          </h2>
           <Campo etiqueta="Nombre" requerido error={errors.nombre?.message} {...register('nombre')} />
           <CampoLargo etiqueta="Descripción" ayuda="Lo que incluye el servicio" error={errors.descripcion?.message} {...register('descripcion')} />
-          <p className="text-sm text-slate-600">Si aún no defines la tarifa de un tamaño, déjala vacía: quedará como pendiente.</p>
+        </Tarjeta>
+        <Tarjeta className="grid gap-3">
+          <h2 className="flex items-center gap-2 text-base font-bold text-tinta">
+            <Tag aria-hidden="true" className="size-5 text-primario-600" />Tarifas por tamaño
+          </h2>
+          <p className="text-sm text-tinta-suave">Si aún no defines la tarifa de un tamaño, déjala vacía: quedará como pendiente.</p>
           {TAMANOS.map(({ valor: tamano, texto }) => (
-            <fieldset key={tamano} className="grid grid-cols-2 items-start gap-3 rounded-xl border border-slate-200 p-3">
-              <legend className="px-1 font-medium">{texto}</legend>
+            <fieldset key={tamano} className="grid grid-cols-2 items-start gap-3 rounded-control border border-borde bg-fondo p-3">
+              <legend className="rounded-pildora bg-superficie px-2 text-sm font-semibold text-tinta">{texto}</legend>
               <Campo etiqueta="Duración (min)" inputMode="numeric" error={errors.tarifas?.[tamano]?.duracion?.message} {...register(`tarifas.${tamano}.duracion`)} />
               <Campo etiqueta="Precio (COP)" inputMode="numeric" error={errors.tarifas?.[tamano]?.valor?.message} {...register(`tarifas.${tamano}.valor`)} />
             </fieldset>
           ))}
-          {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
-          <Boton type="submit" disabled={guardar.isPending}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
-        </form>
-      </Tarjeta>
-    </>
+        </Tarjeta>
+        {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
+        <Boton type="submit" icono={Save} cargando={guardar.isPending} className="sm:justify-self-start">
+          {guardar.isPending ? 'Guardando…' : 'Guardar'}
+        </Boton>
+      </form>
+    </div>
   )
 }
