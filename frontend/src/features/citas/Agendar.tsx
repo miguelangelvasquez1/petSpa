@@ -1,14 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Hourglass, MapPin, PawPrint, Scissors, StickyNote } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { ErrorApi, mensajeDe } from '../../api/http'
 import type { CanalCita, Mascota, Sede, Servicio } from '../../api/tipos'
-import { Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import {
+  Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Encabezado, EstadoVacio, FalloCarga, Opcion, Pasos, Tarjeta,
+} from '../../components/ui'
 import { diaCorto, diaDe, horaDe, pesos, textoTamano } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
 
-const PASOS = ['Mascota', 'Servicios', 'Sede, día y hora', 'Indicaciones', 'Confirmar'] as const
+const PASOS = ['Mascota', 'Servicios', 'Sede, día y hora', 'Indicaciones', 'Confirmar']
+
+// Estilos locales del asistente (V-23). Solo tokens de index.css.
+const LEYENDA = 'mb-2 font-titulo text-lg font-bold text-tinta'
+const NOTA = 'text-sm text-tinta-suave'
+// Día u hora: texto centrado y el check de `Opcion` en la esquina, así el seleccionado no se parte en dos líneas a 360 px.
+const FRANJA = 'relative justify-center px-2 text-center tabular-nums [&>svg]:absolute [&>svg]:top-1 [&>svg]:right-1 [&>svg]:size-3.5'
+// Fila elegible con casilla o radio: mismo aspecto que `Opcion`, marcada con `has-checked`.
+const FILA = `flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-borde bg-superficie px-3 py-2 text-sm
+  text-tinta transition-colors hover:border-primario-300 hover:bg-primario-50
+  has-checked:border-primario-600 has-checked:bg-primario-50 has-checked:ring-1 has-checked:ring-primario-600
+  has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primario-600`
 
 interface Eleccion {
   mascota?: Mascota
@@ -63,17 +79,12 @@ export function Agendar() {
   if (!mascotas.data) return <Cargando />
 
   return (
-    <>
-      <Encabezado titulo="Agendar cita" volver={volver} />
-      <ol aria-label="Pasos" className="mb-4 flex flex-wrap gap-2 text-sm">
-        {PASOS.map((nombre, i) => (
-          <li key={nombre} aria-current={i === paso ? 'step' : undefined}
-            className={`rounded-full px-3 py-1 ${i === paso ? 'bg-primario text-white' : i < paso ? 'bg-teal-50 text-primario' : 'bg-slate-100 text-slate-600'}`}>
-            {i + 1}. {nombre}
-          </li>
-        ))}
-      </ol>
-      {aviso && <div className="mb-3"><Aviso tono="alerta">{aviso}</Aviso></div>}
+    <div className="mx-auto grid w-full max-w-2xl gap-4">
+      <div>
+        <Encabezado titulo="Agendar cita" volver={volver} />
+        <Pasos actual={paso + 1} total={PASOS.length} titulos={PASOS} />
+      </div>
+      {aviso && <Aviso tono="alerta">{aviso}</Aviso>}
 
       {paso === 0 && (
         <PasoMascota mascotas={mascotas.data} clienteId={clienteId} elegida={e.mascota}
@@ -87,7 +98,7 @@ export function Agendar() {
         <PasoHorario eleccion={e} cambiar={cambiar} atras={() => setPaso(1)} seguir={() => { setAviso(null); setPaso(3) }} />
       )}
       {paso === 3 && (
-        <Tarjeta className="grid gap-4">
+        <Tarjeta className="grid gap-5">
           <CampoLargo
             etiqueta="¿Qué quieres que le hagamos? (opcional)" maxLength={1000} rows={5} value={e.indicaciones}
             ayuda="Tipo de corte, largo, zonas, cuidados especiales, moña o pañoleta. Máximo 1000 caracteres."
@@ -95,40 +106,62 @@ export function Agendar() {
           />
           {personal && (
             <fieldset className="grid gap-2">
-              <legend className="mb-1 text-sm font-medium">¿Por dónde pidió la cita? <span aria-hidden="true" className="text-red-700">*</span></legend>
-              {([['WHATSAPP', 'Por WhatsApp'], ['LOCAL', 'En el local']] as const).map(([valor, texto]) => (
-                <label key={valor} className="flex min-h-11 items-center gap-3 text-sm">
-                  <input type="radio" name="canal" className="size-5 accent-primario" checked={e.canal === valor} onChange={() => cambiar({ canal: valor })} />
-                  {texto}
-                </label>
-              ))}
+              <legend className="mb-1 text-sm font-medium text-tinta">
+                ¿Por dónde pidió la cita? <span aria-hidden="true" className="text-error-700">*</span>
+              </legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {([['WHATSAPP', 'Por WhatsApp'], ['LOCAL', 'En el local']] as const).map(([valor, texto]) => (
+                  <label key={valor} className={FILA}>
+                    <input type="radio" name="canal" className="size-5 shrink-0 cursor-pointer accent-primario-600 outline-none"
+                      checked={e.canal === valor} onChange={() => cambiar({ canal: valor })} />
+                    {texto}
+                  </label>
+                ))}
+              </div>
             </fieldset>
           )}
           <Botones atras={() => setPaso(2)} seguir={() => setPaso(4)} puedeSeguir={!personal || !!e.canal} />
         </Tarjeta>
       )}
       {paso === 4 && e.mascota && e.sede && e.inicio && (
-        <Tarjeta className="grid gap-4">
+        <>
           <Resumen e={e} />
+          <Puntualidad />
           {reservar.isError && !(reservar.error instanceof ErrorApi && reservar.error.codigo === 'FRANJA_NO_DISPONIBLE') && (
             <Aviso tono="error">{mensajeDe(reservar.error)}</Aviso>
           )}
-          <div className="flex flex-wrap gap-2">
-            <Boton variante="secundario" onClick={() => setPaso(3)}>Atrás</Boton>
-            <Boton disabled={reservar.isPending} onClick={() => reservar.mutate()}>{reservar.isPending ? 'Agendando…' : 'Confirmar cita'}</Boton>
-          </div>
-        </Tarjeta>
+          <Navegacion separada={false}>
+            <Boton variante="secundario" icono={ArrowLeft} onClick={() => setPaso(3)}>Atrás</Boton>
+            <Boton icono={Check} cargando={reservar.isPending} onClick={() => reservar.mutate()}>
+              {reservar.isPending ? 'Agendando…' : 'Confirmar cita'}
+            </Boton>
+          </Navegacion>
+        </>
       )}
-    </>
+    </div>
+  )
+}
+
+/**
+ * Atrás a la izquierda y la acción principal a la derecha, al final del paso (no fija, para no tapar contenido).
+ * En el celular la acción principal ocupa el resto del ancho. `separada`: línea arriba cuando va dentro de la tarjeta.
+ */
+function Navegacion({ separada = true, children }: { separada?: boolean; children: ReactNode }) {
+  return (
+    <div className={`grid grid-cols-[auto_1fr] gap-3 sm:flex sm:justify-between ${separada ? 'border-t border-borde pt-4' : ''}`}>
+      {children}
+    </div>
   )
 }
 
 function Botones({ atras, seguir, puedeSeguir }: { atras: () => void; seguir: () => void; puedeSeguir: boolean }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      <Boton variante="secundario" onClick={atras}>Atrás</Boton>
-      <Boton disabled={!puedeSeguir} onClick={seguir}>Continuar</Boton>
-    </div>
+    <Navegacion>
+      <Boton variante="secundario" icono={ArrowLeft} onClick={atras}>Atrás</Boton>
+      <Boton disabled={!puedeSeguir} onClick={seguir}>
+        Continuar<ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+      </Boton>
+    </Navegacion>
   )
 }
 
@@ -136,22 +169,28 @@ function PasoMascota({ mascotas, clienteId, elegida, elegir }:
   { mascotas: Mascota[]; clienteId?: string; elegida?: Mascota; elegir: (m: Mascota) => void }) {
   if (mascotas.length === 0) {
     return (
-      <Tarjeta className="grid justify-items-center gap-3 py-8 text-center">
-        <p>Primero registra una mascota.</p>
-        <BotonEnlace to={clienteId ? `/mascotas/nueva?clienteId=${clienteId}` : '/mascotas/nueva'}>+ Mascota</BotonEnlace>
-      </Tarjeta>
+      <EstadoVacio icono={PawPrint} titulo="Primero registra una mascota."
+        accion={<BotonEnlace to={clienteId ? `/mascotas/nueva?clienteId=${clienteId}` : '/mascotas/nueva'}>+ Mascota</BotonEnlace>} />
     )
   }
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-2 font-medium">¿Para cuál mascota?</legend>
-      {mascotas.map((m) => (
-        <button key={m.id} type="button" onClick={() => elegir(m)} aria-pressed={elegida?.id === m.id}
-          className="flex min-h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 text-left hover:bg-slate-50 aria-pressed:border-primario">
-          <span className="font-medium">{m.nombre}</span>
-          <span className="text-sm text-slate-600">{m.raza} · {textoTamano(m.tamano)}</span>
-        </button>
-      ))}
+      <legend className={LEYENDA}>¿Para cuál mascota?</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {mascotas.map((m) => (
+          <Opcion key={m.id} seleccionada={elegida?.id === m.id} onClick={() => elegir(m)} className="min-h-16 text-left">
+            <span className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-pildora bg-primario-100 text-primario-700">
+                <PawPrint className="size-5" />
+              </span>
+              <span className="grid min-w-0">
+                <span className="truncate text-base font-semibold">{m.nombre}</span>
+                <span className={NOTA}>{m.raza} · {textoTamano(m.tamano)}</span>
+              </span>
+            </span>
+          </Opcion>
+        ))}
+      </div>
     </fieldset>
   )
 }
@@ -165,18 +204,19 @@ function PasoServicios({ mascota, elegidos, atras, seguir }:
   const tarifa = (s: Servicio) => s.tarifas.find((t) => t.tamano === mascota.tamano)
   const alternar = (id: number) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]))
   return (
-    <Tarjeta className="grid gap-3">
+    <Tarjeta className="grid gap-5">
       <fieldset className="grid gap-2">
-        <legend className="mb-2 font-medium">Servicios para {mascota.nombre} ({textoTamano(mascota.tamano).toLowerCase()})</legend>
+        <legend className={LEYENDA}>Servicios para {mascota.nombre} ({textoTamano(mascota.tamano).toLowerCase()})</legend>
         {data.map((s) => {
           const t = tarifa(s)
           const pendiente = !t || t.valor === null
           return (
-            <label key={s.id} className={`flex min-h-11 items-center gap-3 text-sm ${pendiente ? 'text-slate-500' : ''}`}>
-              <input type="checkbox" className="size-5 shrink-0 accent-primario" disabled={pendiente}
-                checked={marcados.includes(s.id)} onChange={() => alternar(s.id)} />
-              <span className="flex-1">{s.nombre}</span>
-              <span className="tabular-nums">{pendiente ? 'Precio por confirmar' : `${pesos(t.valor!)} · ${t.duracionMin} min`}</span>
+            <label key={s.id}
+              className={`${FILA} ${pendiente ? 'cursor-not-allowed border-dashed bg-fondo text-tinta-suave hover:border-borde hover:bg-fondo' : ''}`}>
+              <input type="checkbox" className="size-5 shrink-0 cursor-pointer accent-primario-600 outline-none disabled:cursor-not-allowed"
+                disabled={pendiente} checked={marcados.includes(s.id)} onChange={() => alternar(s.id)} />
+              <span className="min-w-0 flex-1 font-medium">{s.nombre}</span>
+              <span className="text-right tabular-nums">{pendiente ? 'Precio por confirmar' : `${pesos(t.valor!)} · ${t.duracionMin} min`}</span>
             </label>
           )
         })}
@@ -204,56 +244,70 @@ function PasoHorario({ eleccion: e, cambiar, atras, seguir }:
   if (sedes.error) return <FalloCarga mensaje={mensajeDe(sedes.error)} reintentar={sedes.refetch} />
   if (!sedes.data) return <Cargando />
 
-  const opcion = (activa: boolean) =>
-    `min-h-11 rounded-xl border px-3 py-2 text-sm ${activa ? 'border-primario bg-primario text-white' : 'border-slate-300 bg-white hover:bg-slate-100'}`
   return (
-    <Tarjeta className="grid gap-4">
+    <Tarjeta className="grid gap-6">
       <fieldset className="grid gap-2">
-        <legend className="mb-1 font-medium">¿En qué sede?</legend>
-        {sedes.data.length === 0 && <p className="text-sm text-slate-600">Aún no hay sedes disponibles.</p>}
-        {sedes.data.map((s) => (
-          <button key={s.id} type="button" aria-pressed={e.sede?.id === s.id}
-            onClick={() => cambiar({ sede: s, dia: undefined, inicio: undefined })}
-            className={`${opcion(e.sede?.id === s.id)} text-left`}>
-            <span className="font-medium">{s.nombre}</span> · {s.direccion}
-          </button>
-        ))}
+        <legend className={LEYENDA}>¿En qué sede?</legend>
+        {sedes.data.length === 0 && <p className={NOTA}>Aún no hay sedes disponibles.</p>}
+        <div className="grid gap-2 sm:grid-cols-2">
+          {sedes.data.map((s) => (
+            <Opcion key={s.id} seleccionada={e.sede?.id === s.id} className="text-left"
+              onClick={() => cambiar({ sede: s, dia: undefined, inicio: undefined })}>
+              <span className="font-semibold">{s.nombre}</span> · <span className="text-tinta-suave">{s.direccion}</span>
+            </Opcion>
+          ))}
+        </div>
       </fieldset>
 
       {e.sede && (
         <fieldset className="grid gap-2">
-          <legend className="mb-1 font-medium">Días con cupo en {e.sede.nombre}</legend>
+          <legend className={LEYENDA}>Días con cupo en {e.sede.nombre}</legend>
           {dias.error ? <Aviso tono="error">{mensajeDe(dias.error)}</Aviso>
             : !dias.data ? <Cargando />
               : dias.data.dias?.length ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                   {dias.data.dias.map((d) => (
-                    <button key={d} type="button" aria-pressed={e.dia === d} className={opcion(e.dia === d)}
-                      onClick={() => cambiar({ dia: d, inicio: undefined })}>{diaCorto(d)}</button>
+                    <Opcion key={d} seleccionada={e.dia === d} className={FRANJA}
+                      onClick={() => cambiar({ dia: d, inicio: undefined })}>{diaCorto(d)}</Opcion>
                   ))}
                 </div>
-              ) : <p className="text-sm text-slate-600">Esta sede no tiene cupo en los próximos días. Prueba otra sede.</p>}
+              ) : <p className={NOTA}>Esta sede no tiene cupo en los próximos días. Prueba otra sede.</p>}
         </fieldset>
       )}
 
       {e.dia && (
         <fieldset className="grid gap-2">
-          <legend className="mb-1 font-medium">Hora de llegada</legend>
+          <legend className={LEYENDA}>Hora de llegada</legend>
           {franjas.error ? <Aviso tono="error">{mensajeDe(franjas.error)}</Aviso>
             : !franjas.data ? <Cargando />
               : franjas.data.franjas?.length ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-3 md:grid-cols-4">
                   {franjas.data.franjas.map((f) => (
-                    <button key={f} type="button" aria-pressed={e.inicio === f} className={`${opcion(e.inicio === f)} tabular-nums`}
-                      onClick={() => cambiar({ inicio: f })}>{horaDe(f)}</button>
+                    <Opcion key={f} seleccionada={e.inicio === f} className={FRANJA}
+                      onClick={() => cambiar({ inicio: f })}>{horaDe(f)}</Opcion>
                   ))}
                 </div>
-              ) : <p className="text-sm text-slate-600">Ya no quedan horas ese día. Elige otro.</p>}
-          {franjas.data && <p className="text-sm text-slate-600">Dura {franjas.data.duracionMin} min · {pesos(franjas.data.valorTotal)}</p>}
+              ) : <p className={NOTA}>Ya no quedan horas ese día. Elige otro.</p>}
+          {franjas.data && (
+            <p className="mt-1 flex items-center gap-2 rounded-control bg-fondo px-3 py-2 text-sm text-tinta-suave tabular-nums">
+              <Hourglass aria-hidden="true" className="size-4 shrink-0 text-primario-700" />
+              Dura {franjas.data.duracionMin} min · {pesos(franjas.data.valorTotal)}
+            </p>
+          )}
         </fieldset>
       )}
       <Botones atras={atras} seguir={seguir} puedeSeguir={!!e.inicio} />
     </Tarjeta>
+  )
+}
+
+function Dato({ icono: Icono, titulo, children }: { icono: LucideIcon; titulo: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[1.25rem_1fr] gap-x-3 gap-y-0.5 py-3 sm:grid-cols-[1.25rem_10rem_1fr]">
+      <Icono aria-hidden="true" className="mt-0.5 size-5 text-primario-700" />
+      <dt className="text-sm text-tinta-suave">{titulo}</dt>
+      <dd className="col-start-2 min-w-0 break-words text-tinta sm:col-start-3">{children}</dd>
+    </div>
   )
 }
 
@@ -262,17 +316,21 @@ function Resumen({ e }: { e: Eleccion }) {
   const total = e.servicios.reduce((suma, s) => suma + (s.tarifas.find((t) => t.tamano === e.mascota!.tamano)?.valor ?? 0), 0)
   const recogida = new Date(new Date(e.inicio!).getTime() + minutos * 60_000).toISOString()
   return (
-    <dl className="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
-      <dt className="text-slate-600">Mascota</dt><dd>{e.mascota!.nombre}</dd>
-      <dt className="text-slate-600">Servicios</dt><dd>{e.servicios.map((s) => s.nombre).join(' + ')}</dd>
-      <dt className="text-slate-600">Sede</dt><dd>{e.sede!.nombre} · {e.sede!.direccion}</dd>
-      <dt className="text-slate-600">Fecha</dt><dd>{diaDe(e.inicio!)}</dd>
-      <dt className="text-slate-600">Hora de llegada</dt><dd>{horaDe(e.inicio!)}</dd>
-      <dt className="text-slate-600">Recogida aprox.</dt><dd>{horaDe(recogida)}</dd>
-      <dt className="text-slate-600">Indicaciones</dt><dd className="whitespace-pre-line">{e.indicaciones.trim() || 'Sin indicaciones'}</dd>
-      <dt className="text-slate-600">Total</dt><dd className="font-semibold">{pesos(total)}</dd>
-      <Puntualidad />
-    </dl>
+    <Tarjeta className="grid gap-0 p-0! overflow-hidden">
+      <dl className="divide-y divide-borde px-4">
+        <Dato icono={PawPrint} titulo="Mascota"><span className="font-semibold">{e.mascota!.nombre}</span></Dato>
+        <Dato icono={Scissors} titulo="Servicios">{e.servicios.map((s) => s.nombre).join(' + ')}</Dato>
+        <Dato icono={MapPin} titulo="Sede">{e.sede!.nombre} · {e.sede!.direccion}</Dato>
+        <Dato icono={CalendarDays} titulo="Fecha">{diaDe(e.inicio!)}</Dato>
+        <Dato icono={Clock} titulo="Hora de llegada"><span className="font-semibold tabular-nums">{horaDe(e.inicio!)}</span></Dato>
+        <Dato icono={Hourglass} titulo="Recogida aprox."><span className="tabular-nums">{horaDe(recogida)}</span></Dato>
+        <Dato icono={StickyNote} titulo="Indicaciones"><span className="whitespace-pre-line">{e.indicaciones.trim() || 'Sin indicaciones'}</span></Dato>
+      </dl>
+      <dl className="flex items-baseline justify-between gap-3 border-t border-primario-200 bg-primario-50 px-4 py-4">
+        <dt className="font-semibold text-primario-800">Total</dt>
+        <dd className="font-titulo text-2xl font-extrabold text-primario-800 tabular-nums">{pesos(total)}</dd>
+      </dl>
+    </Tarjeta>
   )
 }
 
@@ -288,9 +346,9 @@ function Puntualidad() {
   ].filter(Boolean)
   if (condiciones.length === 0) return null
   return (
-    <>
-      <dt className="text-slate-600">Puntualidad</dt>
-      <dd><ul className="list-disc pl-5">{condiciones.map((c) => <li key={String(c)}>{c}</li>)}</ul></dd>
-    </>
+    <Aviso tono="info">
+      <p className="font-semibold">Puntualidad</p>
+      <ul className="mt-1 list-disc pl-5">{condiciones.map((c) => <li key={String(c)}>{c}</li>)}</ul>
+    </Aviso>
   )
 }
