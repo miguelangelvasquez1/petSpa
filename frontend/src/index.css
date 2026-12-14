@@ -1,12 +1,229 @@
 @import "tailwindcss";
 
-/* Tokens de la guía visual (Notion > Fase 3 > Diseño UI/UX) */
+/*
+ * Tokens de diseño de PetSpa (V-10 del plan visual, docs/plan-visual.md).
+ *
+ * Paleta vigente: colores del logo del negocio (docs/logo.png), decisión V-00 del 14/12/2026.
+ * Tonos muestreados del logo: magenta #e12a7a, morado #32165d, café #773f1a y celeste #d2ecfa.
+ * Las escalas se generaron en OKLCH (mismo tono y croma del logo, luminosidad 50–950) y se pasaron a hex.
+ *
+ * Uso: las pantallas usan SOLO estos nombres (bg-primario-600, text-tinta-suave, border-borde...).
+ * Nunca colores de Tailwind por nombre (pink-, teal-, purple-...) ni hex sueltos.
+ *
+ * Botones con texto blanco: bg-primario-600 (hover primario-700). El primario-500 (magenta puro del logo)
+ * no llega a AA con texto blanco: úsalo solo para detalles decorativos, no detrás de texto.
+ *
+ * Contraste WCAG medido (AA pide 4.5:1 para texto normal):
+ *   blanco sobre primario-500 ........ 4.36  (no cumple: solo decorativo)
+ *   blanco sobre primario-600 ........ 5.14  (botones)
+ *   blanco sobre primario-700 ........ 6.99  (hover y activo)
+ *   blanco sobre secundario-700 ...... 6.63
+ *   primario-700 sobre fondo ......... 6.56  (enlaces)
+ *   tinta sobre fondo / superficie ... 15.91 / 16.96
+ *   tinta-suave sobre fondo / superf.  6.52 / 6.95
+ *   exito-800 sobre exito-100 ........ 6.88
+ *   alerta-800 sobre alerta-100 ...... 7.38
+ *   error-800 sobre error-100 ........ 7.81
+ *   info-800 sobre info-100 .......... 7.33
+ *   primario / secundario / tierra / cielo 800 sobre su 100: 7.85 / 7.51 / 7.08 / 6.81
+ */
 @theme {
-  --color-primario: #0f766e;
-  --color-acento: #f97316;
+  /* Primario: magenta del logo (#e12a7a en el 500). Acciones principales, enlaces y selección. */
+  --color-primario-50: #fff3f6;
+  --color-primario-100: #ffe5ec;
+  --color-primario-200: #fecbd8;
+  --color-primario-300: #fea7c0;
+  --color-primario-400: #fe70a1;
+  --color-primario-500: #e12a7a;
+  --color-primario-600: #d3136e;
+  --color-primario-700: #b0025a;
+  --color-primario-800: #8e0248;
+  --color-primario-900: #75023a;
+  --color-primario-950: #4c0023;
+
+  /* Secundario: morado del logo (#32165d en el 950). Marca, títulos destacados y acciones secundarias. */
+  --color-secundario-50: #f7f5ff;
+  --color-secundario-100: #eee9fe;
+  --color-secundario-200: #ded4fe;
+  --color-secundario-300: #cab7ff;
+  --color-secundario-400: #b193f9;
+  --color-secundario-500: #9875e3;
+  --color-secundario-600: #805dc8;
+  --color-secundario-700: #6a4aa9;
+  --color-secundario-800: #553a8a;
+  --color-secundario-900: #452f70;
+  --color-secundario-950: #32165d;
+
+  /* Tierra: café de la tabla de madera del logo (#773f1a en el 800). Acentos cálidos y detalles. */
+  --color-tierra-50: #fff5ef;
+  --color-tierra-100: #fde8dd;
+  --color-tierra-200: #f8d2bc;
+  --color-tierra-300: #efb696;
+  --color-tierra-400: #db956c;
+  --color-tierra-500: #c2794c;
+  --color-tierra-600: #a86134;
+  --color-tierra-700: #8d4d24;
+  --color-tierra-800: #773f1a;
+  --color-tierra-900: #5d3115;
+  --color-tierra-950: #3d1c07;
+
+  /* Cielo: celeste del fondo del logo (#d2ecfa en el 100). Fondos suaves y bloques informativos de marca. */
+  --color-cielo-50: #eef9fe;
+  --color-cielo-100: #d2ecfa;
+  --color-cielo-200: #b1e3fd;
+  --color-cielo-300: #82cff6;
+  --color-cielo-400: #49b5e5;
+  --color-cielo-500: #029ace;
+  --color-cielo-600: #0181ac;
+  --color-cielo-700: #05698d;
+  --color-cielo-800: #025472;
+  --color-cielo-900: #03455d;
+  --color-cielo-950: #012b3c;
+
+  /* Estados. Patrón para avisos y chips: fondo 100 (o 50), borde 200, texto 800, ícono 600. */
+  --color-exito-50: #eefbef;
+  --color-exito-100: #daf5de;
+  --color-exito-200: #b5eabe;
+  --color-exito-300: #89da98;
+  --color-exito-400: #54c26f;
+  --color-exito-500: #21a94f;
+  --color-exito-600: #028e3d;
+  --color-exito-700: #037431;
+  --color-exito-800: #005e26;
+  --color-exito-900: #014c1e;
+  --color-exito-950: #003010;
+
+  --color-alerta-50: #fff5ed;
+  --color-alerta-100: #ffe8d7;
+  --color-alerta-200: #ffd0ae;
+  --color-alerta-300: #fbb278;
+  --color-alerta-400: #ea8e3e;
+  --color-alerta-500: #d07202;
+  --color-alerta-600: #ae5e04;
+  --color-alerta-700: #904c00;
+  --color-alerta-800: #743d00;
+  --color-alerta-900: #5f3100;
+  --color-alerta-950: #3d1d00;
+
+  --color-error-50: #fff4f2;
+  --color-error-100: #fee7e3;
+  --color-error-200: #ffcdc6;
+  --color-error-300: #ffaba0;
+  --color-error-400: #ff796c;
+  --color-error-500: #f5433c;
+  --color-error-600: #d82022;
+  --color-error-700: #b60411;
+  --color-error-800: #94020c;
+  --color-error-900: #790309;
+  --color-error-950: #500003;
+
+  --color-info-50: #f3f7fe;
+  --color-info-100: #e4edfe;
+  --color-info-200: #c9dbfe;
+  --color-info-300: #a6c4fe;
+  --color-info-400: #79a6fe;
+  --color-info-500: #5489f4;
+  --color-info-600: #3d6fd8;
+  --color-info-700: #2e5ab8;
+  --color-info-800: #224896;
+  --color-info-900: #1c3a7a;
+  --color-info-950: #0c2353;
+
+  /* Superficies y texto (neutros con un toque morado para que combinen con la marca). */
+  --color-fondo: #f8f7fb; /* fondo de la página */
+  --color-superficie: #ffffff; /* tarjetas, formularios, menús */
+  --color-borde: #e4e1ec; /* bordes y divisores */
+  --color-tinta: #1e1a2b; /* texto principal */
+  --color-tinta-suave: #5c5670; /* texto secundario, ayudas y metadatos */
+
+  /* Alias temporal, se elimina en V-30: el código actual usa bg-primario, text-primario, accent-primario,
+     ring-primario y border-primario sin número. Apuntan al tono AA del magenta. */
+  --color-primario: var(--color-primario-600);
+  /* Alias temporal, se elimina en V-30: acento de la paleta anterior. */
+  --color-acento: var(--color-secundario-600);
+
+  /* Radios por función. */
+  --radius-control: 0.75rem; /* botones, campos, opciones */
+  --radius-tarjeta: 1rem; /* tarjetas y paneles */
+  --radius-pildora: 9999px; /* chips y estados */
+
+  /* Sombras suaves, teñidas con el morado de la marca. */
+  --shadow-suave: 0 1px 2px 0 rgb(50 22 93 / 0.06), 0 1px 3px 0 rgb(50 22 93 / 0.08);
+  --shadow-elevada: 0 4px 6px -1px rgb(50 22 93 / 0.08), 0 10px 20px -5px rgb(50 22 93 / 0.10);
+
+  /* Fuentes: Inter para texto y formularios; Nunito (redondeada, como el logo) para títulos y marca. */
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: "Nunito Variable", "Nunito", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Paleta alternativa: turquesa de la guía vigente en Notion (primario #0F766E = teal-700, acento #F97316 = orange-500).
+ * Cambiar de paleta es reemplazar el bloque de colores de arriba (primario, secundario, tierra, cielo y los alias)
+ * por este. Los estados, superficies, radios, sombras y fuentes se mantienen. Mismos nombres de tokens.
+ * Aquí #0F766E queda en el 600 para que los botones sigan usando primario-600 (blanco sobre #0f766e: 5.47).
+ *
+ * @theme {
+ *   --color-primario-50: #f0f9f8;
+ *   --color-primario-100: #def2ef;
+ *   --color-primario-200: #bde4df;
+ *   --color-primario-300: #96d2ca;
+ *   --color-primario-400: #69b8af;
+ *   --color-primario-500: #469f96;
+ *   --color-primario-600: #0f766e;
+ *   --color-primario-700: #0e5953;
+ *   --color-primario-800: #0d4843;
+ *   --color-primario-900: #083b37;
+ *   --color-primario-950: #002e2a;
+ *
+ *   --color-secundario-50: #fef4f0;
+ *   --color-secundario-100: #fee8dd;
+ *   --color-secundario-200: #fecfb8;
+ *   --color-secundario-300: #feae86;
+ *   --color-secundario-400: #fc8038;
+ *   --color-secundario-500: #f97316;
+ *   --color-secundario-600: #bb5200;
+ *   --color-secundario-700: #9a4301;
+ *   --color-secundario-800: #7c3502;
+ *   --color-secundario-900: #662a01;
+ *   --color-secundario-950: #421901;
+ *
+ *   --color-tierra-50: #f9f6f4;
+ *   --color-tierra-100: #f1ece8;
+ *   --color-tierra-200: #e2d9d2;
+ *   --color-tierra-300: #cfc1b7;
+ *   --color-tierra-400: #b6a497;
+ *   --color-tierra-500: #9c8a7c;
+ *   --color-tierra-600: #847265;
+ *   --color-tierra-700: #6d5d51;
+ *   --color-tierra-800: #574a40;
+ *   --color-tierra-900: #473c34;
+ *   --color-tierra-950: #2d251f;
+ *
+ *   --color-cielo-50: #f0f8fe;
+ *   --color-cielo-100: #dcf0fe;
+ *   --color-cielo-200: #b6e2ff;
+ *   --color-cielo-300: #81ceff;
+ *   --color-cielo-400: #41b3f2;
+ *   --color-cielo-500: #0998d8;
+ *   --color-cielo-600: #007fb5;
+ *   --color-cielo-700: #056895;
+ *   --color-cielo-800: #005379;
+ *   --color-cielo-900: #034462;
+ *   --color-cielo-950: #002a40;
+ *
+ *   --color-primario: var(--color-primario-600);  (alias temporal, se elimina en V-30)
+ *   --color-acento: var(--color-secundario-500);  (alias temporal, se elimina en V-30)
+ * }
+ */
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+  }
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-fondo text-tinta antialiased;
 }
