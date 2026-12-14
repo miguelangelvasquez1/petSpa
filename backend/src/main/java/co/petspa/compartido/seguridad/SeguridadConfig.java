@@ -52,7 +52,14 @@ class SeguridadConfig {
                         .requestMatchers(API + "/groomers/**", API + "/asignaciones/**", API + "/ausencias/**")
                         .hasRole(admin)
                         .requestMatchers(HttpMethod.GET, API + "/parametros/**").hasAnyRole(groomer, admin)
-                        .requestMatchers(API + "/parametros/**", API + "/reportes/**").hasRole(admin)
+                        .requestMatchers(API + "/parametros/**", API + "/reportes/**", API + "/plantillas/**",
+                                API + "/notificaciones/canal").hasRole(admin)
+                        // Agenda, ficha y avisos llevan alertas internas y datos de contacto: solo personal (Ley 1581)
+                        .requestMatchers(API + "/agenda", API + "/citas/buscar", API + "/citas/*/ficha",
+                                API + "/citas/*/transiciones", API + "/citas/*/notificaciones",
+                                API + "/notificaciones/**").hasAnyRole(groomer, admin)
+                        // Sin JWT: el cron se autentica con X-Cron-Token y Meta firma el webhook (X-Hub-Signature-256)
+                        .requestMatchers(API + "/internal/**", API + "/webhooks/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorDeRoles()))

@@ -170,3 +170,83 @@ export interface Cita {
   indicaciones: string | null
   servicios: { id: number; nombre: string; duracionMin: number; valor: number }[]
 }
+
+/** Ficha de recepción y fila de la agenda (HU-8, HU-17). Solo la recibe el personal: lleva alertas internas. */
+export interface CitaPersonal extends Omit<Cita, 'mascota'> {
+  cliente: { id: number; nombre: string; telefono: string; propietarioComplicado: boolean }
+  mascota: {
+    id: number
+    nombre: string
+    raza: string
+    tamano: Tamano
+    fechaNacimiento: string | null
+    notas: string | null
+    tieneFoto: boolean
+    vacunacionVence: string | null
+    vacunacionVencida: boolean
+    desparasitacionVence: string | null
+    desparasitacionVencida: boolean
+    agresiva: boolean
+    noAdmitir: boolean
+  }
+  groomer: { id: number; nombre: string } | null
+  horaLlegada: string | null
+  horaLista: string | null
+  horaEntrega: string | null
+  motivoCancelacion: string | null
+  /** null si la tolerancia de llegada aún no está definida. */
+  llegadaTarde: boolean | null
+  avisosFallidos: { id: number; tipo: TipoPlantilla; error: string | null }[]
+}
+
+export interface AgendaDia {
+  fecha: string
+  /** null = todas las sedes. */
+  sedeId: number | null
+  citas: CitaPersonal[]
+}
+
+/** Condiciones de puntualidad que ve el cliente (REQ-25). null = pendiente de definir. */
+export interface Condiciones {
+  toleranciaLlegadaMin: number | null
+  plazoRecogidaMin: number | null
+  anticipacionCancelarH: number | null
+}
+
+export interface Parametro {
+  clave: string
+  valor: string | null
+  tipo: 'ENTERO' | 'BOOLEANO' | 'TEXTO'
+  editable: boolean
+  pendiente: boolean
+  descripcion: string
+}
+
+export type TipoPlantilla = 'CONFIRMACION' | 'RECORDATORIO' | 'MASCOTA_LISTA' | 'SEGUNDO_AVISO' | 'ADELANTAR_CITA'
+export type EstadoPlantilla = 'BORRADOR' | 'EN_REVISION' | 'VIGENTE' | 'RECHAZADA'
+
+export interface Plantilla {
+  tipo: TipoPlantilla
+  nombreMeta: string
+  idioma: string
+  texto: string
+  estadoMeta: EstadoPlantilla
+  variables: { posicion: number; nombre: string; descripcion: string }[]
+}
+
+export interface EstadoCanal {
+  canal: 'LOG' | 'MANUAL' | 'CLOUD_API'
+  conexion: 'CONECTADO' | 'NO_CONFIGURADO' | 'ERROR'
+  detalle: string
+}
+
+export interface Notificacion {
+  id: number
+  tipo: TipoPlantilla
+  canal: 'WHATSAPP' | 'EMAIL' | 'MANUAL'
+  estado: 'PROGRAMADA' | 'ENVIADA' | 'ENTREGADA' | 'LEIDA' | 'FALLIDA' | 'CANCELADA'
+  programadaPara: string
+  enviadaEn: string | null
+  intentos: number
+  error: string | null
+}

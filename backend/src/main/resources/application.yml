@@ -66,9 +66,6 @@ petspa:
   limite-intentos:
     por-minuto: 5              # por IP, en login y recuperación de contraseña
     cabecera-ip: ${CABECERA_IP:}   # cabecera con la IP real si hay un proxy delante
-  agenda:                      # decisiones del negocio del 13/12/2026; pasan a la tabla parametro con V3
-    anticipacion-minima-min: 30  # el cliente reserva una franja que empiece al menos 30 min después de ahora
-    dias-visibles: 14            # días hacia adelante que ve el cliente al agendar (hoy incluido)
   cors:
     origenes-permitidos: ${CORS_ORIGINS:http://localhost:5173}
   jwt:
@@ -78,6 +75,8 @@ petspa:
     token: ${CRON_TOKEN:}
   whatsapp:
     canal: ${WHATSAPP_CANAL:LOG}          # LOG | MANUAL | CLOUD_API
+    api-url: https://graph.facebook.com
+    api-version: ${WHATSAPP_API_VERSION:v23.0}
     token: ${WHATSAPP_TOKEN:}
     phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
     app-secret: ${WHATSAPP_APP_SECRET:}

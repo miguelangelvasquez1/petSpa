@@ -271,6 +271,26 @@ function Resumen({ e }: { e: Eleccion }) {
       <dt className="text-slate-600">Recogida aprox.</dt><dd>{horaDe(recogida)}</dd>
       <dt className="text-slate-600">Indicaciones</dt><dd className="whitespace-pre-line">{e.indicaciones.trim() || 'Sin indicaciones'}</dd>
       <dt className="text-slate-600">Total</dt><dd className="font-semibold">{pesos(total)}</dd>
+      <Puntualidad />
     </dl>
+  )
+}
+
+/** REQ-25: condiciones de puntualidad vigentes. Las que el negocio aún no define no se muestran. */
+function Puntualidad() {
+  const { data } = useQuery({ queryKey: ['condiciones'], queryFn: api.condiciones })
+  if (!data) return null
+  const { toleranciaLlegadaMin: tolerancia, plazoRecogidaMin: plazo, anticipacionCancelarH: cancelar } = data
+  const condiciones = [
+    tolerancia != null && `Puedes llegar hasta ${tolerancia} min después de la hora.`,
+    plazo != null && `Cuando te avisemos que está lista, tienes ${plazo} min para recogerla.`,
+    cancelar != null && `Puedes reprogramar o cancelar hasta ${cancelar} horas antes.`,
+  ].filter(Boolean)
+  if (condiciones.length === 0) return null
+  return (
+    <>
+      <dt className="text-slate-600">Puntualidad</dt>
+      <dd><ul className="list-disc pl-5">{condiciones.map((c) => <li key={String(c)}>{c}</li>)}</ul></dd>
+    </>
   )
 }

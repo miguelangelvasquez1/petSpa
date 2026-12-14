@@ -1,7 +1,8 @@
 import { http } from './http'
 import type {
-  Asignacion, Ausencia, Cita, Cliente, DatosCita, Disponibilidad, DatosCliente, DatosMascota, DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana,
-  Horario, Mascota, Pagina, Perfil, Sede, Servicio, Sesion, Trabajador,
+  AgendaDia, Asignacion, Ausencia, Cita, CitaPersonal, Cliente, Condiciones, DatosCita, Disponibilidad, DatosCliente, DatosMascota,
+  DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
+  Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador,
 } from './tipos'
 
 export interface DatosRegistro {
@@ -81,4 +82,37 @@ export const api = {
   cita: (id: number) => http.get<Cita>(`/citas/${id}`),
   cambiarIndicaciones: (id: number, indicaciones: string | null) =>
     http.patch<Cita>(`/citas/${id}/indicaciones`, { indicaciones }),
+  /** HU-7: días (sin `fecha`) u horas libres para mover la cita, sin contarla a ella misma. */
+  disponibilidadCita: (id: number, sedeId: number, fecha?: string) => {
+    const q = new URLSearchParams({ sedeId: String(sedeId) })
+    if (fecha) q.set('fecha', fecha)
+    return http.get<Disponibilidad>(`/citas/${id}/disponibilidad?${q}`)
+  },
+  reprogramar: (id: number, inicio: string, sedeId: number) => http.post<Cita>(`/citas/${id}/reprogramar`, { inicio, sedeId }),
+  cancelar: (id: number, motivo: string | null) => http.post<Cita>(`/citas/${id}/cancelar`, { motivo }),
+  condiciones: () => http.get<Condiciones>('/condiciones'),
+
+  /** Sin `sedeId`: la sede donde trabaja quien consulta ese día (o todas). */
+  agenda: (fecha: string, sedeId?: number) => {
+    const q = new URLSearchParams({ fecha })
+    if (sedeId) q.set('sedeId', String(sedeId))
+    return http.get<AgendaDia>(`/agenda?${q}`)
+  },
+  buscarCitas: (q: string, fecha: string) => http.get<CitaPersonal[]>(`/citas/buscar?${new URLSearchParams({ q, fecha })}`),
+  ficha: (id: number) => http.get<CitaPersonal>(`/citas/${id}/ficha`),
+  /** `groomerId` solo al pasar a EN_ATENCION; sin él, la atiende quien hace el cambio. */
+  cambiarEstado: (id: number, estado: EstadoCita, groomerId?: number) =>
+    http.post<CitaPersonal>(`/citas/${id}/transiciones`, { estado, groomerId }),
+  avisosDeCita: (id: number) => http.get<Notificacion[]>(`/citas/${id}/notificaciones`),
+  reintentarAviso: (id: number) => http.post<Notificacion>(`/notificaciones/${id}/reintentar`, {}),
+  enlaceManual: (id: number) => http.get<{ enlace: string }>(`/notificaciones/${id}/enlace-manual`),
+
+  parametros: () => http.get<Parametro[]>('/parametros'),
+  /** Un valor vacío deja el parámetro pendiente. */
+  guardarParametros: (valores: Record<string, string | null>) => http.put<Parametro[]>('/parametros', { valores }),
+  plantillas: () => http.get<Plantilla[]>('/plantillas'),
+  guardarPlantilla: (tipo: TipoPlantilla,
+    datos: { nombreMeta: string; idioma: string; texto: string; estadoMeta: EstadoPlantilla }) =>
+    http.put<Plantilla>(`/plantillas/${tipo}`, datos),
+  estadoCanal: () => http.get<EstadoCanal>('/notificaciones/canal'),
 }

@@ -1,8 +1,11 @@
 import { Route, Routes } from 'react-router'
+import { Configuracion } from './features/admin/Configuracion'
 import { FormularioSede } from './features/admin/FormularioSede'
 import { FormularioServicio } from './features/admin/FormularioServicio'
 import { ListaServicios } from './features/admin/ListaServicios'
 import { Sedes } from './features/admin/Sedes'
+import { AgendaDia } from './features/agenda/AgendaDia'
+import { FichaRecepcion } from './features/agenda/FichaRecepcion'
 import { Ingresar } from './features/auth/Ingresar'
 import { PoliticaDatos } from './features/auth/PoliticaDatos'
 import { Recuperar } from './features/auth/Recuperar'
@@ -11,6 +14,7 @@ import { Restablecer } from './features/auth/Restablecer'
 import { Agendar } from './features/citas/Agendar'
 import { DetalleCita } from './features/citas/DetalleCita'
 import { MisCitas } from './features/citas/MisCitas'
+import { Reprogramar } from './features/citas/Reprogramar'
 import { FichaCliente } from './features/clientes/FichaCliente'
 import { ClienteNuevo, EditarCliente } from './features/clientes/FormularioCliente'
 import { Inicio } from './features/clientes/Inicio'
@@ -39,6 +43,7 @@ export default function App() {
           <Route path="/mascotas/:id" element={<FichaMascota />} />
           <Route path="/mascotas/:id/editar" element={<EditarMascota />} />
           <Route path="/citas/:id" element={<DetalleCita />} />
+          <Route path="/citas/:id/reprogramar" element={<Reprogramar />} />
           <Route element={<Protegida roles={['CLIENTE']} />}>
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/mascotas" element={<MisMascotas />} />
@@ -47,6 +52,8 @@ export default function App() {
             <Route path="/agendar" element={<Agendar />} />
           </Route>
           <Route element={<Protegida roles={['GROOMER', 'ADMIN']} />}>
+            <Route path="/agenda" element={<AgendaDia />} />
+            <Route path="/agenda/citas/:id" element={<FichaRecepcion />} />
             <Route path="/clientes" element={<ListaClientes />} />
             <Route path="/clientes/nuevo" element={<ClienteNuevo />} />
             <Route path="/clientes/:id" element={<FichaCliente />} />
@@ -58,6 +65,7 @@ export default function App() {
             <Route path="/admin/servicios/:id" element={<FormularioServicio />} />
             <Route path="/admin/sedes" element={<Sedes />} />
             <Route path="/admin/sedes/:id" element={<FormularioSede />} />
+            <Route path="/admin/configuracion" element={<Configuracion />} />
           </Route>
         </Route>
       </Route>
