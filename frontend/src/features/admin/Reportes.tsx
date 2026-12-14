@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { Banknote, CalendarDays, CircleCheckBig, CircleX, Download, Hourglass, Inbox, Scissors, UserX } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Reporte, TotalesReporte } from '../../api/tipos'
-import { Aviso, Boton, Campo, Cargando, Encabezado, Seleccion, Tarjeta } from '../../components/ui'
+import { Aviso, Boton, Campo, Cargando, Encabezado, EstadoVacio, Seleccion, Tabla, Tarjeta } from '../../components/ui'
 import { ESTADOS_CITA, hoy, pesos } from '../../lib/formato'
 
 const primeroDelMes = (fecha: string) => `${fecha.slice(0, 7)}-01`
@@ -38,83 +40,110 @@ export function Reportes() {
   return (
     <>
       <Encabezado titulo="Reportes">
-        <Boton variante="secundario" disabled={!rangoValido || descargar.isPending} onClick={() => descargar.mutate()}>
+        <Boton variante="secundario" icono={Download} disabled={!rangoValido} cargando={descargar.isPending} onClick={() => descargar.mutate()}>
           Descargar CSV
         </Boton>
       </Encabezado>
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
-        <Campo etiqueta="Desde" type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
-        <Campo etiqueta="Hasta" type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
-        <Seleccion etiqueta="Sede" value={sede} onChange={(e) => setSede(e.target.value)}>
-          <option value="">Todas las sedes</option>
-          {sedes.data?.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-        </Seleccion>
+      <div className="grid gap-4">
+        <Tarjeta className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.5fr]">
+          <Campo etiqueta="Desde" type="date" value={desde} max={hasta} onChange={(e) => setDesde(e.target.value)} />
+          <Campo etiqueta="Hasta" type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
+          <div className="sm:col-span-2 lg:col-span-1">
+            <Seleccion etiqueta="Sede" value={sede} onChange={(e) => setSede(e.target.value)}>
+              <option value="">Todas las sedes</option>
+              {sedes.data?.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
+            </Seleccion>
+          </div>
+        </Tarjeta>
+        {!rangoValido && <Aviso tono="alerta">La fecha final no puede ser anterior a la inicial.</Aviso>}
+        {descargar.isError && <Aviso tono="error">{mensajeDe(descargar.error)}</Aviso>}
+        {rangoValido && (reporte.error ? <Aviso tono="error">{mensajeDe(reporte.error)}</Aviso>
+          : !reporte.data ? <Cargando /> : <Contenido reporte={reporte.data} />)}
       </div>
-      {!rangoValido && <Aviso tono="alerta">La fecha final no puede ser anterior a la inicial.</Aviso>}
-      {descargar.isError && <Aviso tono="error">{mensajeDe(descargar.error)}</Aviso>}
-      {rangoValido && (reporte.error ? <Aviso tono="error">{mensajeDe(reporte.error)}</Aviso>
-        : !reporte.data ? <Cargando /> : <Contenido reporte={reporte.data} />)}
     </>
   )
 }
 
+/** Fila de indicadores: [etiqueta, valor, ícono, clases del cuadro del ícono, clases de la tarjeta en la rejilla]. */
+type Cifra = [string, string, LucideIcon, string, string]
+
 function Contenido({ reporte: r }: { reporte: Reporte }) {
   const t = r.totales
-  const cifras: [string, string][] = [
-    ['Citas', String(t.citas)], ['Atendidas', String(t.atendidas)], ['Canceladas', String(t.canceladas)],
-    ['No asistió', String(t.noAsistio)], ['En curso', String(t.enCurso)],
-    ['Ingresos estimados', pesos(t.ingresosEstimados)], ['Por realizar', pesos(t.ingresosPorRealizar)],
+  const conteo = 'lg:col-span-2'
+  const dinero = 'col-span-2 lg:col-span-5'
+  const cifras: Cifra[] = [
+    ['Citas', String(t.citas), CalendarDays, 'bg-primario-50 text-primario-700', `col-span-2 sm:col-span-1 ${conteo}`],
+    ['Atendidas', String(t.atendidas), CircleCheckBig, 'bg-exito-100 text-exito-800', conteo],
+    ['Canceladas', String(t.canceladas), CircleX, 'bg-fondo text-tinta-suave', conteo],
+    ['No asistió', String(t.noAsistio), UserX, 'bg-error-100 text-error-800', conteo],
+    ['En curso', String(t.enCurso), Scissors, 'bg-alerta-100 text-alerta-800', `sm:col-span-2 ${conteo}`],
+    ['Ingresos estimados', pesos(t.ingresosEstimados), Banknote, 'bg-secundario-100 text-secundario-800', dinero],
+    ['Por realizar', pesos(t.ingresosPorRealizar), Hourglass, 'bg-cielo-100 text-cielo-800', dinero],
   ]
   return (
-    <div className="grid gap-4">
-      <dl aria-label="Totales del periodo" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {cifras.map(([nombre, valor]) => (
-          <Tarjeta key={nombre} className="grid gap-1">
-            <dt className="text-sm text-slate-600">{nombre}</dt>
-            <dd className="text-xl font-semibold tabular-nums">{valor}</dd>
-          </Tarjeta>
-        ))}
-      </dl>
-      <p className="text-sm text-slate-600">
-        Ingresos estimados: valor de las citas entregadas según la tarifa al reservar. Por realizar: citas confirmadas o en atención.
-      </p>
-      <Tabla titulo="Por estado" encabezados={['Estado', 'Citas', 'Valor']}
+    <div className="grid gap-6">
+      <div className="grid gap-2">
+        <dl aria-label="Totales del periodo" className="grid grid-cols-2 gap-3 lg:grid-cols-10">
+          {cifras.map(([nombre, valor, Icono, tono, celda]) => (
+            <Tarjeta key={nombre} className={`grid min-w-0 content-start gap-2 ${celda}`}>
+              <dt className="flex items-center gap-2 text-sm font-medium text-tinta-suave">
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-control ${tono}`}>
+                  <Icono aria-hidden="true" className="size-4" />
+                </span>
+                {nombre}
+              </dt>
+              <dd className="font-titulo text-2xl font-bold wrap-break-word text-tinta tabular-nums md:text-3xl">{valor}</dd>
+            </Tarjeta>
+          ))}
+        </dl>
+        <p className="text-sm text-tinta-suave">
+          Ingresos estimados: valor de las citas entregadas según la tarifa al reservar. Por realizar: citas confirmadas o en atención.
+        </p>
+      </div>
+      <TablaSimple titulo="Por estado" encabezados={['Estado', 'Citas', 'Valor']}
         filas={r.porEstado.map((e) => [ESTADOS_CITA[e.estado], String(e.citas), pesos(e.valor)])} />
-      <TablaGrupos titulo="Por trabajador" grupos={r.porTrabajador} vacio="Ninguna cita del periodo ha empezado a atenderse." />
-      <TablaGrupos titulo="Por sede" grupos={r.porSede} vacio="No hay citas en el periodo." />
+      <div className="grid gap-6">
+        <TablaGrupos titulo="Por trabajador" grupos={r.porTrabajador} vacio="Ninguna cita del periodo ha empezado a atenderse." />
+        <TablaGrupos titulo="Por sede" grupos={r.porSede} vacio="No hay citas en el periodo." />
+      </div>
     </div>
   )
 }
 
 function TablaGrupos({ titulo, grupos, vacio }: { titulo: string; grupos: { id: number; nombre: string; totales: TotalesReporte }[]; vacio: string }) {
-  if (grupos.length === 0) return <Tarjeta className="grid gap-1"><h2 className="font-semibold">{titulo}</h2><p className="text-sm text-slate-600">{vacio}</p></Tarjeta>
+  if (grupos.length === 0) {
+    return (
+      <section aria-label={titulo} className="grid gap-2">
+        <h2 className="font-titulo text-base font-bold text-tinta">{titulo}</h2>
+        <EstadoVacio icono={Inbox} titulo={vacio} />
+      </section>
+    )
+  }
   return (
-    <Tabla titulo={titulo} encabezados={['Nombre', 'Citas', 'Atendidas', 'Canceladas', 'Ingresos estimados']}
+    <TablaSimple titulo={titulo} encabezados={['Nombre', 'Citas', 'Atendidas', 'Canceladas', 'Ingresos estimados']}
       filas={grupos.map((g) => [g.nombre, String(g.totales.citas), String(g.totales.atendidas), String(g.totales.canceladas),
         pesos(g.totales.ingresosEstimados)])} />
   )
 }
 
-function Tabla({ titulo, encabezados, filas }: { titulo: string; encabezados: string[]; filas: string[][] }) {
+/** Primera columna como encabezado de fila; las cifras alineadas a la derecha. */
+function TablaSimple({ titulo, encabezados, filas }: { titulo: string; encabezados: string[]; filas: string[][] }) {
   return (
-    <Tarjeta className="grid gap-2 overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <caption className="mb-2 text-left text-base font-semibold">{titulo}</caption>
-        <thead>
-          <tr className="border-b border-slate-200">
-            {encabezados.map((e, i) => <th key={e} scope="col" className={`py-2 pr-3 font-medium ${i > 0 ? 'text-right' : ''}`}>{e}</th>)}
+    <Tabla titulo={titulo} className="self-start">
+      <thead>
+        <tr>
+          {encabezados.map((e, i) => <th key={e} scope="col" className={i > 0 ? 'text-right whitespace-nowrap' : ''}>{e}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {filas.map((f) => (
+          <tr key={f[0]}>
+            {f.map((celda, i) => i === 0
+              ? <th key={i} scope="row" className="min-w-32 font-medium">{celda}</th>
+              : <td key={i} className="text-right whitespace-nowrap tabular-nums">{celda}</td>)}
           </tr>
-        </thead>
-        <tbody>
-          {filas.map((f) => (
-            <tr key={f[0]} className="border-b border-slate-100 last:border-0">
-              {f.map((celda, i) => i === 0
-                ? <th key={i} scope="row" className="py-2 pr-3 font-normal">{celda}</th>
-                : <td key={i} className="py-2 pr-3 text-right tabular-nums">{celda}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Tarjeta>
+        ))}
+      </tbody>
+    </Tabla>
   )
 }
