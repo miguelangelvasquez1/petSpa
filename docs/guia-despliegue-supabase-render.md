@@ -94,16 +94,18 @@ No se necesita ninguna extensión adicional. El control de capacidad por sede (R
 
 ### 2.2 Desplegar con el Blueprint
 
-El archivo [`render.yaml`](../render.yaml) define 4 servicios gratuitos:
+Hay dos Blueprints, cada uno en su propio workspace de Render (plan Hobby, gratis), así cada entorno
+tiene sus propias 750 h al mes:
 
-| Servicio | Rama | Qué es |
-| --- | --- | --- |
-| `petspa-api` | `main` | API de producción (Docker) |
-| `petspa-web` | `main` | Frontend de producción (estático) |
-| `petspa-api-staging` | `develop` | API de staging |
-| `petspa-web-staging` | `develop` | Frontend de staging |
+| Archivo | Workspace | Servicios | Rama |
+| --- | --- | --- | --- |
+| [`render.yaml`](../render.yaml) | Producción | `petspa-api` (Docker), `petspa-web` (estático) | `main` |
+| [`render-staging.yaml`](../render-staging.yaml) | Staging | `petspa-api-staging`, `petspa-web-staging` | `develop` |
 
-1. **New → Blueprint** → selecciona el repositorio → Render lee `render.yaml`.
+Crea el segundo workspace desde el selector de workspace → **New Workspace** → Hobby.
+Repite los pasos siguientes en cada workspace, indicando el archivo correspondiente.
+
+1. **New → Blueprint** → selecciona el repositorio → en *Blueprint Path* escribe `render.yaml` (producción) o `render-staging.yaml` (staging).
 2. Render pide las variables marcadas con `sync: false`. Llénalas con los valores de Supabase
    (sección 1). Las de WhatsApp, Brevo y Storage pueden quedar vacías hasta el sprint que las usa.
 3. `JWT_SECRET`, `CRON_TOKEN` y `WHATSAPP_VERIFY_TOKEN` los genera Render automáticamente.
@@ -114,12 +116,12 @@ El archivo [`render.yaml`](../render.yaml) define 4 servicios gratuitos:
    - Staging: `https://petspa-api-staging.onrender.com/swagger-ui.html` (Swagger solo está activo en staging)
 
 Si Render asigna otro nombre porque `petspa-api` ya existe, actualiza `CORS_ORIGINS` y `VITE_API_URL`
-en `render.yaml` con las URL reales y vuelve a sincronizar el Blueprint.
+en el Blueprint correspondiente con las URL reales y vuelve a sincronizar el Blueprint.
 
 ### 2.3 Variables que se agregaron en el Sprint 1
 
 Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya existe: agrégalas a mano en
-**Environment** de `petspa-api` y `petspa-api-staging`.
+**Environment** de `petspa-api` (workspace de producción) y `petspa-api-staging` (workspace de staging).
 
 | Variable | Para qué |
 | --- | --- |
@@ -140,7 +142,7 @@ Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya exi
 - **Se duerme a los 15 min sin tráfico** y tarda hasta ≈ 1 min en despertar. Producción se mantiene
   despierta con cron-job.org (sección 4). Staging se deja dormir.
 - **750 horas de instancia al mes por workspace**, compartidas entre todos los servicios web gratuitos.
-  Producción 24/7 usa ≈ 744 h; staging consume solo mientras está despierto (por eso no se le pone cron).
+  Producción 24/7 usa ≈ 744 h en su workspace; staging tiene su propio workspace con sus 750 h, así que ya no compite con producción.
   Si se agotan las horas, los servicios se suspenden hasta el mes siguiente: revisa
   **Billing → Free usage** cada semana durante las pruebas.
 - **512 MB de RAM:** el `Dockerfile` ya limita la JVM (`MaxRAMPercentage=75`, SerialGC).

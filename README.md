@@ -49,7 +49,8 @@ petSpa/
 ├── docs/                    índice de la documentación (Notion)
 ├── .github/                 CI, respaldo diario, Dependabot, plantilla de PR
 ├── docker-compose.yml       PostgreSQL + Mailpit para desarrollo
-└── render.yaml              Blueprint de despliegue (producción y staging)
+├── render.yaml              Blueprint de producción (workspace de Render)
+└── render-staging.yaml      Blueprint de staging (otro workspace)
 ```
 
 ## Requisitos
