@@ -11,7 +11,7 @@ import jakarta.persistence.OrderBy;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -84,6 +84,6 @@ public class Sede extends EntidadAuditable {
     }
 
     public List<HorarioSede> getHorarios() {
-        return Collections.unmodifiableList(horarios);
+        return horarios.stream().sorted(Comparator.comparing(HorarioSede::getDia)).toList();
     }
 }

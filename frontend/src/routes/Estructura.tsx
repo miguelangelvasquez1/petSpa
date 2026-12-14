@@ -5,6 +5,7 @@ import { guardarSesion, useSesion } from '../lib/sesion'
 const MENU: Record<Rol, { a: string; icono: string; texto: string }[]> = {
   CLIENTE: [
     { a: '/inicio', icono: '🏠', texto: 'Inicio' },
+    { a: '/citas', icono: '📅', texto: 'Citas' },
     { a: '/mascotas', icono: '🐶', texto: 'Mascotas' },
     { a: '/perfil', icono: '👤', texto: 'Perfil' },
   ],

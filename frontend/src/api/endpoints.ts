@@ -1,6 +1,6 @@
 import { http } from './http'
 import type {
-  Asignacion, Ausencia, Cliente, DatosCliente, DatosMascota, DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana,
+  Asignacion, Ausencia, Cita, Cliente, DatosCita, Disponibilidad, DatosCliente, DatosMascota, DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana,
   Horario, Mascota, Pagina, Perfil, Sede, Servicio, Sesion, Trabajador,
 } from './tipos'
 
@@ -69,4 +69,16 @@ export const api = {
   ausencias: () => http.get<Ausencia[]>('/ausencias'),
   registrarAusencia: (groomerId: number, fecha: string) => http.post<Ausencia>('/ausencias', { groomerId, fecha }),
   eliminarAusencia: (id: number) => http.enviar('DELETE', `/ausencias/${id}`),
+
+  /** Sin `fecha`: días con cupo. Con `fecha`: horas libres ese día. */
+  disponibilidad: (mascotaId: number, servicioIds: number[], sedeId: number, fecha?: string) => {
+    const q = new URLSearchParams({ mascotaId: String(mascotaId), servicioIds: servicioIds.join(','), sedeId: String(sedeId) })
+    if (fecha) q.set('fecha', fecha)
+    return http.get<Disponibilidad>(`/disponibilidad?${q}`)
+  },
+  reservar: (datos: DatosCita) => http.post<Cita>('/citas', datos),
+  misCitas: () => http.get<Cita[]>('/citas'),
+  cita: (id: number) => http.get<Cita>(`/citas/${id}`),
+  cambiarIndicaciones: (id: number, indicaciones: string | null) =>
+    http.patch<Cita>(`/citas/${id}/indicaciones`, { indicaciones }),
 }

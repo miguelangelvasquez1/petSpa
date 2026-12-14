@@ -12,7 +12,10 @@ export function Inicio() {
   return (
     <div className="grid gap-4">
       <Encabezado titulo={nombre ? `Hola, ${nombre}` : 'Hola'} />
-      <BotonEnlace className="justify-self-start" to="/mascotas">Ver mis mascotas</BotonEnlace>
+      <div className="flex flex-wrap gap-2">
+        <BotonEnlace to="/agendar">Agendar cita</BotonEnlace>
+        <BotonEnlace variante="secundario" to="/mascotas">Ver mis mascotas</BotonEnlace>
+      </div>
       <h2 className="text-lg font-semibold">Nuestros servicios</h2>
       {error ? <FalloCarga mensaje={mensajeDe(error)} reintentar={refetch} />
         : !data ? <Cargando />

@@ -8,6 +8,9 @@ import { PoliticaDatos } from './features/auth/PoliticaDatos'
 import { Recuperar } from './features/auth/Recuperar'
 import { Registro } from './features/auth/Registro'
 import { Restablecer } from './features/auth/Restablecer'
+import { Agendar } from './features/citas/Agendar'
+import { DetalleCita } from './features/citas/DetalleCita'
+import { MisCitas } from './features/citas/MisCitas'
 import { FichaCliente } from './features/clientes/FichaCliente'
 import { ClienteNuevo, EditarCliente } from './features/clientes/FormularioCliente'
 import { Inicio } from './features/clientes/Inicio'
@@ -35,16 +38,20 @@ export default function App() {
           <Route path="/mascotas/nueva" element={<MascotaNueva />} />
           <Route path="/mascotas/:id" element={<FichaMascota />} />
           <Route path="/mascotas/:id/editar" element={<EditarMascota />} />
+          <Route path="/citas/:id" element={<DetalleCita />} />
           <Route element={<Protegida roles={['CLIENTE']} />}>
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/mascotas" element={<MisMascotas />} />
             <Route path="/perfil" element={<MiPerfil />} />
+            <Route path="/citas" element={<MisCitas />} />
+            <Route path="/agendar" element={<Agendar />} />
           </Route>
           <Route element={<Protegida roles={['GROOMER', 'ADMIN']} />}>
             <Route path="/clientes" element={<ListaClientes />} />
             <Route path="/clientes/nuevo" element={<ClienteNuevo />} />
             <Route path="/clientes/:id" element={<FichaCliente />} />
             <Route path="/clientes/:id/editar" element={<EditarCliente />} />
+            <Route path="/clientes/:id/agendar" element={<Agendar />} />
           </Route>
           <Route element={<Protegida roles={['ADMIN']} />}>
             <Route path="/admin/servicios" element={<ListaServicios />} />

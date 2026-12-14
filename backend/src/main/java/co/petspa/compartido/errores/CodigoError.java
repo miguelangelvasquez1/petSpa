@@ -17,6 +17,9 @@ public enum CodigoError {
     SEDE_DUPLICADA(HttpStatus.CONFLICT, "Ya existe una sede con ese nombre"),
     SEDE_NO_ATIENDE(HttpStatus.CONFLICT, "La sede no atiende ese día"),
     CONFLICTO(HttpStatus.CONFLICT, "Los datos chocan con un registro existente"),
+    FRANJA_NO_DISPONIBLE(HttpStatus.CONFLICT, "La franja ya no está disponible"),
+    MASCOTA_NO_ADMITIDA(HttpStatus.UNPROCESSABLE_CONTENT, "No es posible agendar en línea para esta mascota"),
+    PARAMETRO_PENDIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Falta un dato por definir"),
     ARCHIVO_MUY_GRANDE(HttpStatus.CONTENT_TOO_LARGE, "La imagen es muy pesada"),
     DEMASIADOS_INTENTOS(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos"),
     ERROR_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Algo salió mal");

@@ -133,3 +133,40 @@ export interface Ausencia {
   groomerNombre: string
   fecha: string
 }
+
+export type EstadoCita = 'CONFIRMADA' | 'RECIBIDA' | 'EN_ATENCION' | 'LISTA_PARA_RECOGER' | 'ENTREGADA' | 'CANCELADA' | 'NO_ASISTIO'
+export type CanalCita = 'EN_LINEA' | 'WHATSAPP' | 'LOCAL'
+
+/** Sin `fecha` trae `dias` (AAAA-MM-DD con cupo); con `fecha` trae `franjas` (inicio ISO con desfase). */
+export interface Disponibilidad {
+  duracionMin: number
+  valorTotal: number
+  dias: string[] | null
+  franjas: string[] | null
+}
+
+export interface DatosCita {
+  mascotaId: number
+  servicioIds: number[]
+  sedeId: number
+  inicio: string
+  indicaciones: string | null
+  /** Solo el personal: WHATSAPP o LOCAL. */
+  canal?: CanalCita
+}
+
+/** No trae alertas internas: es la misma para el cliente y el personal. */
+export interface Cita {
+  id: number
+  codigo: string
+  estado: EstadoCita
+  canal: CanalCita
+  mascota: { id: number; nombre: string }
+  sede: { id: number; nombre: string; direccion: string }
+  inicio: string
+  fin: string
+  horaEstimadaRecogida: string
+  valorTotal: number
+  indicaciones: string | null
+  servicios: { id: number; nombre: string; duracionMin: number; valor: number }[]
+}

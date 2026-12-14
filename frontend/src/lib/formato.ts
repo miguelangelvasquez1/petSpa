@@ -49,3 +49,20 @@ export const DIAS: { valor: DiaSemana; corto: string; largo: string }[] = [
 
 /** "08:00:00" → "08:00". */
 export const hora = (texto: string) => texto.slice(0, 5)
+
+const ZONA = 'America/Bogota'
+const formatoHora = new Intl.DateTimeFormat('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: ZONA })
+const formatoDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: ZONA })
+const formatoDiaCorto = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+/** Hora local del negocio de un instante ISO con desfase: "8:00 a. m.". */
+export const horaDe = (iso: string) => formatoHora.format(new Date(iso))
+/** "lunes, 18 de enero" para un instante ISO. */
+export const diaDe = (iso: string) => formatoDia.format(new Date(iso))
+/** "lun, 18 ene" para una fecha AAAA-MM-DD. */
+export const diaCorto = (fechaIso: string) => formatoDiaCorto.format(new Date(`${fechaIso}T00:00:00Z`))
+
+export const ESTADOS_CITA: Record<string, string> = {
+  CONFIRMADA: 'Confirmada', RECIBIDA: 'Recibida', EN_ATENCION: 'En atención', LISTA_PARA_RECOGER: 'Lista para recoger',
+  ENTREGADA: 'Entregada', CANCELADA: 'Cancelada', NO_ASISTIO: 'No asistió',
+}

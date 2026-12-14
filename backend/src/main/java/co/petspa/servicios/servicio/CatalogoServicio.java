@@ -5,6 +5,7 @@ import co.petspa.compartido.errores.CodigoError;
 import co.petspa.compartido.errores.ErrorNegocio;
 import co.petspa.servicios.dominio.Servicio;
 import co.petspa.servicios.repositorio.ServicioRepositorio;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -44,6 +45,12 @@ public class CatalogoServicio {
         Servicio servicio = buscar(id);
         servicio.cambiarEstado(activo);
         return servicio;
+    }
+
+    /** Para cotizar una cita: solo los servicios activos de la lista, con sus tarifas. */
+    @Transactional(readOnly = true)
+    public List<Servicio> activosConTarifas(Collection<Long> ids) {
+        return servicios.findConTarifasByIdIn(ids).stream().filter(Servicio::isActivo).toList();
     }
 
     private Servicio buscar(Long id) {

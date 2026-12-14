@@ -39,6 +39,13 @@ No existe Recepcionista. Un `ADMIN` puede tener perfil de groomer.
 - Ley 1581 de 2012: el registro exige aceptar la política (REQ-19). Las alertas internas (`agresiva`, `noAdmitir`, `propietarioComplicado`, observaciones)
   **nunca** se envían al rol `CLIENTE` (DTO distintos por rol).
 
+### Valores del negocio definidos
+
+| Dato | Valor | Dónde |
+| --- | --- | --- |
+| Anticipación mínima para reservar en línea (13/12/2026) | 30 min: el cliente puede tomar hoy una franja que empiece al menos 30 min después de ahora. El personal no tiene mínimo | `petspa.agenda.anticipacion-minima-min`; pasa a `parametro` con V3 |
+| Días visibles al agendar (13/12/2026) | 14, hoy incluido (solo para el cliente) | `petspa.agenda.dias-visibles`; pasa a `parametro` con V3 |
+
 ### Valores del negocio pendientes (no inventar)
 
 Van en `parametro`, `tarifa_servicio` y `horario_sede` **sin valor por defecto**. Preguntar antes de fijar uno.
@@ -142,7 +149,7 @@ Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&
 | clientes y mascotas (S1, S3) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas`, `/mascotas/{id}/historial`, `POST /mascotas/{id}/observaciones` |
 | servicios (S1) | `GET /servicios` (público), `POST/PUT /servicios`, `PATCH /servicios/{id}/estado` |
 | agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias`, `DELETE /ausencias/{id}` |
-| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con atención y capacidad), `POST /citas`, `GET /citas?desde=&hasta=&sedeId=&estado=`, `GET /citas/{id}`, `GET /citas/buscar?q=`, `POST /citas/{id}/reprogramar`, `/cancelar`, `/transiciones`, `GET /citas/pendientes-recoger`, `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
+| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/buscar?q=`, `POST /citas/{id}/reprogramar`, `/cancelar`, `/transiciones`, `GET /citas/pendientes-recoger`, `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
 | notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros`, `GET/PUT /plantillas/{tipo}` |
 | reportes (S4) | `GET /reportes/citas?desde=&hasta=&formato=json\|csv` |
 | integraciones (sin JWT) | `GET/POST /webhooks/whatsapp` (verify token y firma `X-Hub-Signature-256`), `POST /internal/tareas/ejecutar` (`X-Cron-Token`), `GET /actuator/health` |
@@ -158,7 +165,7 @@ Por ahora se usa el **número de prueba de Meta**. Patrón *outbox*: se escribe 
 ## 8. Código y comandos
 
 - Backend `backend/`: Java 21, Spring Boot 4.2, Maven, paquete `co.petspa`, módulos `auth`, `clientes`, `servicios`, `agenda`, `citas`, `notificaciones`,
-  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementa `agenda` (HU-4 hecha) y `citas`. Los demás solo tienen el `package-info.java` con su diseño.
+  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementa `agenda` (HU-4) y `citas` (HU-5, HU-6, HU-16: disponibilidad, reserva, consulta e indicaciones; estados y reprogramación son del Sprint 3). Los demás solo tienen el `package-info.java` con su diseño.
 - Frontend `frontend/`: React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, React Hook Form + Zod; lint con oxlint. Carpetas `api`, `components`, `features/{auth,clientes,mascotas,citas,agenda,admin}`, `lib`, `routes`.
 - Local: `docker compose up -d` (PostgreSQL :5432 y Mailpit :8025). Backend: `cd backend && ./mvnw verify` / `./mvnw spring-boot:run`. Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`.
 - Git: solo dos ramas, `main` producción (único entorno desplegado) y `develop` rama de trabajo. No se crean ramas `feature/*`: commit directo en `develop` y merge a `main` con CI en verde; commits convencionales en español con el código de la HU.

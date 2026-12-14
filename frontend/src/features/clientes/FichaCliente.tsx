@@ -17,6 +17,7 @@ export function FichaCliente() {
   return (
     <div className="grid gap-4">
       <Encabezado titulo={c.nombre} volver="/clientes">
+        <BotonEnlace to="agendar">Agendar cita</BotonEnlace>
         <BotonEnlace variante="secundario" to="editar">Editar</BotonEnlace>
       </Encabezado>
       <Tarjeta className="grid gap-2">

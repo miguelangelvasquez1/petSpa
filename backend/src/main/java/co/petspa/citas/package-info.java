@@ -9,7 +9,9 @@
  * un bloqueo transaccional por (sede, fecha) ({@code pg_advisory_xact_lock}), se vuelve a verificar la
  * capacidad de la franja y, si ya está llena, se responde 409 FRANJA_NO_DISPONIBLE.
  *
- * <p>Subpaquetes previstos: web (controladores y DTO), servicio, dominio (entidades), repositorio.
- * Se implementa en la Fase 4 (Sprints 2 y 3).
+ * <p>Sprint 2: {@code CalculoFranjas} (regla pura de franjas por capacidad), {@code DisponibilidadServicio},
+ * {@code ReservaServicio} (reserva en línea y por el personal con canal WHATSAPP o LOCAL) y {@code ConsultaCitas}
+ * (consulta e indicaciones). El cliente reserva con 30 min de anticipación como mínimo y ve 14 días
+ * ({@code petspa.agenda.*}). Estados, reprogramación y cancelación: Sprint 3.
  */
 package co.petspa.citas;
