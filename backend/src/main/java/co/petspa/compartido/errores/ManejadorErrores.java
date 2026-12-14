@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -50,6 +51,12 @@ class ManejadorErrores extends ResponseEntityExceptionHandler {
             log.error("Violación de integridad no prevista: {}", restriccion);
         }
         return Problemas.crear(codigo, codigo.titulo() + ".");
+    }
+
+    /** Dos personas cambiaron el mismo registro a la vez (columna {@code version}). */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    ProblemDetail concurrencia(ObjectOptimisticLockingFailureException e) {
+        return Problemas.crear(CodigoError.CONFLICTO, "Alguien más cambió este registro. Actualiza e intenta de nuevo.");
     }
 
     /** Los errores de seguridad los responde la cadena de filtros (401 o 403), no este manejador. */

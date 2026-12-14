@@ -18,12 +18,13 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Version;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Cita reservada en una sede (no con un trabajador). {@code groomer} se llena al pasar a EN_ATENCION (Sprint 3). */
+/** Cita reservada en una sede (no con un trabajador). {@code groomer} se llena al pasar a EN_ATENCION. */
 @Entity
 public class Cita extends EntidadAuditable {
 
@@ -86,8 +87,86 @@ public class Cita extends EntidadAuditable {
         this.indicaciones = indicaciones == null || indicaciones.isBlank() ? null : indicaciones.strip();
     }
 
+    /** HU-7: misma duración y servicios (valores congelados), en otra hora o sede. Solo una cita confirmada. */
+    public void reprogramar(Sede sede, OffsetDateTime inicio) {
+        exigir(EstadoCita.CONFIRMADA, "Solo se puede reprogramar una cita confirmada.");
+        long minutos = Duration.between(this.inicio, this.fin).toMinutes();
+        this.sede = sede;
+        this.inicio = inicio;
+        this.fin = inicio.plusMinutes(minutos);
+        this.horaEstimadaRecogida = fin;
+    }
+
+    public void cancelar(String motivo) {
+        pasarA(EstadoCita.CANCELADA);
+        this.motivoCancelacion = motivo == null || motivo.isBlank() ? null : motivo.strip();
+    }
+
+    /** Check-in (HU-17): registra la hora de llegada. */
+    public void recibir(OffsetDateTime ahora) {
+        pasarA(EstadoCita.RECIBIDA);
+        this.horaLlegada = ahora;
+    }
+
+    /** Se asigna el trabajador que la atiende (la reserva es por sede, no por trabajador). */
+    public void iniciarAtencion(Groomer groomer) {
+        pasarA(EstadoCita.EN_ATENCION);
+        this.groomer = groomer;
+    }
+
+    public void marcarLista(OffsetDateTime ahora) {
+        pasarA(EstadoCita.LISTA_PARA_RECOGER);
+        this.horaLista = ahora;
+    }
+
+    public void entregar(OffsetDateTime ahora) {
+        pasarA(EstadoCita.ENTREGADA);
+        this.horaEntrega = ahora;
+    }
+
+    /** Solo después de la hora de inicio: antes, el cliente todavía puede llegar. */
+    public void marcarNoAsistio(OffsetDateTime ahora) {
+        if (estado == EstadoCita.CONFIRMADA && ahora.isBefore(inicio)) {
+            throw new TransicionInvalida("La cita aún no empieza: no se puede marcar como no asistió.");
+        }
+        pasarA(EstadoCita.NO_ASISTIO);
+    }
+
+    private void pasarA(EstadoCita destino) {
+        if (!estado.puedePasarA(destino)) {
+            throw new TransicionInvalida(estado, destino);
+        }
+        this.estado = destino;
+    }
+
+    private void exigir(EstadoCita esperado, String mensaje) {
+        if (estado != esperado) {
+            throw new TransicionInvalida(mensaje);
+        }
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public OffsetDateTime getHoraLlegada() {
+        return horaLlegada;
+    }
+
+    public OffsetDateTime getHoraLista() {
+        return horaLista;
+    }
+
+    public OffsetDateTime getHoraEntrega() {
+        return horaEntrega;
+    }
+
+    public String getMotivoCancelacion() {
+        return motivoCancelacion;
+    }
+
+    public int getVersion() {
+        return version;
     }
 
     public String getCodigo() {

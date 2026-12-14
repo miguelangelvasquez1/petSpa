@@ -5,7 +5,9 @@ import co.petspa.citas.servicio.ConsultaCitas;
 import co.petspa.citas.servicio.Cotizacion;
 import co.petspa.citas.servicio.DisponibilidadServicio;
 import co.petspa.citas.servicio.ReservaServicio;
+import co.petspa.citas.web.CitaDto.CancelarPeticion;
 import co.petspa.citas.web.CitaDto.CitaPeticion;
+import co.petspa.citas.web.CitaDto.ReprogramarPeticion;
 import co.petspa.citas.web.CitaDto.CitaRespuesta;
 import co.petspa.citas.web.CitaDto.DisponibilidadRespuesta;
 import co.petspa.citas.web.CitaDto.IndicacionesPeticion;
@@ -82,6 +84,42 @@ class CitaControlador {
     @GetMapping("/api/v1/citas/{id}")
     CitaRespuesta detalle(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
         return CitaRespuesta.de(consulta.buscar(UsuarioActual.de(jwt), id));
+    }
+
+    /** HU-7: días u horas libres para mover la cita (con sus mismos servicios), sin contarla a ella misma. */
+    @GetMapping("/api/v1/citas/{id}/disponibilidad")
+    DisponibilidadRespuesta disponibilidadParaReprogramar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @RequestParam(required = false) Long sedeId, @RequestParam(required = false) LocalDate fecha) {
+        UsuarioActual usuario = UsuarioActual.de(jwt);
+        Cita cita = consulta.buscar(usuario, id);
+        Long sede = sedeId == null ? cita.getSede().getId() : sedeId;
+        int duracion = cita.getServicios().stream().mapToInt(s -> s.getDuracionMin()).sum();
+        LocalDateTime noAntesDe = disponibilidad.noAntesDe(usuario);
+        if (fecha == null) {
+            return new DisponibilidadRespuesta(duracion, cita.getValorTotal().setScale(2),
+                    disponibilidad.diasConCupo(sede, duracion, noAntesDe, cita.getId()), null);
+        }
+        boolean fueraDeRango = usuario.esCliente() && !disponibilidad.esVisible(fecha);
+        List<OffsetDateTime> franjas = fueraDeRango ? List.of()
+                : disponibilidad.franjas(sede, fecha, duracion, noAntesDe, cita.getId()).stream()
+                        .map(t -> t.atZone(disponibilidad.zona()).toOffsetDateTime()).toList();
+        return new DisponibilidadRespuesta(duracion, cita.getValorTotal().setScale(2), null, franjas);
+    }
+
+    @PostMapping("/api/v1/citas/{id}/reprogramar")
+    CitaRespuesta reprogramar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody ReprogramarPeticion p) {
+        UsuarioActual usuario = UsuarioActual.de(jwt);
+        reservas.reprogramar(usuario, id, p.sedeId(), p.inicio());
+        return CitaRespuesta.de(consulta.buscar(usuario, id));
+    }
+
+    @PostMapping("/api/v1/citas/{id}/cancelar")
+    CitaRespuesta cancelar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @Valid @RequestBody(required = false) CancelarPeticion p) {
+        UsuarioActual usuario = UsuarioActual.de(jwt);
+        reservas.cancelar(usuario, id, p == null ? null : p.motivo());
+        return CitaRespuesta.de(consulta.buscar(usuario, id));
     }
 
     @PatchMapping("/api/v1/citas/{id}/indicaciones")

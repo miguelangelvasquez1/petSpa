@@ -18,6 +18,8 @@ public enum CodigoError {
     SEDE_NO_ATIENDE(HttpStatus.CONFLICT, "La sede no atiende ese día"),
     CONFLICTO(HttpStatus.CONFLICT, "Los datos chocan con un registro existente"),
     FRANJA_NO_DISPONIBLE(HttpStatus.CONFLICT, "La franja ya no está disponible"),
+    TRANSICION_INVALIDA(HttpStatus.CONFLICT, "La cita no admite ese cambio de estado"),
+    FUERA_DE_PLAZO_CANCELACION(HttpStatus.UNPROCESSABLE_CONTENT, "Ya no es posible cambiar la cita en línea"),
     MASCOTA_NO_ADMITIDA(HttpStatus.UNPROCESSABLE_CONTENT, "No es posible agendar en línea para esta mascota"),
     PARAMETRO_PENDIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Falta un dato por definir"),
     ARCHIVO_MUY_GRANDE(HttpStatus.CONTENT_TOO_LARGE, "La imagen es muy pesada"),

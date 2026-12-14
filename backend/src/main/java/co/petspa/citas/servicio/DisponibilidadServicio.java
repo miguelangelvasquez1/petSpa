@@ -9,6 +9,8 @@ import co.petspa.compartido.dominio.Tamano;
 import co.petspa.compartido.errores.CodigoError;
 import co.petspa.compartido.errores.ErrorNegocio;
 import co.petspa.compartido.seguridad.UsuarioActual;
+import co.petspa.configuracion.dominio.ClaveParametro;
+import co.petspa.configuracion.servicio.Parametros;
 import co.petspa.servicios.dominio.Servicio;
 import co.petspa.servicios.servicio.CatalogoServicio;
 import java.time.LocalDate;
@@ -33,20 +35,16 @@ public class DisponibilidadServicio {
     private final CapacidadServicio capacidad;
     private final CitaRepositorio citas;
     private final CatalogoServicio catalogo;
+    private final Parametros parametros;
     private final ZoneId zona;
-    private final int anticipacionMinimaMin;
-    private final int diasVisibles;
 
     DisponibilidadServicio(CapacidadServicio capacidad, CitaRepositorio citas, CatalogoServicio catalogo,
-            @Value("${petspa.zona-horaria}") ZoneId zona,
-            @Value("${petspa.agenda.anticipacion-minima-min}") int anticipacionMinimaMin,
-            @Value("${petspa.agenda.dias-visibles}") int diasVisibles) {
+            Parametros parametros, @Value("${petspa.zona-horaria}") ZoneId zona) {
         this.capacidad = capacidad;
         this.citas = citas;
         this.catalogo = catalogo;
+        this.parametros = parametros;
         this.zona = zona;
-        this.anticipacionMinimaMin = anticipacionMinimaMin;
-        this.diasVisibles = diasVisibles;
     }
 
     /** Valida que los servicios existan, estén activos y tengan tarifa para el tamaño de la mascota. */
@@ -72,13 +70,14 @@ public class DisponibilidadServicio {
     /** Lo más temprano que puede empezar una cita: el cliente necesita anticipación; el personal no. */
     public LocalDateTime noAntesDe(UsuarioActual usuario) {
         LocalDateTime ahora = LocalDateTime.now(zona);
-        return usuario.esCliente() ? ahora.plusMinutes(anticipacionMinimaMin) : ahora;
+        return usuario.esCliente()
+                ? ahora.plusMinutes(parametros.enteroRequerido(ClaveParametro.ANTICIPACION_MINIMA_MIN)) : ahora;
     }
 
-    /** Días visibles para el cliente: de hoy en adelante, {@code dias-visibles} días. */
+    /** Días visibles para el cliente: de hoy en adelante, DIAS_VISIBLES días (parámetro). */
     public List<LocalDate> diasVisibles() {
         LocalDate hoy = LocalDate.now(zona);
-        return hoy.datesUntil(hoy.plusDays(diasVisibles)).toList();
+        return hoy.datesUntil(hoy.plusDays(parametros.enteroRequerido(ClaveParametro.DIAS_VISIBLES))).toList();
     }
 
     public boolean esVisible(LocalDate fecha) {
@@ -87,15 +86,29 @@ public class DisponibilidadServicio {
 
     @Transactional(readOnly = true)
     public List<LocalDate> diasConCupo(Long sedeId, int duracionMin, LocalDateTime noAntesDe) {
-        return diasVisibles().stream().filter(d -> !franjas(sedeId, d, duracionMin, noAntesDe).isEmpty()).toList();
+        return diasConCupo(sedeId, duracionMin, noAntesDe, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LocalDate> diasConCupo(Long sedeId, int duracionMin, LocalDateTime noAntesDe, Long excluirCitaId) {
+        return diasVisibles().stream()
+                .filter(d -> !franjas(sedeId, d, duracionMin, noAntesDe, excluirCitaId).isEmpty()).toList();
     }
 
     @Transactional(readOnly = true)
     public List<LocalDateTime> franjas(Long sedeId, LocalDate fecha, int duracionMin, LocalDateTime noAntesDe) {
+        return franjas(sedeId, fecha, duracionMin, noAntesDe, null);
+    }
+
+    /** {@code excluirCitaId}: la cita que se reprograma no cuenta como ocupación de sí misma (HU-7). */
+    @Transactional(readOnly = true)
+    public List<LocalDateTime> franjas(Long sedeId, LocalDate fecha, int duracionMin, LocalDateTime noAntesDe,
+            Long excluirCitaId) {
         return capacidad.jornada(sedeId, fecha).filter(j -> j.capacidad() > 0).map(j -> {
             var desde = fecha.atStartOfDay(zona).toOffsetDateTime();
             List<CalculoFranjas.Ocupacion> ocupadas = citas.ocupando(sedeId, desde, desde.plusDays(1),
                     EstadoCita.LIBERAN_CUPO).stream()
+                    .filter(c -> !c.getId().equals(excluirCitaId))
                     .map(c -> new CalculoFranjas.Ocupacion(c.getInicio().atZoneSameInstant(zona).toLocalDateTime(),
                             c.getFin().atZoneSameInstant(zona).toLocalDateTime()))
                     .toList();

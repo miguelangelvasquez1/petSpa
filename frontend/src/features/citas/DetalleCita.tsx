@@ -1,16 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Cita } from '../../api/tipos'
-import { Aviso, Boton, CampoLargo, Cargando, Chip, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import { Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Chip, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
 import { ESTADOS_CITA, diaDe, horaDe, pesos } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
 
 export function DetalleCita() {
   const id = Number(useParams().id)
-  const nueva = useSearchParams()[0].has('nueva')
+  const [parametros] = useSearchParams()
+  const nueva = parametros.has('nueva')
+  const reprogramada = parametros.has('reprogramada')
   const cliente = useSesion()!.usuario.rol === 'CLIENTE'
   const { data, error, refetch } = useQuery({ queryKey: ['citas', id], queryFn: () => api.cita(id) })
   if (error) return <FalloCarga mensaje={mensajeDe(error)} reintentar={refetch} />
@@ -21,6 +23,8 @@ export function DetalleCita() {
       <Encabezado titulo={`Cita de ${c.mascota.nombre}`} volver={cliente ? '/citas' : undefined} />
       <div className="grid gap-4">
         {nueva && <Aviso tono="exito">¡Listo! Tu cita quedó confirmada.</Aviso>}
+        {reprogramada && <Aviso tono="exito">Tu cita quedó reprogramada. Te enviaremos la nueva confirmación por WhatsApp.</Aviso>}
+        {!cliente && <BotonEnlace variante="secundario" className="justify-self-start" to={`/agenda/citas/${c.id}`}>Abrir ficha de recepción</BotonEnlace>}
         <Tarjeta className="grid gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <p className="flex-1 text-lg font-semibold">{diaDe(c.inicio)} · {horaDe(c.inicio)}</p>
@@ -35,6 +39,7 @@ export function DetalleCita() {
           </dl>
         </Tarjeta>
         <Indicaciones cita={c} />
+        {cliente && <CambiarCita cita={c} />}
       </div>
     </>
   )
@@ -71,6 +76,59 @@ function Indicaciones({ cita }: { cita: Cita }) {
         <>
           <p className={`whitespace-pre-line ${cita.indicaciones ? '' : 'text-slate-600'}`}>{cita.indicaciones ?? 'Sin indicaciones'}</p>
           {editable && <Boton variante="secundario" className="justify-self-start" onClick={() => setEditando(true)}>Editar indicaciones</Boton>}
+        </>
+      )}
+    </Tarjeta>
+  )
+}
+
+/**
+ * HU-7: el cliente reprograma o cancela con la anticipación que define el negocio. Fuera de plazo, o si el negocio
+ * aún no la define, debe escribir por WhatsApp (la API lo confirma con 422).
+ */
+function CambiarCita({ cita }: { cita: Cita }) {
+  const consultas = useQueryClient()
+  const navegar = useNavigate()
+  const [confirmando, setConfirmando] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  const [ahora] = useState(() => Date.now())
+  const condiciones = useQuery({ queryKey: ['condiciones'], queryFn: api.condiciones })
+  const cancelar = useMutation({
+    mutationFn: () => api.cancelar(cita.id, motivo.trim() || null),
+    onSuccess: (actualizada) => {
+      consultas.setQueryData(['citas', cita.id], actualizada)
+      void consultas.invalidateQueries({ queryKey: ['citas'], exact: true })
+      setConfirmando(false)
+    },
+  })
+  if (cita.estado !== 'CONFIRMADA' || new Date(cita.inicio).getTime() <= ahora) return null
+  const horas = condiciones.data?.anticipacionCancelarH
+  const fueraDePlazo = horas != null && new Date(cita.inicio).getTime() - horas * 3_600_000 < ahora
+  return (
+    <Tarjeta className="grid gap-3">
+      <h2 className="font-semibold">¿Necesitas cambiarla?</h2>
+      {fueraDePlazo || horas === null ? (
+        <p className="text-sm text-slate-600">
+          {fueraDePlazo ? `Faltan menos de ${horas} horas para la cita. ` : ''}Escríbenos por WhatsApp para cambiarla o cancelarla.
+        </p>
+      ) : (
+        <>
+          {horas != null && <p className="text-sm text-slate-600">Puedes reprogramarla o cancelarla hasta {horas} horas antes.</p>}
+          {cancelar.isError && <Aviso tono="error">{mensajeDe(cancelar.error)}</Aviso>}
+          {confirmando ? (
+            <div className="grid gap-2">
+              <CampoLargo etiqueta="¿Por qué la cancelas? (opcional)" maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+              <div className="flex flex-wrap gap-2">
+                <Boton variante="peligro" disabled={cancelar.isPending} onClick={() => cancelar.mutate()}>Sí, cancelar la cita</Boton>
+                <Boton variante="secundario" onClick={() => setConfirmando(false)}>No</Boton>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Boton variante="secundario" onClick={() => navegar(`/citas/${cita.id}/reprogramar`)}>Reprogramar</Boton>
+              <Boton variante="peligro" onClick={() => setConfirmando(true)}>Cancelar cita</Boton>
+            </div>
+          )}
         </>
       )}
     </Tarjeta>
