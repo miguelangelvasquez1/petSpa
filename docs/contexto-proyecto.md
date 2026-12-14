@@ -33,7 +33,8 @@ No existe Recepcionista. Un `ADMIN` puede tener perfil de groomer.
 - `cita.sede_id` es obligatorio. `cita.groomer_id` es opcional y se llena al pasar a `EN_ATENCION`.
 - Mascota con `noAdmitir`: no se agenda en línea (422 `MASCOTA_NO_ADMITIDA`, solo para el cliente).
 - **Carnet de vacunación:** no siempre se verifica. Por defecto solo genera una alerta al groomer y una advertencia;
-  bloquea el agendamiento solo si `CARNET_BLOQUEA_AGENDA = true` (422 `CARNET_VENCIDO`).
+  bloquea la reserva o reprogramación **en línea del cliente** solo si `CARNET_BLOQUEA_AGENDA = true` y la vacunación o desparasitación
+  vence antes del día de la cita (422 `CARNET_VENCIDO`); el personal sí agenda (revisa el carnet en el local). La ficha compara contra la fecha de la cita.
 - **Recogida tardía:** el negocio puede aplicar multas por recoger tarde a la mascota (decisión tomada; el valor y la mecánica no están definidos).
 - Cancelar o reprogramar un cliente exige la anticipación `ANTICIPACION_CANCELAR_H`; fuera de plazo (422 `FUERA_DE_PLAZO_CANCELACION`) se le indica escribir por WhatsApp.
 - Ley 1581 de 2012: el registro exige aceptar la política (REQ-19). Las alertas internas (`agresiva`, `noAdmitir`, `propietarioComplicado`, observaciones)

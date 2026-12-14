@@ -72,7 +72,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
           <Aviso tono="alerta">Llegó después de la tolerancia de llegada. Puedes recibirla de todos modos o reprogramar la cita.</Aviso>
         )}
         {m.noAdmitir && <Aviso tono="error">Esta mascota está marcada como «no admitir».</Aviso>}
-        <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} />
+        <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} alDia={c.inicio.slice(0, 10)} />
 
         <Tarjeta className="grid gap-4 sm:grid-cols-[8rem_1fr]">
           {m.tieneFoto

@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -103,6 +104,22 @@ class HistorialYAlertasTest extends EscenarioCitas {
         cambiar(id, "ENTREGADA");
         pendientes().andExpect(jsonPath("$[?(@.id == %d)]".formatted(id)).isEmpty());
         enviar(get("/api/v1/citas/pendientes-recoger"), cliente.token()).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("HU-19: con CARNET_BLOQUEA_AGENDA el cliente no agenda con el carnet vencido el día de la cita; sin el parámetro solo se advierte")
+    void carnetVencido() throws Exception {
+        enviar(put("/api/v1/mascotas/" + mascota), cliente.token(), """
+                {"nombre": "Max", "raza": "Poodle", "tamano": "PEQUENO", "vacunacionVence": "%s"}"""
+                .formatted(DIA.minusDays(1))).andExpect(status().isOk());
+        long id = reservarId(cliente.token(), a("08:00"));
+        enviar(get("/api/v1/citas/" + id + "/ficha"), tokenTrabajador)
+                .andExpect(jsonPath("$.mascota.vacunacionVencida").value(true));
+
+        parametro("CARNET_BLOQUEA_AGENDA", true);
+        reservar(cliente.token(), a("10:00")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("CARNET_VENCIDO"));
+        reservar(tokenTrabajador, a("10:00")).andExpect(status().isCreated());
     }
 
     private long atendida(String inicio) throws Exception {

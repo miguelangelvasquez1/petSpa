@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -82,6 +83,7 @@ public class ReservaServicio {
         Sede sede = sedes.findById(p.sedeId()).filter(Sede::isActiva)
                 .orElseThrow(() -> ErrorNegocio.noEncontrado("la sede"));
         LocalDateTime inicio = p.inicio().atZoneSameInstant(disponibilidad.zona()).toLocalDateTime();
+        exigirCarnet(usuario, mascota, inicio.toLocalDate());
         if (usuario.esCliente() && !disponibilidad.esVisible(inicio.toLocalDate())) {
             throw noDisponible();
         }
@@ -117,6 +119,7 @@ public class ReservaServicio {
         if (usuario.esCliente() && !disponibilidad.esVisible(inicio.toLocalDate())) {
             throw noDisponible();
         }
+        exigirCarnet(usuario, cita.getMascota(), inicio.toLocalDate());
         int duracion = cita.getServicios().stream().mapToInt(CitaServicio::getDuracionMin).sum();
         bloquear(sede.getId(), inicio.toLocalDate());
         List<LocalDateTime> libres = disponibilidad.franjas(sede.getId(), inicio.toLocalDate(), duracion,
@@ -128,6 +131,24 @@ public class ReservaServicio {
         citas.saveAndFlush(cita);
         eventos.publishEvent(new CitaEvento(cita.getId(), CitaEvento.Tipo.REPROGRAMADA));
         return cita;
+    }
+
+    /**
+     * HU-19: con CARNET_BLOQUEA_AGENDA = true, el cliente no agenda en línea si la vacunación o la desparasitación
+     * estará vencida el día de la cita (422 CARNET_VENCIDO). Si el parámetro es false o está pendiente, solo se advierte
+     * al personal en la ficha. El personal sí puede agendar: revisa el carnet en el local.
+     */
+    private void exigirCarnet(UsuarioActual usuario, Mascota mascota, LocalDate dia) {
+        if (!usuario.esCliente() || !parametros.booleano(ClaveParametro.CARNET_BLOQUEA_AGENDA).orElse(false)) {
+            return;
+        }
+        boolean vencida = Stream.of(mascota.getVacunacionVence(), mascota.getDesparasitacionVence())
+                .anyMatch(vence -> vence != null && vence.isBefore(dia));
+        if (vencida) {
+            throw new ErrorNegocio(CodigoError.CARNET_VENCIDO, "El carnet de vacunación o desparasitación de "
+                    + mascota.getNombre() + " estará vencido ese día. Actualiza las fechas en la ficha de la mascota o "
+                    + "escríbenos por WhatsApp.");
+        }
     }
 
     /** HU-7: el cliente cancela con la anticipación ANTICIPACION_CANCELAR_H; el personal, mientras esté confirmada. */

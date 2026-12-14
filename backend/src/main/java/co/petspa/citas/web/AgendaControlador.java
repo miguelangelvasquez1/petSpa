@@ -37,13 +37,13 @@ class AgendaControlador {
     AgendaRespuesta delDia(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) LocalDate fecha,
             @RequestParam(required = false) Long sedeId) {
         AgendaServicio.Agenda a = agenda.agenda(UsuarioActual.de(jwt), fecha == null ? hoy() : fecha, sedeId);
-        return new AgendaRespuesta(a.fecha(), a.sedeId(), a.citas().stream().map(f -> CitaPersonal.de(f, hoy()))
+        return new AgendaRespuesta(a.fecha(), a.sedeId(), a.citas().stream().map(f -> CitaPersonal.de(f, zona))
                 .toList());
     }
 
     @GetMapping("/api/v1/citas/buscar")
     List<CitaPersonal> buscar(@RequestParam String q, @RequestParam(required = false) LocalDate fecha) {
-        return agenda.buscar(q, fecha == null ? hoy() : fecha).stream().map(f -> CitaPersonal.de(f, hoy())).toList();
+        return agenda.buscar(q, fecha == null ? hoy() : fecha).stream().map(f -> CitaPersonal.de(f, zona)).toList();
     }
 
     /** HU-13: sin {@code sedeId}, todas las sedes. */
@@ -54,13 +54,13 @@ class AgendaControlador {
 
     @GetMapping("/api/v1/citas/{id}/ficha")
     CitaPersonal ficha(@PathVariable Long id) {
-        return CitaPersonal.de(agenda.ficha(id), hoy());
+        return CitaPersonal.de(agenda.ficha(id), zona);
     }
 
     @PostMapping("/api/v1/citas/{id}/transiciones")
     CitaPersonal transicionar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
             @Valid @RequestBody TransicionPeticion p) {
-        return CitaPersonal.de(agenda.transicionar(UsuarioActual.de(jwt), id, p.estado(), p.groomerId()), hoy());
+        return CitaPersonal.de(agenda.transicionar(UsuarioActual.de(jwt), id, p.estado(), p.groomerId()), zona);
     }
 
     private LocalDate hoy() {

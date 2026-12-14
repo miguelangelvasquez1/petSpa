@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 /**
@@ -66,15 +67,16 @@ public final class CitaDto {
             String notas, boolean tieneFoto, LocalDate vacunacionVence, boolean vacunacionVencida,
             LocalDate desparasitacionVence, boolean desparasitacionVencida, boolean agresiva, boolean noAdmitir) {
 
-        static MascotaFicha de(Mascota m, LocalDate hoy) {
+        /** HU-19: vencida si vence antes del {@code dia} de la cita. */
+        static MascotaFicha de(Mascota m, LocalDate dia) {
             return new MascotaFicha(m.getId(), m.getNombre(), m.getRaza(), m.getTamano(), m.getFechaNacimiento(),
-                    m.getNotas(), m.getFotoRuta() != null, m.getVacunacionVence(), vencida(m.getVacunacionVence(), hoy),
-                    m.getDesparasitacionVence(), vencida(m.getDesparasitacionVence(), hoy), m.isAgresiva(),
+                    m.getNotas(), m.getFotoRuta() != null, m.getVacunacionVence(), vencida(m.getVacunacionVence(), dia),
+                    m.getDesparasitacionVence(), vencida(m.getDesparasitacionVence(), dia), m.isAgresiva(),
                     m.isNoAdmitir());
         }
 
-        private static boolean vencida(LocalDate vence, LocalDate hoy) {
-            return vence != null && vence.isBefore(hoy);
+        private static boolean vencida(LocalDate vence, LocalDate dia) {
+            return vence != null && vence.isBefore(dia);
         }
     }
 
@@ -91,12 +93,12 @@ public final class CitaDto {
             OffsetDateTime horaEntrega, BigDecimal valorTotal, String indicaciones, String motivoCancelacion,
             List<ServicioCita> servicios, Boolean llegadaTarde, List<AvisoFallido> avisosFallidos) {
 
-        static CitaPersonal de(AgendaServicio.Fila f, LocalDate hoy) {
+        static CitaPersonal de(AgendaServicio.Fila f, ZoneId zona) {
             Cita c = f.cita();
             Cliente cl = f.cliente();
             return new CitaPersonal(c.getId(), c.getCodigo(), c.getEstado(), c.getCanal(),
                     new ClienteFicha(cl.getId(), cl.getNombre(), cl.getTelefono(), cl.isPropietarioComplicado()),
-                    MascotaFicha.de(c.getMascota(), hoy),
+                    MascotaFicha.de(c.getMascota(), c.getInicio().atZoneSameInstant(zona).toLocalDate()),
                     new SedeCita(c.getSede().getId(), c.getSede().getNombre(), c.getSede().getDireccion()),
                     c.getGroomer() == null ? null : new GroomerCita(c.getGroomer().getId(), c.getGroomer().getNombre()),
                     c.getInicio(), c.getFin(), c.getHoraEstimadaRecogida(), c.getHoraLlegada(), c.getHoraLista(),
