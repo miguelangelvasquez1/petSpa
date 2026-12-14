@@ -4,6 +4,7 @@ Sistema de agendamiento de citas para una peluquería canina. Proyecto de una so
 no hay Planning Poker, las estimaciones son suyas y el backlog está cerrado (81 puntos).
 
 Contexto completo del dominio, modelo de datos, API y reglas vigentes: **`docs/contexto-proyecto.md`** (leerlo al empezar).
+Lo que falta por hacer, las decisiones sin confirmar y las notas del entorno: **`docs/pendientes.md`** (leerlo al empezar y mantenerlo al día).
 
 ## Reglas de trabajo
 - Responde siempre en **español**.

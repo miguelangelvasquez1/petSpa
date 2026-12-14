@@ -1,0 +1,70 @@
+# Pendientes y notas para próximas sesiones
+
+Actualizado el 13/12/2026, al cerrar el Sprint 4. El contexto del dominio, el modelo de datos y la API están en
+[contexto-proyecto.md](contexto-proyecto.md). Este archivo solo lista lo que falta y lo que no se deduce del código.
+Al cerrar un pendiente, bórralo de aquí.
+
+## Estado
+
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V4 están escritas: **no editarlas**, los cambios van en V5.
+- En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
+- Go-live previsto: 13/03/2027.
+
+## Git y despliegue
+
+- `develop` tiene commits sin push (Sprint 3: HU-7, 8, 9, 12, 15, 17; Sprint 4; y esta documentación). Revisar con `git status -sb`.
+  Sigue: push de `develop`, esperar el CI en verde y luego merge de `develop` a `main`.
+- Solo se despliega desde `main`. El staging de Supabase está desactivado desde el 13/12/2026, pero se sigue haciendo commit en `develop`.
+- `.gitignore` tiene un cambio del usuario sin commit (agrega `.env.example`). No incluirlo en commits ajenos y nunca commitear `.env.example`.
+
+## Verificar en producción
+
+- **CP-18 (HU-14):** enviar `ADELANTAR_CITA` y `RETRASO` al número de prueba de Meta. Las pruebas automáticas usan el canal LOG.
+- **Plantillas en Meta (REQ-27):** desde Configuración, el ADMIN revisa el texto y registra en Meta las plantillas en `BORRADOR`.
+  Con `CLOUD_API` solo salen las que están `VIGENTE`.
+  - `RETRASO` es nueva (V4) y su texto es un borrador. Variables: {{1}} mascota, {{2}} sede, {{3}} hora de la cita y {{4}} minutos de retraso.
+  - En `ADELANTAR_CITA`, {{4}} es ahora la hora de la franja que quedó libre, no la de la cita del destinatario.
+- La V4 se aplica sola al desplegar (Flyway).
+
+## Valores del negocio sin definir (no inventarlos: preguntar)
+
+Mientras falten, el sistema sigue funcionando con las limitaciones que se indican.
+
+| Dato | Dónde | Efecto mientras falta |
+| --- | --- | --- |
+| Duración y precio del tamaño mediano; lista de precios | `tarifa_servicio` | No se cotiza ni se agenda ese tamaño |
+| Horario y días de cada sede | `horario_sede` | La sede no ofrece franjas |
+| Tolerancia de llegada | `parametro.TOLERANCIA_LLEGADA_MIN` | La agenda no marca llegadas tarde; los avisos que la usan quedan FALLIDA |
+| Plazo de recogida | `parametro.PLAZO_RECOGIDA_MIN` | No hay segundo aviso y «Pendientes de recoger» no resalta vencidas |
+| Anticipación para cancelar | `parametro.ANTICIPACION_CANCELAR_H` | El cliente no puede cancelar ni reprogramar en línea (422) |
+| Anticipación del recordatorio | `parametro.ANTICIPACION_RECORDATORIO_H` | No se programa el recordatorio |
+| Carnet vencido bloquea la agenda | `parametro.CARNET_BLOQUEA_AGENDA` | Solo se advierte, no se bloquea |
+| Multas por recogida tardía | sin diseño | Decisión tomada; no hay valor ni mecánica |
+
+## Decisiones del Sprint 4 que el dueño debe confirmar
+
+Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [contexto-proyecto.md](contexto-proyecto.md).
+
+1. `CARNET_BLOQUEA_AGENDA = true` bloquea solo la reserva y la reprogramación **en línea del cliente** (422 `CARNET_VENCIDO`).
+   El personal sí puede agendar. Se compara contra el día de la cita.
+2. Reporte (HU-11): los «ingresos estimados» son la suma de `valor_total` de las citas `ENTREGADA`, no pagos (no hay módulo de pagos).
+   «Por realizar» son las citas `CONFIRMADA`, `RECIBIDA`, `EN_ATENCION` y `LISTA_PARA_RECOGER`.
+3. El aviso de retraso (HU-14) admite de 5 a 240 minutos. Es una validación técnica, no un valor del negocio.
+4. Los avisos de HU-14 salen con el cron (hasta 5 min de espera), no en el acto.
+5. El historial (HU-10) no muestra las citas aún `CONFIRMADA`, y las observaciones de una cita solo se aceptan si su atención ya empezó.
+
+## Notas para trabajar en este repo
+
+- **Entorno Windows:** no hay Python. Para ediciones por consola usar `perl -0pi -e` o `sed`, o las herramientas Edit y Write.
+- **Pruebas del backend:** necesitan Docker Desktop encendido (Testcontainers). `./mvnw -o verify` tarda unos minutos.
+  Para correr una clase: `./mvnw -o -q test -Dtest=NombreTest` y revisar `target/surefire-reports/`.
+- **Pruebas del frontend:** no correr `npm test` mientras corre `./mvnw verify`, porque vitest falla con «failed to find the current suite».
+  Solas pasan.
+- **Escenario de pruebas del backend:** `EscenarioCitas` arma una sede de 08:00 a 12:00 con capacidad 1, un servicio de 60 min y una mascota
+  pequeña, con la cita en `DIA` (hoy + 3). Los parámetros pendientes vuelven a NULL después de cada prueba.
+- **Pruebas del frontend:** `simularApi` hace fallar la prueba ante cualquier petición no simulada. Si una pantalla agrega una consulta,
+  hay que agregarla en sus pruebas (por ejemplo `GET /citas/pendientes-recoger` en `Agenda.test.tsx`). Las fechas se formatean como «1 de mar de 2020».
+- **Endpoints nuevos solo para el personal:** agregarlos al `requestMatchers(...).hasAnyRole(groomer, admin)` de `SeguridadConfig`.
+  `/mascotas/**` y `/citas/**` están abiertos a cualquier usuario con sesión, así que sin esa línea los vería el cliente.
+- **Notion:** al terminar una HU se pasa a «En pruebas». En su caso de prueba se ponen Resultado «Pasó», Fecha de ejecución, Ambiente «Local»
+  y Automatizada, y en «Resultado esperado» se nombran las pruebas automáticas que lo cubren.
