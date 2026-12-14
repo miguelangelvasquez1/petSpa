@@ -43,8 +43,8 @@ No existe Recepcionista. Un `ADMIN` puede tener perfil de groomer.
 
 | Dato | Valor | Dónde |
 | --- | --- | --- |
-| Anticipación mínima para reservar en línea (13/12/2026) | 30 min: el cliente puede tomar hoy una franja que empiece al menos 30 min después de ahora. El personal no tiene mínimo | `petspa.agenda.anticipacion-minima-min`; pasa a `parametro` con V3 |
-| Días visibles al agendar (13/12/2026) | 14, hoy incluido (solo para el cliente) | `petspa.agenda.dias-visibles`; pasa a `parametro` con V3 |
+| Anticipación mínima para reservar en línea (13/12/2026) | 30 min: el cliente puede tomar hoy una franja que empiece al menos 30 min después de ahora. El personal no tiene mínimo | `parametro.ANTICIPACION_MINIMA_MIN` (V3) |
+| Días visibles al agendar (13/12/2026) | 14, hoy incluido (solo para el cliente) | `parametro.DIAS_VISIBLES` (V3) |
 
 ### Valores del negocio pendientes (no inventar)
 
@@ -62,6 +62,9 @@ Van en `parametro`, `tarifa_servicio` y `horario_sede` **sin valor por defecto**
 | Multas por recogida tardía | sin diseño todavía |
 
 Mientras falte un parámetro obligatorio, la API responde 422 `PARAMETRO_PENDIENTE` y el panel de administración lo marca "Pendiente".
+Criterio del Sprint 3: la falta de un parámetro **no bloquea** los cambios de estado de la cita; solo impide redactar el aviso que lo usa (queda `FALLIDA` con
+"Falta definir «X» en Configuración." y se puede reintentar o enviar por `wa.me`). Sin `ANTICIPACION_CANCELAR_H`, el cliente no puede cancelar ni
+reprogramar en línea (422) y se le pide escribir por WhatsApp; el personal sí puede. Sin `TOLERANCIA_LLEGADA_MIN` la agenda no marca llegadas tarde.
 
 ## 4. Modelo de datos (PostgreSQL 17, Flyway)
 
@@ -108,7 +111,7 @@ erDiagram
 | `observacion` | mascota_id, cita_id (opcional), autor_id, texto (solo personal) |
 | `plantilla_mensaje` | tipo (`CONFIRMACION`, `RECORDATORIO`, `MASCOTA_LISTA`, `SEGUNDO_AVISO`, `ADELANTAR_CITA`), nombre_meta, idioma, texto con `{{n}}`, estado_meta (`BORRADOR`/`EN_REVISION`/`VIGENTE`/`RECHAZADA`) |
 | `notificacion` | cita_id, plantilla_id, tipo, canal (`WHATSAPP`/`EMAIL`/`MANUAL`), destino, estado (`PROGRAMADA`/`ENVIADA`/`ENTREGADA`/`LEIDA`/`FALLIDA`/`CANCELADA`), programada_para, enviada_en, proveedor_msg_id (único), intentos (≤ 3), error |
-| `parametro` | clave (PK), valor (**nulo = pendiente**), tipo, descripcion; incluye `ZONA_HORARIA = America/Bogota` |
+| `parametro` | clave (PK), valor (**nulo = pendiente**), tipo (`ENTERO`/`BOOLEANO`/`TEXTO`), editable, descripcion; incluye `ZONA_HORARIA = America/Bogota` (no editable), `ANTICIPACION_MINIMA_MIN = 30` y `DIAS_VISIBLES = 14` |
 | `token_recuperacion` | usuario_id, token_hash (SHA-256, único), expira_en (+30 min), usado_en |
 
 Índices: `cita (sede_id, inicio)`, `cita (mascota_id, inicio DESC)`, `cita (estado) WHERE estado = 'LISTA_PARA_RECOGER'`,
@@ -116,7 +119,7 @@ erDiagram
 
 Migraciones previstas: **V1** usuario, cliente, mascota, servicio, tarifa_servicio, token_recuperacion (S1) · **V2** sede, horario_sede,
 groomer, asignacion_trabajador, ausencia, cita, cita_servicio (S2) · **V3** observacion, plantilla_mensaje, notificacion, parametro (S3) · **V4** índices de reportes (S4).
-V1 y V2 ya están escritas (V2 incluye `cita` y `cita_servicio` para HU-5). Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
+V1, V2 y V3 ya están escritas (V2 incluye `cita` y `cita_servicio` para HU-5; V3 siembra las cinco plantillas en `BORRADOR` con un texto de partida que el ADMIN ajusta y registra en Meta). Todas las tablas llevan `ENABLE ROW LEVEL SECURITY` sin políticas, para cerrar la API REST pública de Supabase: hacer lo mismo en V2 a V4.
 
 ## 5. Estados de la cita
 
@@ -149,8 +152,8 @@ Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&
 | clientes y mascotas (S1, S3) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas`, `/mascotas/{id}/historial`, `POST /mascotas/{id}/observaciones` |
 | servicios (S1) | `GET /servicios` (público), `POST/PUT /servicios`, `PATCH /servicios/{id}/estado` |
 | agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias`, `DELETE /ausencias/{id}` |
-| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/buscar?q=`, `POST /citas/{id}/reprogramar`, `/cancelar`, `/transiciones`, `GET /citas/pendientes-recoger`, `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
-| notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros`, `GET/PUT /plantillas/{tipo}` |
+| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/{id}/disponibilidad?sedeId=&fecha=` (HU-7: excluye la propia cita), `POST /citas/{id}/reprogramar`, `/cancelar` (HU-7), `GET /agenda?fecha=&sedeId=` (HU-8; sin sede, la del trabajador ese día), `GET /citas/buscar?q=&fecha=` (código, mascota, cliente o teléfono), `GET /citas/{id}/ficha` y `POST /citas/{id}/transiciones` (HU-17; ADMIN puede indicar `groomerId` al iniciar), `GET /citas/pendientes-recoger` (S4), `GET /citas/{id}/clientes-a-avisar`, `POST /citas/{id}/avisar-agendados` |
+| notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros` (PUT solo ADMIN), `GET /condiciones` (tolerancia, plazo de recogida y anticipación para cancelar, para el cliente), `GET /plantillas`, `PUT /plantillas/{tipo}`, `GET /notificaciones/canal` (ADMIN) |
 | reportes (S4) | `GET /reportes/citas?desde=&hasta=&formato=json\|csv` |
 | integraciones (sin JWT) | `GET/POST /webhooks/whatsapp` (verify token y firma `X-Hub-Signature-256`), `POST /internal/tareas/ejecutar` (`X-Cron-Token`), `GET /actuator/health` |
 
@@ -162,10 +165,17 @@ Interfaz `CanalMensajeria` con tres implementaciones: `CLOUD_API` (Meta), `MANUA
 Por ahora se usa el **número de prueba de Meta**. Patrón *outbox*: se escribe en `notificacion` y un cron externo llama cada 5 min a
 `POST /internal/tareas/ejecutar`. Cada plantilla se registra en Meta (REQ-27) y su estado se ve en el panel de administración.
 
+Implementado en el Sprint 3 (HU-9, HU-12, HU-15): `CitaEvento` (reservada, reprogramada, cancelada, no asistió, lista, entregada) programa o cancela
+filas en `notificacion` dentro de la misma transacción. Confirmación al reservar; recordatorio `ANTICIPACION_RECORDATORIO_H` antes; `MASCOTA_LISTA` al
+marcar lista y `SEGUNDO_AVISO` a los `PLAZO_RECOGIDA_MIN`. El cron toma lotes con `FOR UPDATE SKIP LOCKED`, hace hasta 3 intentos (espera 5 min ×
+intento) y, si falla WhatsApp o el cliente no acepta WhatsApp, usa el correo de la cuenta. El webhook actualiza enviada/entregada/leída/fallida.
+Credenciales solo en variables de entorno (`WHATSAPP_CANAL`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`,
+`WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_API_VERSION`, `CRON_TOKEN`); el panel solo muestra el estado de la conexión.
+
 ## 8. Código y comandos
 
 - Backend `backend/`: Java 21, Spring Boot 4.2, Maven, paquete `co.petspa`, módulos `auth`, `clientes`, `servicios`, `agenda`, `citas`, `notificaciones`,
-  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementa `agenda` (HU-4) y `citas` (HU-5, HU-6, HU-16: disponibilidad, reserva, consulta e indicaciones; estados y reprogramación son del Sprint 3). Los demás solo tienen el `package-info.java` con su diseño.
+  `configuracion`, `reportes`, `compartido`, cada uno con `web`, `servicio`, `dominio`, `repositorio`. Sprint 1 implementó `auth`, `clientes`, `servicios` y `compartido`; Sprint 2 implementó `agenda` (HU-4) y `citas` (HU-5, HU-6, HU-16); Sprint 3 agrega estados, reprogramación, cancelación, agenda del día y ficha (`citas`), `configuracion` (parámetros) y `notificaciones` (plantillas, outbox, WhatsApp y webhook). `reportes` solo tiene el `package-info.java` con su diseño.
 - Frontend `frontend/`: React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, React Hook Form + Zod; lint con oxlint. Carpetas `api`, `components`, `features/{auth,clientes,mascotas,citas,agenda,admin}`, `lib`, `routes`.
 - Local: `docker compose up -d` (PostgreSQL :5432 y Mailpit :8025). Backend: `cd backend && ./mvnw verify` / `./mvnw spring-boot:run`. Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build`.
 - Git: solo dos ramas, `main` producción (único entorno desplegado) y `develop` rama de trabajo. No se crean ramas `feature/*`: commit directo en `develop` y merge a `main` con CI en verde; commits convencionales en español con el código de la HU.
