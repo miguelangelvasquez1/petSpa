@@ -43,7 +43,7 @@ export function ListaClientes() {
                 <TarjetaEnlace to={`/clientes/${c.id}`} className="flex items-center gap-4">
                   <Inicial nombre={c.nombre} />
                   <span className="grid min-w-0 flex-1 gap-1">
-                    <span className="font-titulo text-lg leading-snug font-bold break-words">{c.nombre}</span>
+                    <span className="font-titulo text-lg leading-snug font-bold wrap-break-word">{c.nombre}</span>
                     <span className="flex items-center gap-1.5 text-sm text-tinta-suave">
                       <Phone aria-hidden="true" className="size-4 shrink-0" />{telefonoLegible(c.telefono)}
                     </span>

@@ -94,7 +94,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
           <dl className="grid min-w-0 flex-1 gap-1">
             <dt className="text-sm text-tinta-suave">Propietario</dt>
             <dd className="grid gap-0.5">
-              <span className="flex items-center gap-2 font-titulo text-lg font-bold break-words">
+              <span className="flex items-center gap-2 font-titulo text-lg font-bold wrap-break-word">
                 <UserRound aria-hidden="true" className="size-5 shrink-0 text-primario-700" />{c.cliente.nombre}
               </span>
               <span className="flex items-center gap-2 text-tinta-suave tabular-nums">
@@ -138,7 +138,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
             <dl className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 rounded-control border border-primario-100 bg-primario-50 p-4">
               <div className="min-w-0">
                 <dt className="text-sm text-tinta-suave">Servicios</dt>
-                <dd className="font-titulo text-lg font-bold break-words">{c.servicios.map((s) => s.nombre).join(' + ')}</dd>
+                <dd className="font-titulo text-lg font-bold wrap-break-word">{c.servicios.map((s) => s.nombre).join(' + ')}</dd>
               </div>
               <div className="text-right">
                 <dt className="text-sm text-tinta-suave">Valor</dt>
@@ -149,7 +149,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
               <dt className="flex items-center gap-1.5 text-sm font-semibold text-tierra-800">
                 <MessageSquareText aria-hidden="true" className="size-4 shrink-0" />Indicaciones
               </dt>
-              <dd className={`mt-1 break-words whitespace-pre-line ${c.indicaciones ? 'font-medium' : 'text-tinta-suave'}`}>
+              <dd className={`mt-1 wrap-break-word whitespace-pre-line ${c.indicaciones ? 'font-medium' : 'text-tinta-suave'}`}>
                 {c.indicaciones ?? 'Sin indicaciones'}
               </dd>
             </dl>

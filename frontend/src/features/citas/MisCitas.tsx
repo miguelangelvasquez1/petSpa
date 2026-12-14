@@ -73,11 +73,11 @@ function TarjetaCita({ cita: c, pasada }: { cita: Cita; pasada: boolean }) {
         </p>
         <p className="flex min-w-0 items-start gap-2 text-sm text-tinta-suave">
           <Scissors aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 break-words">{c.servicios.map((s) => s.nombre).join(' + ')}</span>
+          <span className="min-w-0 wrap-break-word">{c.servicios.map((s) => s.nombre).join(' + ')}</span>
         </p>
         <p className="flex min-w-0 items-start gap-2 text-sm text-tinta-suave">
           <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span className="min-w-0 break-words">{c.sede.nombre}</span>
+          <span className="min-w-0 wrap-break-word">{c.sede.nombre}</span>
         </p>
       </div>
       <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-tinta-suave" />

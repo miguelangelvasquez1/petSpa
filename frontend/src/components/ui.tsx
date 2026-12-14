@@ -361,7 +361,7 @@ export function Encabezado({ titulo, volver, children }: { titulo: string; volve
           <ArrowLeft aria-hidden="true" className="size-5" />
         </Link>
       )}
-      <h1 className="min-w-0 flex-1 font-titulo text-xl font-bold break-words text-tinta md:text-2xl">{titulo}</h1>
+      <h1 className="min-w-0 flex-1 font-titulo text-xl font-bold wrap-break-word text-tinta md:text-2xl">{titulo}</h1>
       {children}
     </header>
   )

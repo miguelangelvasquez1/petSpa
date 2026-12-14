@@ -44,7 +44,7 @@ export function ListaMascotas({ mascotas }: { mascotas: Mascota[] }) {
           <TarjetaEnlace to={`/mascotas/${m.id}`} className="flex items-center gap-4">
             <Avatar mascota={m} />
             <div className="grid min-w-0 flex-1 gap-1">
-              <p className="font-titulo text-lg leading-snug font-bold break-words">
+              <p className="font-titulo text-lg leading-snug font-bold wrap-break-word">
                 {m.nombre} <span className="font-sans text-base font-normal text-tinta-suave">· {m.raza}</span>
               </p>
               <DatosBasicos mascota={m} />
