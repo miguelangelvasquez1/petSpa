@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
+import { LogIn, UserPlus } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link } from 'react-router'
 import { z } from 'zod'
@@ -9,6 +10,11 @@ import { Aviso, Boton, Campo, Casilla } from '../../components/ui'
 import { guardarSesion } from '../../lib/sesion'
 import { campos } from '../../lib/validacion'
 import { MarcoAuth } from './MarcoAuth'
+
+// Enlaces secundarios (V-20), igual que en Ingresar.
+const ENLACE = `inline-flex min-h-11 items-center gap-2 rounded-control px-2 font-semibold text-primario-700 underline
+  decoration-primario-300 underline-offset-4 transition-colors hover:text-primario-800 hover:decoration-primario-700
+  outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primario-600`
 
 const esquema = z.object({
   nombre: campos.textoObligatorio('Escribe tu nombre', 120),
@@ -44,19 +50,21 @@ export function Registro() {
         <Campo etiqueta="Correo" type="email" autoComplete="email" requerido error={errors.email?.message} {...register('email')} />
         <Campo etiqueta="Contraseña" type="password" autoComplete="new-password" ayuda="Mínimo 8 caracteres" requerido
           error={errors.password?.message} {...register('password')} />
-        <div>
+        <div className="grid gap-1 rounded-control border border-borde bg-fondo px-3 py-2">
           <Casilla {...register('aceptaPolitica')}>
             Acepto la{' '}
-            <Link className="font-medium text-primario underline" to="/politica-de-datos" target="_blank">política de tratamiento de datos</Link>
+            <Link className="font-semibold text-primario-700 underline underline-offset-2 hover:text-primario-800" to="/politica-de-datos"
+              target="_blank">política de tratamiento de datos</Link>
           </Casilla>
           <Casilla {...register('aceptaWhatsapp')}>Acepto recibir avisos por WhatsApp (opcional)</Casilla>
         </div>
-        <Boton type="submit" disabled={!aceptaPolitica || registrar.isPending}>
+        <Boton type="submit" icono={UserPlus} className="w-full" disabled={!aceptaPolitica} cargando={registrar.isPending}>
           {registrar.isPending ? 'Creando cuenta…' : 'Crear cuenta'}
         </Boton>
       </form>
-      <p className="mt-4 text-center text-sm">
-        ¿Ya tienes cuenta? <Link className="p-2 font-medium text-primario underline" to="/ingresar">Ingresar</Link>
+      <p className="mt-6 flex flex-wrap items-center justify-center gap-x-1 border-t border-borde pt-4 text-sm text-tinta-suave">
+        ¿Ya tienes cuenta?{' '}
+        <Link className={ENLACE} to="/ingresar"><LogIn aria-hidden="true" className="size-5 shrink-0" />Ingresar</Link>
       </p>
     </MarcoAuth>
   )
