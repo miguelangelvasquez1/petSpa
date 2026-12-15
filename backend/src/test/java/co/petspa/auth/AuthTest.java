@@ -12,11 +12,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.petspa.PruebaIntegracion;
+import jakarta.mail.Message;
+import jakarta.mail.internet.MimeMessage;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.mail.SimpleMailMessage;
 
 @DisplayName("HU-1: registrarme e iniciar sesión")
 class AuthTest extends PruebaIntegracion {
@@ -139,16 +140,33 @@ class AuthTest extends PruebaIntegracion {
     void recuperarCorreoDesconocido() throws Exception {
         enviar(post("/api/v1/auth/recuperar"), null, "{\"email\": \"%s\"}".formatted(emailNuevo()))
                 .andExpect(status().isNoContent());
-        verify(correo, after(300).never()).send(any(SimpleMailMessage.class));
+        verify(correo, after(300).never()).send(any(MimeMessage.class));
+    }
+
+    @Test
+    @DisplayName("Pedir otro enlace de inmediato no manda otro correo; pasado el enfriamiento sí")
+    void enfriamientoEntreCorreos() throws Exception {
+        Cuenta cuenta = registrarCliente();
+        pedirToken(cuenta.email());
+        enviar(post("/api/v1/auth/recuperar"), null, "{\"email\": \"%s\"}".formatted(cuenta.email()))
+                .andExpect(status().isNoContent());
+        verify(correo, after(500).times(1)).send(any(MimeMessage.class));
+
+        bd.update("""
+                update token_recuperacion set creado_en = creado_en - interval '2 minutes'
+                where usuario_id = (select id from usuario where email = ?)""", cuenta.email());
+        enviar(post("/api/v1/auth/recuperar"), null, "{\"email\": \"%s\"}".formatted(cuenta.email()))
+                .andExpect(status().isNoContent());
+        verify(correo, timeout(5000).times(2)).send(any(MimeMessage.class));
     }
 
     private String pedirToken(String email) throws Exception {
         enviar(post("/api/v1/auth/recuperar"), null, "{\"email\": \"%s\"}".formatted(email))
                 .andExpect(status().isNoContent());
-        ArgumentCaptor<SimpleMailMessage> mensaje = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        ArgumentCaptor<MimeMessage> mensaje = ArgumentCaptor.forClass(MimeMessage.class);
         verify(correo, timeout(5000)).send(mensaje.capture());
-        assertThat(mensaje.getValue().getTo()).containsExactly(email);
-        return mensaje.getValue().getText().split("token=")[1].split("\\s")[0];
+        assertThat(mensaje.getValue().getRecipients(Message.RecipientType.TO)[0].toString()).isEqualTo(email);
+        return textoPlano(mensaje.getValue()).split("token=")[1].split("\\s")[0];
     }
 
     private int cuantos(String email) {

@@ -11,6 +11,9 @@ public interface TokenRecuperacionRepositorio extends JpaRepository<TokenRecuper
 
     Optional<TokenRecuperacion> findByTokenHash(String tokenHash);
 
+    /** Si la cuenta ya pidió un enlace desde ese momento (enfriamiento entre correos). */
+    boolean existsByUsuarioIdAndCreadoEnAfter(Long usuarioId, OffsetDateTime desde);
+
     /** Marca el token como usado solo si sigue vigente. Al ser una sola sentencia, no se puede usar dos veces. */
     @Modifying(clearAutomatically = true)
     @Query("""

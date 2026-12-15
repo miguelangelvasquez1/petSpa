@@ -23,7 +23,7 @@ export function Recuperar() {
       {recuperar.isSuccess ? (
         <Aviso tono="exito">
           Si ese correo tiene una cuenta, te enviamos un enlace para cambiar la contraseña. Vence en 30 minutos.
-          Revisa también la carpeta de correo no deseado.
+          Revisa también la carpeta de correo no deseado. Si no llega, espera un minuto antes de pedir otro.
         </Aviso>
       ) : (
         <form noValidate className="grid gap-4" onSubmit={handleSubmit(({ email }) => recuperar.mutate(email))}>

@@ -1,10 +1,17 @@
 package co.petspa;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
+import jakarta.mail.Session;
+import jakarta.mail.internet.MimeMessage;
+import java.util.Properties;
 import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -39,6 +46,34 @@ public abstract class PruebaIntegracion {
     protected JavaMailSender correo;
 
     public record Cuenta(String email, String telefono, String token) {
+    }
+
+    /** El mock de JavaMailSender debe entregar un mensaje real para que EnvioCorreo lo arme. */
+    @BeforeEach
+    protected void prepararCorreo() {
+        when(correo.createMimeMessage()).thenAnswer(i -> new MimeMessage(Session.getInstance(new Properties())));
+    }
+
+    /** Versión en texto plano de un correo capturado (el HTML va en otra parte de la misma alternativa). */
+    protected static String textoPlano(MimeMessage mensaje) throws Exception {
+        mensaje.saveChanges();
+        return textoPlano((Part) mensaje);
+    }
+
+    private static String textoPlano(Part parte) throws Exception {
+        if (parte.isMimeType("text/plain")) {
+            return (String) parte.getContent();
+        }
+        if (parte.isMimeType("multipart/*")) {
+            Multipart partes = (Multipart) parte.getContent();
+            for (int i = 0; i < partes.getCount(); i++) {
+                String texto = textoPlano(partes.getBodyPart(i));
+                if (!texto.isEmpty()) {
+                    return texto;
+                }
+            }
+        }
+        return "";
     }
 
     protected static String emailNuevo() {

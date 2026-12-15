@@ -23,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class RecuperacionServicio {
 
     static final Duration VIGENCIA = Duration.ofMinutes(30);
+    /** Tiempo mínimo entre dos correos de recuperación para la misma cuenta. */
+    static final Duration ESPERA = Duration.ofMinutes(1);
 
     record EnlaceSolicitado(String email, String token) {
     }
@@ -43,8 +45,11 @@ public class RecuperacionServicio {
 
     @Transactional
     public void solicitar(String email) {
-        usuarios.findByEmail(Usuario.normalizarEmail(email)).filter(Usuario::isActivo).ifPresent(usuario -> {
-            OffsetDateTime ahora = OffsetDateTime.now();
+        OffsetDateTime ahora = OffsetDateTime.now();
+        // Enfriamiento por cuenta: no se manda otro correo si ya se pidió uno hace poco (el enlace anterior sigue
+        // sirviendo). La respuesta es la misma, para no revelar qué correos tienen cuenta.
+        usuarios.findByEmail(Usuario.normalizarEmail(email)).filter(Usuario::isActivo)
+                .filter(u -> !tokens.existsByUsuarioIdAndCreadoEnAfter(u.getId(), ahora.minus(ESPERA))).ifPresent(usuario -> {
             tokens.invalidarVigentes(usuario.getId(), ahora);
             String token = nuevoToken();
             tokens.save(new TokenRecuperacion(usuario.getId(), hash(token), ahora.plus(VIGENCIA)));

@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import co.petspa.EscenarioCitas;
 import co.petspa.notificaciones.servicio.CanalMensajeria;
+import jakarta.mail.Message;
+import jakarta.mail.internet.MimeMessage;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.HexFormat;
@@ -24,8 +26,8 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -145,8 +147,10 @@ class NotificacionesTest extends EscenarioCitas {
                 String.class, id)).contains("número inválido");
         assertThat(bd.queryForObject("select estado from notificacion where cita_id = ? and canal = 'EMAIL'",
                 String.class, id)).isEqualTo("ENVIADA");
-        verify(correo).send(org.mockito.ArgumentMatchers.<SimpleMailMessage>argThat(
-                m -> List.of(m.getTo()).contains(cliente.email()) && m.getText().contains("Max")));
+        ArgumentCaptor<MimeMessage> mensaje = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(correo).send(mensaje.capture());
+        assertThat(mensaje.getValue().getRecipients(Message.RecipientType.TO)[0].toString()).isEqualTo(cliente.email());
+        assertThat(textoPlano(mensaje.getValue())).contains("Max");
     }
 
     @Test
