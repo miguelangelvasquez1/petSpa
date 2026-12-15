@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes, ComponentProps, HTMLAttributes, ReactNode } from 'react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
-  ArrowLeft, BellRing, CalendarCheck, Check, CircleAlert, CircleCheck, CircleCheckBig, CircleX, ClipboardCheck, Info,
+  ArrowLeft, BellRing, CalendarCheck, Check, CircleAlert, CircleCheck, CircleCheckBig, CircleX, ClipboardCheck, Eye, EyeOff, Info,
   LoaderCircle, Scissors, TriangleAlert, UserX,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -110,13 +110,27 @@ const accesibilidad = (id: string, { error, ayuda }: PropsCampo, requerido?: boo
 export function Campo({ etiqueta, error, ayuda, requerido, icono: Icono, ...resto }:
   PropsCampo & { requerido?: boolean; icono?: LucideIcon } & ComponentProps<'input'>) {
   const id = useId()
+  const [visible, setVisible] = useState(false)
+  // Los campos de contraseña llevan un botón para ver u ocultar lo escrito.
+  const esClave = resto.type === 'password'
   const entrada = (
-    <input className={Icono ? `${ENTRADA_BASE} pr-3 pl-10` : ENTRADA}
-      {...accesibilidad(id, { etiqueta, error, ayuda }, requerido)} {...resto} />
+    <input className={Icono ? `${ENTRADA_BASE} pr-3 pl-10` : esClave ? `${ENTRADA_BASE} pr-12 pl-3` : ENTRADA}
+      {...accesibilidad(id, { etiqueta, error, ayuda }, requerido)} {...resto}
+      type={esClave && visible ? 'text' : resto.type} />
   )
   return (
     <Envoltura {...{ id, etiqueta, error, ayuda, requerido }}>
-      {Icono ? (
+      {esClave ? (
+        <div className="relative">
+          {entrada}
+          <button type="button" onClick={() => setVisible(v => !v)} aria-pressed={visible}
+            aria-label={visible ? 'Ocultar contraseña' : 'Ver contraseña'}
+            className={`absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-control
+              text-tinta-suave hover:bg-primario-50 hover:text-primario-700 ${FOCO}`}>
+            {visible ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
+          </button>
+        </div>
+      ) : Icono ? (
         <div className="relative">
           {entrada}
           <Icono aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-tinta-suave" />

@@ -8,12 +8,24 @@ async function llenar() {
   await persona.type(screen.getByLabelText(/nombre completo/i), 'Laura Gómez')
   await persona.type(screen.getByLabelText(/celular/i), '300 123 4567')
   await persona.type(screen.getByLabelText(/correo/i), 'laura@example.com')
-  await persona.type(screen.getByLabelText(/contraseña/i), 'clave-segura')
+  await persona.type(screen.getByLabelText(/^contraseña/i), 'clave-segura')
   return persona
 }
 const boton = () => screen.getByRole('button', { name: 'Crear cuenta' })
 
 describe('HU-1: registro', () => {
+  it('el botón del ojo muestra y oculta la contraseña', async () => {
+    simularApi({})
+    abrir('/registro')
+    const persona = await llenar()
+    const campo = screen.getByLabelText(/^contraseña/i)
+    expect(campo).toHaveAttribute('type', 'password')
+    await persona.click(screen.getByRole('button', { name: 'Ver contraseña' }))
+    expect(campo).toHaveAttribute('type', 'text')
+    await persona.click(screen.getByRole('button', { name: 'Ocultar contraseña' }))
+    expect(campo).toHaveAttribute('type', 'password')
+  })
+
   it('CP-4: no deja crear la cuenta sin aceptar la política', async () => {
     const red = simularApi({})
     abrir('/registro')
