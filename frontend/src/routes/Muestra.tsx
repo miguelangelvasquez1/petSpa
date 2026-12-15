@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import type { EstadoCita as Estado } from '../api/tipos'
 import { Marca } from '../components/Marca'
+import { NOMBRE_NEGOCIO } from '../config'
 import {
   Aviso, Boton, BotonEnlace, Campo, CampoLargo, Cargando, Casilla, Chip, Dato, DatoFicha, Encabezado, Enlace, EstadoCita,
   EstadoVacio, FalloCarga, IconoCaja, Inicial, Opcion, Pasos, Pestanas, Seleccion, Tabla, Tarjeta, TarjetaEnlace, TituloSeccion,
@@ -118,7 +119,7 @@ export function Muestra() {
       <Seccion titulo="Marca">
         <div className="flex flex-wrap items-center gap-6">
           <span className="flex items-center gap-2 font-titulo text-xl font-bold text-secundario-950">
-            <Marca /> PetSpa
+            <Marca /> {NOMBRE_NEGOCIO}
           </span>
           <Marca className="size-12 text-secundario-950" />
           <Marca className="size-16 text-secundario-700" />

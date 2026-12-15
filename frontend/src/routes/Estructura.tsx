@@ -3,6 +3,7 @@ import { CalendarDays, ChartColumn, ClipboardList, House, LogOut, MapPin, PawPri
 import { NavLink, Outlet } from 'react-router'
 import type { Rol } from '../api/tipos'
 import { Marca } from '../components/Marca'
+import { NOMBRE_NEGOCIO } from '../config'
 import { guardarSesion, useSesion } from '../lib/sesion'
 
 const MENU: Record<Rol, { a: string; Icono: LucideIcon; texto: string }[]> = {
@@ -58,9 +59,9 @@ export function Estructura() {
     <div className="min-h-dvh bg-fondo md:grid md:grid-cols-[15rem_1fr] md:grid-rows-[auto_1fr]">
       <header className="border-b border-borde bg-linear-to-r from-cielo-50 via-superficie to-primario-50 md:col-span-2">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6">
-          <span className="flex items-center gap-2 font-titulo text-lg font-extrabold text-secundario-950">
-            <Marca className="size-8 text-secundario-950" />
-            PetSpa
+          <span className="flex min-w-0 items-center gap-2 font-titulo text-base font-extrabold leading-tight text-secundario-950 sm:text-lg">
+            <Marca className="size-8 shrink-0 text-secundario-950" />
+            <span className="line-clamp-2 wrap-break-word" title={NOMBRE_NEGOCIO}>{NOMBRE_NEGOCIO}</span>
           </span>
           <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             <p className="min-w-0 text-right leading-tight">

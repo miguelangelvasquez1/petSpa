@@ -40,15 +40,12 @@ Al cerrar un pendiente, bórralo de aquí.
 
 Mientras falten, el sistema sigue funcionando con las limitaciones que se indican.
 
+Valores iniciales (migración V5, 14/12/2026, editables en Configuración): recogida 30 min, tolerancia 30 min, cancelar con 2 h, recordatorio 1 h antes, carnet vencido **no** bloquea. Quedan por confirmar con el negocio.
+
 | Dato | Dónde | Efecto mientras falta |
 | --- | --- | --- |
 | Duración y precio del tamaño mediano; lista de precios | `tarifa_servicio` | No se cotiza ni se agenda ese tamaño |
 | Horario y días de cada sede | `horario_sede` | La sede no ofrece franjas |
-| Tolerancia de llegada | `parametro.TOLERANCIA_LLEGADA_MIN` | La agenda no marca llegadas tarde; los avisos que la usan quedan FALLIDA |
-| Plazo de recogida | `parametro.PLAZO_RECOGIDA_MIN` | No hay segundo aviso y «Pendientes de recoger» no resalta vencidas |
-| Anticipación para cancelar | `parametro.ANTICIPACION_CANCELAR_H` | El cliente no puede cancelar ni reprogramar en línea (422) |
-| Anticipación del recordatorio | `parametro.ANTICIPACION_RECORDATORIO_H` | No se programa el recordatorio |
-| Carnet vencido bloquea la agenda | `parametro.CARNET_BLOQUEA_AGENDA` | Solo se advierte, no se bloquea |
 | Multas por recogida tardía | sin diseño | Decisión tomada; no hay valor ni mecánica |
 
 ## Decisiones del Sprint 4 que el dueño debe confirmar
@@ -78,3 +75,8 @@ Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [context
   `/mascotas/**` y `/citas/**` están abiertos a cualquier usuario con sesión, así que sin esa línea los vería el cliente.
 - **Notion:** al terminar una HU se pasa a «En pruebas». En su caso de prueba se ponen Resultado «Pasó», Fecha de ejecución, Ambiente «Local»
   y Automatizada, y en «Resultado esperado» se nombran las pruebas automáticas que lo cubren.
+
+## Nombre y logo del negocio
+
+- Nombre: `VITE_NOMBRE_NEGOCIO` (pantallas, en `render.yaml` y `render-staging.yaml`, servicio web) y `NOMBRE_NEGOCIO` (correos y avisos, servicio API). Sin valor se usa «PetSpa». Es variable de build: al cambiarla hay que volver a desplegar el frontend.
+- Logo grande (pantallas de ingreso): reemplazar `frontend/src/assets/logo.png` conservando el nombre. Marca pequeña del encabezado: `frontend/src/components/Marca.tsx`; ícono de la pestaña: `frontend/public/favicon.svg`.

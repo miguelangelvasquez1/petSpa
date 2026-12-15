@@ -23,9 +23,11 @@ class CorreoRecuperacion {
     private final JavaMailSender correo;
     private final String remitente;
     private final String urlFrontend;
+    private final String negocio;
 
     CorreoRecuperacion(JavaMailSender correo, @Value("${petspa.correo.remitente}") String remitente,
-            @Value("${petspa.frontend-url}") String urlFrontend) {
+            @Value("${petspa.frontend-url}") String urlFrontend, @Value("${petspa.negocio.nombre}") String negocio) {
+        this.negocio = negocio;
         this.correo = correo;
         this.remitente = remitente;
         this.urlFrontend = urlFrontend;
@@ -37,17 +39,17 @@ class CorreoRecuperacion {
         SimpleMailMessage mensaje = new SimpleMailMessage();
         mensaje.setFrom(remitente);
         mensaje.setTo(evento.email());
-        mensaje.setSubject("Cambia tu contraseña de PetSpa");
+        mensaje.setSubject("Cambia tu contraseña de " + negocio);
         mensaje.setText("""
                 Hola:
 
-                Recibimos una solicitud para cambiar la contraseña de tu cuenta en PetSpa.
+                Recibimos una solicitud para cambiar la contraseña de tu cuenta en %s.
                 Abre este enlace para elegir una nueva (vence en %d minutos y sirve una sola vez):
 
                 %s/restablecer?token=%s
 
                 Si no fuiste tú, ignora este mensaje: tu contraseña sigue igual.
-                """.formatted(RecuperacionServicio.VIGENCIA.toMinutes(), urlFrontend, evento.token()));
+                """.formatted(negocio, RecuperacionServicio.VIGENCIA.toMinutes(), urlFrontend, evento.token()));
         try {
             correo.send(mensaje);
         } catch (MailException e) {

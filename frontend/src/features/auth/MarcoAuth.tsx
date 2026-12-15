@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import logo from '../../assets/logo.png'
 import { Tarjeta } from '../../components/ui'
+import { NOMBRE_NEGOCIO } from '../../config'
 
 /** Patrón decorativo de huellas, muy suave, para el fondo de las pantallas de ingreso. */
 function FondoHuellas() {
@@ -36,7 +37,7 @@ export function MarcoAuth({ titulo, children }: { titulo: string; children: Reac
       <main className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-5 px-4 py-8">
         <img
           src={logo}
-          alt="PetSpa · Peluquería canina de la Agropecuaria San Martín de Porres"
+          alt={`${NOMBRE_NEGOCIO} · Peluquería canina`}
           width={160}
           height={160}
           className="mx-auto h-auto w-40 rounded-tarjeta shadow-elevada ring-4 ring-superficie sm:w-44"

@@ -11,8 +11,11 @@ class CorreoAvisos {
 
     private final JavaMailSender correo;
     private final String remitente;
+    private final String negocio;
 
-    CorreoAvisos(JavaMailSender correo, @Value("${petspa.correo.remitente}") String remitente) {
+    CorreoAvisos(JavaMailSender correo, @Value("${petspa.correo.remitente}") String remitente,
+            @Value("${petspa.negocio.nombre}") String negocio) {
+        this.negocio = negocio;
         this.correo = correo;
         this.remitente = remitente;
     }
@@ -21,8 +24,8 @@ class CorreoAvisos {
         SimpleMailMessage mensaje = new SimpleMailMessage();
         mensaje.setFrom(remitente);
         mensaje.setTo(para);
-        mensaje.setSubject(asunto);
-        mensaje.setText(texto + "\n\nPetSpa. Este correo es automático: para responder, escríbenos por WhatsApp.");
+        mensaje.setSubject(asunto.replace("{negocio}", negocio));
+        mensaje.setText(texto + "\n\n" + negocio + ". Este correo es automático: para responder, escríbenos por WhatsApp.");
         correo.send(mensaje);
     }
 }

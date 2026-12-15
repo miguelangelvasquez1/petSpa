@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { Building2, Database, Scale, Target } from 'lucide-react'
 import { Marca } from '../../components/Marca'
 import { Aviso, IconoCaja, Tarjeta } from '../../components/ui'
+import { NOMBRE_NEGOCIO } from '../../config'
 
 // Al cambiar este texto, subir también `petspa.politica-datos.version` en el backend: se guarda con cada autorización.
 const VERSION = '0.1'
@@ -34,7 +35,7 @@ export function PoliticaDatos() {
         </Aviso>
         <Tarjeta relleno={false} className="grid gap-5 p-5 sm:p-8">
           <Seccion titulo="Responsable" icono={Building2}>
-            <p>PetSpa, peluquería canina. Razón social, NIT, dirección y canal de atención: <strong>pendiente</strong>.</p>
+            <p>{NOMBRE_NEGOCIO}, peluquería canina. Razón social, NIT, dirección y canal de atención: <strong>pendiente</strong>.</p>
           </Seccion>
           <Seccion titulo="Qué datos guardamos" icono={Database}>
             <ul className="grid list-disc gap-1 pl-5 marker:text-primario-500">

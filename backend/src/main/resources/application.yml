@@ -54,6 +54,8 @@ springdoc:
 
 # Propiedades propias de PetSpa
 petspa:
+  negocio:
+    nombre: ${NOMBRE_NEGOCIO:PetSpa}   # nombre de la peluquería en correos y avisos
   zona-horaria: America/Bogota
   frontend-url: ${FRONTEND_URL:http://localhost:5173}   # para los enlaces de los correos
   correo:

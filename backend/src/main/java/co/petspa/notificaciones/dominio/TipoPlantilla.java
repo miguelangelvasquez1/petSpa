@@ -16,16 +16,16 @@ import java.util.List;
 
 /** Tipos de aviso. {@code variables.get(n - 1)} es lo que va en {{n}} (HU-15: solo variables permitidas). */
 public enum TipoPlantilla {
-    CONFIRMACION("Tu cita en PetSpa quedó confirmada",
+    CONFIRMACION("Tu cita en {negocio} quedó confirmada",
             MASCOTA, SERVICIO, SEDE, FECHA, HORA, HORA_RECOGIDA, TOLERANCIA_MIN, CODIGO),
-    RECORDATORIO("Recordatorio de tu cita en PetSpa", MASCOTA, SERVICIO, SEDE, FECHA, HORA, HORA_RECOGIDA,
+    RECORDATORIO("Recordatorio de tu cita en {negocio}", MASCOTA, SERVICIO, SEDE, FECHA, HORA, HORA_RECOGIDA,
             TOLERANCIA_MIN),
     MASCOTA_LISTA("Tu mascota está lista", MASCOTA, SEDE, PLAZO_RECOGIDA_MIN),
     SEGUNDO_AVISO("Tu mascota te sigue esperando", MASCOTA, SEDE),
     /** HU-14: {{4}} es la hora de la franja que liberó una cita cancelada o con inasistencia. */
-    ADELANTAR_CITA("Se liberó un espacio en PetSpa", MASCOTA, SEDE, FECHA, HORA_LIBERADA),
+    ADELANTAR_CITA("Se liberó un espacio en {negocio}", MASCOTA, SEDE, FECHA, HORA_LIBERADA),
     /** HU-14: aviso a los clientes siguientes del día cuando la atención va retrasada. */
-    RETRASO("Tu cita en PetSpa va con retraso", MASCOTA, SEDE, HORA, RETRASO_MIN);
+    RETRASO("Tu cita en {negocio} va con retraso", MASCOTA, SEDE, HORA, RETRASO_MIN);
 
     private final String asunto;
     private final List<Variable> variables;
@@ -35,7 +35,7 @@ public enum TipoPlantilla {
         this.variables = List.of(variables);
     }
 
-    /** Asunto del correo cuando el aviso sale por el canal secundario. */
+    /** Asunto del correo (canal secundario); {negocio} se reemplaza por el nombre configurado. */
     public String asunto() {
         return asunto;
     }

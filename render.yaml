@@ -26,6 +26,8 @@ services:
         value: https://petspa-web-vcww.onrender.com
       - key: FRONTEND_URL
         value: https://petspa-web-vcww.onrender.com
+      - key: NOMBRE_NEGOCIO       # nombre en correos y avisos (igual a VITE_NOMBRE_NEGOCIO)
+        value: Agropecuaria San Martín de Porres
       - key: CABECERA_IP          # IP real del cliente, para el límite de intentos
         value: CF-Connecting-IP
       - key: ADMIN_EMAIL          # crea el primer administrador; se puede borrar después
@@ -81,3 +83,5 @@ services:
     envVars:
       - key: VITE_API_URL
         value: https://petspa-api-34pf.onrender.com/api/v1
+      - key: VITE_NOMBRE_NEGOCIO   # nombre que se ve en pantallas (puede ser largo)
+        value: Agropecuaria San Martín de Porres
