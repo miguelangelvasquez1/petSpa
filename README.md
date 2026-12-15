@@ -109,7 +109,7 @@ Guía paso a paso: [docs/guia-despliegue-supabase-render.md](docs/guia-despliegu
 1. Crear dos proyectos en Supabase (staging y producción) y copiar los datos de conexión JDBC del *Session pooler*.
 2. En Render: **New → Blueprint** → este repositorio; completar las variables marcadas como `sync: false`
    (ver [.env.example](.env.example)).
-3. En cron-job.org: `POST https://petspa-api.onrender.com/api/v1/internal/tareas/ejecutar` cada 5 min con
+3. En cron-job.org: `POST https://petspa-api-34pf.onrender.com/api/v1/internal/tareas/ejecutar` cada 5 min con
    el encabezado `X-Cron-Token` (se activa en el Sprint 3).
 4. En GitHub → Settings → Secrets: `PROD_DB_URL` y `BACKUP_PASSPHRASE` para el respaldo diario.
 

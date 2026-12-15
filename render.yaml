@@ -23,9 +23,9 @@ services:
       - key: CRON_TOKEN
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://petspa-web.onrender.com
+        value: https://petspa-web-vcww.onrender.com
       - key: FRONTEND_URL
-        value: https://petspa-web.onrender.com
+        value: https://petspa-web-vcww.onrender.com
       - key: CABECERA_IP          # IP real del cliente, para el límite de intentos
         value: CF-Connecting-IP
       - key: ADMIN_EMAIL          # crea el primer administrador; se puede borrar después
@@ -80,4 +80,4 @@ services:
         value: DENY
     envVars:
       - key: VITE_API_URL
-        value: https://petspa-api-c1dm.onrender.com/api/v1
+        value: https://petspa-api-34pf.onrender.com/api/v1

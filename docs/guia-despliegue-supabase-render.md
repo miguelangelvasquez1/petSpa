@@ -111,12 +111,13 @@ Repite los pasos siguientes en cada workspace, indicando el archivo correspondie
 3. `JWT_SECRET`, `CRON_TOKEN` y `WHATSAPP_VERIFY_TOKEN` los genera Render automáticamente.
 4. **Apply**. El primer build de la API tarda ≈ 5–8 min (descarga dependencias Maven).
 5. Verifica:
-   - `https://petspa-api.onrender.com/actuator/health` → `{"status":"UP"}`
-   - `https://petspa-web.onrender.com` → pantalla "PetSpa – En construcción"
-   - Staging: `https://petspa-api-staging.onrender.com/swagger-ui.html` (Swagger solo está activo en staging)
+   - `https://petspa-api-34pf.onrender.com/actuator/health` → `{"status":"UP"}`
+   - `https://petspa-web-vcww.onrender.com` → la aplicación
+   - Staging: `https://petspa-api-staging-rw3f.onrender.com/swagger-ui.html` (Swagger solo está activo en staging)
 
-Si Render asigna otro nombre porque `petspa-api` ya existe, actualiza `CORS_ORIGINS` y `VITE_API_URL`
-en el Blueprint correspondiente con las URL reales y vuelve a sincronizar el Blueprint.
+Render agrega un sufijo al nombre del servicio (`-34pf`, `-vcww`, `-rw3f`, `-bn23`). Tras crear el Blueprint hay que
+copiar las URL reales a `CORS_ORIGINS`, `FRONTEND_URL` y `VITE_API_URL` (en Render y en el yaml) y volver a desplegar.
+URL vigentes: producción `petspa-api-34pf` y `petspa-web-vcww`; staging `petspa-api-staging-rw3f` y `petspa-web-staging-bn23`.
 
 ### 2.3 Variables que se agregaron en el Sprint 1
 
@@ -126,8 +127,8 @@ Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya exi
 | Variable | Para qué |
 | --- | --- |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Crean el primer administrador si no existe ninguno. Bórralas después del primer arranque |
-| `MAIL_FROM` | Remitente de los correos (verificado en Brevo) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Fotos y carnets. Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue** |
+| `MAIL_FROM` | Dirección del remitente (*Sender* verificado en Brevo) que aparece en «De:». No es el login SMTP (`MAIL_USERNAME`) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` | Almacenamiento de fotos y carnets (Supabase Storage, no un CDN). Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue**. En staging son opcionales |
 | `FRONTEND_URL` | Enlaces de los correos (ya tiene valor en `render.yaml`) |
 | `CABECERA_IP` | Cabecera con la IP real del cliente, para el límite de 5 intentos por minuto |
 
@@ -182,10 +183,14 @@ Procesa recordatorios y segundos avisos, y mantiene despierta la API de producci
 
 1. Crea una cuenta gratuita en <https://cron-job.org>.
 2. **Create cronjob**:
-   - URL: `https://petspa-api.onrender.com/api/v1/internal/tareas/ejecutar`
+   - URL: `https://petspa-api-34pf.onrender.com/api/v1/internal/tareas/ejecutar`
    - Schedule: **every 5 minutes**
    - Advanced → Request method: **POST**; Headers: `X-Cron-Token: <valor de CRON_TOKEN en Render>`
    - Timeout: 30 s (el primer llamado puede encontrar la API despertando)
+   - Si cron-job.org dice «The response was larger than the allowed limit», lo más probable es que la API estuviera dormida y Render
+     respondiera con su página HTML de «despertando» (pesada). Esa llamada ya la despierta y las siguientes, cada 5 min,
+     reciben el JSON de ≈ 60 bytes. Si se repite siempre, revisa que la URL sea la de la **API** (no la del web),
+     el método POST y el encabezado `X-Cron-Token`.
 3. Activa las notificaciones por correo de fallos.
 
 Hasta que el endpoint exista (Sprint 3), puedes crear el mismo cron con **GET** a `/actuator/health`
@@ -220,7 +225,7 @@ Detalle de costos y plantillas en Notion: *Spike técnico: WhatsApp*.
 4. Variables en `petspa-api-staging`: `WHATSAPP_CANAL=CLOUD_API`, `WHATSAPP_TOKEN`,
    `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` (App settings → Basic).
 5. Webhook (Sprint 3): **WhatsApp → Configuration** → Callback URL
-   `https://petspa-api-staging.onrender.com/api/v1/webhooks/whatsapp` y Verify token = `WHATSAPP_VERIFY_TOKEN`.
+   `https://petspa-api-staging-rw3f.onrender.com/api/v1/webhooks/whatsapp` y Verify token = `WHATSAPP_VERIFY_TOKEN`.
    Suscribe el campo `messages`.
 
 Enviar con el número de prueba no tiene costo. Al pasar al número dedicado real (antes del go-live) hay que

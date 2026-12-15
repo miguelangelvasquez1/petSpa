@@ -14,7 +14,17 @@ Al cerrar un pendiente, bórralo de aquí.
 
 - `develop` tiene commits sin push (Sprint 3: HU-7, 8, 9, 12, 15, 17; Sprint 4; y esta documentación). Revisar con `git status -sb`.
   Sigue: push de `develop`, esperar el CI en verde y luego merge de `develop` a `main`.
-- Solo se despliega desde `main`. El staging de Supabase está desactivado desde el 13/12/2026, pero se sigue haciendo commit en `develop`.
+- Staging (`develop`) y producción (`main`) se despliegan cada uno en su workspace de Render, con su proyecto de Supabase.
+  URL vigentes (Render agrega sufijo): staging `petspa-api-staging-rw3f` / `petspa-web-staging-bn23`; producción `petspa-api-34pf` / `petspa-web-vcww`.
+  Si se recrea un servicio, el sufijo cambia y hay que actualizar `CORS_ORIGINS`, `FRONTEND_URL` y `VITE_API_URL` (Render y yaml).
+- **Causa del fallo de staging del 14/12/2026 («SSL error: Remote host terminated the handshake»):** no eran las credenciales.
+  En Render gratis el JVM tiene ≈ 0,1 CPU y el primer handshake TLS en frío es tan lento que el pooler de Supabase corta la conexión.
+  Reproducido en local con `docker run --cpus=0.1` sobre `eclipse-temurin:21-jre-alpine`: con 1 CPU conecta, con 0,1 falla y a partir del tercer intento
+  en el mismo JVM conecta. Ajustes de JVM (`TieredStopAtLevel`, TLS 1.2, `namedGroups`) no ayudaron. Arreglo en `application-prod.yml`:
+  `hikari.initialization-fail-timeout: 0`, `connection-timeout: 60000` y `flyway.connect-retries`. Si vuelve a pasar, descartar primero esto
+  (el log DEBUG de Hikari, `LOGGING_LEVEL_COM_ZAXXER_HIKARI=DEBUG`, muestra el host JDBC real, por ejemplo `aws-2-us-east-1`, no solo `aws-0`/`aws-1`).
+- cron-job.org: «The response was larger than the allowed limit» se atribuye a que la API estaba dormida y Render respondió con su página HTML (hipótesis: ambas APIs responden bien con 159 bytes al probarlas despiertas).
+  Esa llamada la despierta; el endpoint real responde ≈ 160 bytes.
 - `.gitignore` tiene un cambio del usuario sin commit (agrega `.env.example`). No incluirlo en commits ajenos y nunca commitear `.env.example`.
 
 ## Verificar en producción
