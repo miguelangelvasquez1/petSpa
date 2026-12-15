@@ -9,16 +9,17 @@ import { mensajeDe } from '../../api/http'
 import type { Mascota } from '../../api/tipos'
 import { Aviso, Boton, Campo, CampoLargo, Cargando, Encabezado, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
 import { hoy, TAMANOS } from '../../lib/formato'
+import { comprimirImagen, MAXIMO_SUBIDA_BYTES } from '../../lib/imagen'
 import { useSesion } from '../../lib/sesion'
 import { campos } from '../../lib/validacion'
 
 const TIPOS_IMAGEN = 'image/jpeg,image/png,image/webp'
-const MAXIMO_BYTES = 5 * 1024 * 1024
+const MAXIMO_BYTES = 20 * 1024 * 1024
 
 const imagen = z.custom<FileList | undefined>()
   .transform((lista) => lista?.[0])
   .refine((a) => !a || TIPOS_IMAGEN.split(',').includes(a.type), 'Elige una imagen JPG, PNG o WebP')
-  .refine((a) => !a || a.size <= MAXIMO_BYTES, 'La imagen pesa más de 5 MB. Elige una más liviana')
+  .refine((a) => !a || a.size <= MAXIMO_BYTES, 'La imagen pesa más de 20 MB. Elige una más liviana')
 
 const esquema = z.object({
   nombre: campos.textoObligatorio('Escribe el nombre', 60),
@@ -76,7 +77,12 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
       for (const [tipo, nombre, archivo] of imagenes) {
         if (!archivo) continue
         try {
-          await api.subirImagen(guardada.id, tipo, archivo)
+          const comprimida = await comprimirImagen(archivo)
+          if (comprimida.size > MAXIMO_SUBIDA_BYTES) {
+            fallos.push(`No pudimos guardar ${nombre}. Sigue pesando más de 5 MB aun reducida; elige otra imagen.`)
+            continue
+          }
+          await api.subirImagen(guardada.id, tipo, comprimida)
         } catch (error) {
           fallos.push(`No pudimos guardar ${nombre}. ${mensajeDe(error)}`)
         }
@@ -108,9 +114,9 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
             <Campo etiqueta="Vence la desparasitación" type="date" error={errors.desparasitacionVence?.message} {...register('desparasitacionVence')} />
           </div>
           <Campo etiqueta="Foto de la mascota" type="file" accept={TIPOS_IMAGEN} error={errors.foto?.message}
-            ayuda={mascota?.tieneFoto ? 'Ya tiene foto. Elige otra solo si quieres reemplazarla' : 'JPG, PNG o WebP de máximo 5 MB'} {...register('foto')} />
+            ayuda={mascota?.tieneFoto ? 'Ya tiene foto. Elige otra solo si quieres reemplazarla' : 'JPG, PNG o WebP (se reduce sola al subirla)'} {...register('foto')} />
           <Campo etiqueta="Foto del carnet" type="file" accept={TIPOS_IMAGEN} error={errors.carnet?.message}
-            ayuda={mascota?.tieneCarnet ? 'Ya tiene carnet. Elige otro solo si quieres reemplazarlo' : 'JPG, PNG o WebP de máximo 5 MB'} {...register('carnet')} />
+            ayuda={mascota?.tieneCarnet ? 'Ya tiene carnet. Elige otro solo si quieres reemplazarlo' : 'JPG, PNG o WebP (se reduce sola al subirla)'} {...register('carnet')} />
           {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
           <Boton type="submit" icono={Save} cargando={guardar.isPending} className="mt-2">{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
         </form>
