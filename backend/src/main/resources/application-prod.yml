@@ -6,6 +6,14 @@ spring:
     password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: 5     # Límite de conexiones de la capa gratuita
+      # En Render gratis (~0,1 CPU) el primer handshake TLS del JVM en frío es tan lento que el pooler de Supabase
+      # lo corta («SSL error: Remote host terminated the handshake»). Los intentos siguientes, ya en caliente, pasan.
+      # Por eso no se falla al primer intento: se reintenta hasta el tiempo de espera.
+      initialization-fail-timeout: 0
+      connection-timeout: 60000
+  flyway:
+    connect-retries: 5
+    connect-retries-interval: 10s
   mail:
     port: ${MAIL_PORT:587}
     properties:
