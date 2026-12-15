@@ -87,3 +87,11 @@ services:
         value: https://petspa-api-34pf.onrender.com/api/v1
       - key: VITE_NOMBRE_NEGOCIO   # nombre que se ve en pantallas (puede ser largo)
         value: Agropecuaria San Martín de Porres
+      - key: VITE_RAZON_SOCIAL     # datos del responsable en /politica-de-datos
+        value: Agropecuaria San Martín de Porres
+      - key: VITE_NIT
+        value: 52.020.742-1
+      - key: VITE_DIRECCION
+        value: "Crr 112a #142-38, Suba Lombardia, Bogotá DC"
+      - key: VITE_CANAL_ATENCION
+        value: "+57 3134531114"

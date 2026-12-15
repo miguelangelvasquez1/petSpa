@@ -3,10 +3,13 @@ import type { LucideIcon } from 'lucide-react'
 import { Building2, Database, Scale, Target } from 'lucide-react'
 import { Marca } from '../../components/Marca'
 import { Aviso, IconoCaja, Tarjeta } from '../../components/ui'
-import { NOMBRE_NEGOCIO } from '../../config'
+import { NOMBRE_NEGOCIO, RESPONSABLE } from '../../config'
 
 // Al cambiar este texto, subir también `petspa.politica-datos.version` en el backend: se guarda con cada autorización.
 const VERSION = '0.1'
+
+const completo = Object.values(RESPONSABLE).every(Boolean)
+const dato = (valor: string) => valor || <strong>pendiente</strong>
 
 function Seccion({ titulo, icono, children }: { titulo: string; icono: LucideIcon; children: ReactNode }) {
   return (
@@ -30,12 +33,22 @@ export function PoliticaDatos() {
             Política de tratamiento de datos personales
           </h1>
         </header>
-        <Aviso tono="alerta">
-          Versión {VERSION}. Borrador: falta completar los datos del responsable y el canal de atención antes de abrir el servicio al público.
-        </Aviso>
+        {completo ? (
+          <p className="text-sm text-tinta-suave">Versión {VERSION}</p>
+        ) : (
+          <Aviso tono="alerta">
+            Versión {VERSION}. Borrador: falta completar los datos del responsable y el canal de atención antes de abrir el servicio al público.
+          </Aviso>
+        )}
         <Tarjeta relleno={false} className="grid gap-5 p-5 sm:p-8">
           <Seccion titulo="Responsable" icono={Building2}>
-            <p>{NOMBRE_NEGOCIO}, peluquería canina. Razón social, NIT, dirección y canal de atención: <strong>pendiente</strong>.</p>
+            <p>{NOMBRE_NEGOCIO}, peluquería canina.</p>
+            <ul className="grid list-disc gap-1 pl-5 marker:text-primario-500">
+              <li>Razón social: {dato(RESPONSABLE.razonSocial)}</li>
+              <li>NIT: {dato(RESPONSABLE.nit)}</li>
+              <li>Dirección: {dato(RESPONSABLE.direccion)}</li>
+              <li>Canal de atención: {dato(RESPONSABLE.canalAtencion)}</li>
+            </ul>
           </Seccion>
           <Seccion titulo="Qué datos guardamos" icono={Database}>
             <ul className="grid list-disc gap-1 pl-5 marker:text-primario-500">
