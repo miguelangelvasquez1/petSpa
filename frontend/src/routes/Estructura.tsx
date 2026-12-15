@@ -59,11 +59,11 @@ export function Estructura() {
     <div className="min-h-dvh bg-fondo md:grid md:grid-cols-[15rem_1fr] md:grid-rows-[auto_1fr]">
       <header className="border-b border-borde bg-linear-to-r from-cielo-50 via-superficie to-primario-50 md:col-span-2">
         <div className="flex items-center justify-between gap-3 px-4 py-2 md:px-6">
-          <span className="flex min-w-0 items-center gap-2 font-titulo text-base font-extrabold leading-tight text-secundario-950 sm:text-lg">
+          <span className="flex min-w-0 flex-1 items-center gap-2 font-titulo text-base font-extrabold leading-tight text-secundario-950 sm:text-lg">
             <Marca className="size-8 shrink-0 text-secundario-950" />
-            <span className="line-clamp-2 wrap-break-word" title={NOMBRE_NEGOCIO}>{NOMBRE_NEGOCIO}</span>
+            <span className="line-clamp-2 text-balance wrap-break-word" title={NOMBRE_NEGOCIO}>{NOMBRE_NEGOCIO}</span>
           </span>
-          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+          <div className="flex min-w-0 max-w-[45%] shrink-0 items-center gap-1 sm:gap-3">
             <p className="min-w-0 text-right leading-tight">
               {usuario.nombre && (
                 <span className="block truncate text-sm font-semibold text-tinta">{usuario.nombre}</span>
