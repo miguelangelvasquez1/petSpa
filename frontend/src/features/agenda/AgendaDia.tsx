@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
-  Ban, CalendarX, ChevronRight, ClipboardList, Clock, MapPin, MessageSquareOff, MessageCircleWarning, Pill, Search,
-  SearchX, Syringe, TriangleAlert, UserRound,
+  Ban, CalendarX, ChevronRight, ClipboardList, Clock, MapPin, MessageSquareOff, MessageCircleWarning, Search,
+  SearchX, TriangleAlert, UserRound,
 } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
@@ -12,7 +12,7 @@ import type { CitaPersonal } from '../../api/tipos'
 import {
   Aviso, Campo, Cargando, Encabezado, EstadoCita, EstadoVacio, FalloCarga, Seleccion, Tarjeta, TarjetaEnlace,
 } from '../../components/ui'
-import { diaCorto, horaDe, hoy, textoTamano } from '../../lib/formato'
+import { diaCorto, horaDe, hoy, infoTemperamento, textoTamano } from '../../lib/formato'
 import { PendientesRecoger } from './PendientesRecoger'
 
 /**
@@ -107,6 +107,12 @@ function FilaCita({ cita: c }: { cita: CitaPersonal }) {
         <p className="wrap-break-word text-tinta">
           <span className="font-titulo text-lg font-bold">{c.mascota.nombre}</span>
           <span className="text-tinta-suave"> · {c.mascota.raza} · {textoTamano(c.mascota.tamano)}</span>
+          {c.mascota.temperamento && (
+            <span className="ml-1.5" title={infoTemperamento(c.mascota.temperamento).texto}>
+              <span aria-hidden="true">{infoTemperamento(c.mascota.temperamento).emoji}</span>
+              <span className="sr-only">Temperamento: {infoTemperamento(c.mascota.temperamento).texto}</span>
+            </span>
+          )}
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-tinta-suave">
           <DatoLinea icono={UserRound}>{c.cliente.nombre}</DatoLinea>
@@ -145,8 +151,6 @@ export function Alertas({ cita: c }: { cita: CitaPersonal }) {
   if (c.mascota.noAdmitir) alertas.push(['No admitir', 'error', Ban])
   if (c.mascota.agresiva) alertas.push(['Agresiva', 'error', TriangleAlert])
   if (c.cliente.propietarioComplicado) alertas.push(['Propietario complicado', 'alerta', MessageCircleWarning])
-  if (c.mascota.vacunacionVencida) alertas.push(['Vacuna vencida', 'alerta', Syringe])
-  if (c.mascota.desparasitacionVencida) alertas.push(['Desparasitación vencida', 'alerta', Pill])
   if (c.llegadaTarde) alertas.push(['Llega tarde', 'alerta', Clock])
   if (c.avisosFallidos.length > 0) alertas.push(['WhatsApp sin enviar', 'error', MessageSquareOff])
   if (alertas.length === 0) return null

@@ -36,7 +36,8 @@ class AusenciaControlador {
 
     @PostMapping
     ResponseEntity<AusenciaRespuesta> registrar(@Valid @RequestBody AusenciaPeticion p) {
-        Ausencia ausencia = ausencias.registrar(p.groomerId(), p.fecha());
+        Ausencia ausencia = ausencias.registrar(p.groomerId(), p.desde(), p.ultimoDia(), p.horaInicio(),
+                p.horaFin());
         return ResponseEntity.created(URI.create("/api/v1/ausencias/" + ausencia.getId()))
                 .body(AusenciaRespuesta.de(ausencia));
     }

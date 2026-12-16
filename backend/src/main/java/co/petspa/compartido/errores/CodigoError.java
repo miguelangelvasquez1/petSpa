@@ -21,8 +21,8 @@ public enum CodigoError {
     TRANSICION_INVALIDA(HttpStatus.CONFLICT, "La cita no admite ese cambio de estado"),
     FUERA_DE_PLAZO_CANCELACION(HttpStatus.UNPROCESSABLE_CONTENT, "Ya no es posible cambiar la cita en línea"),
     MASCOTA_NO_ADMITIDA(HttpStatus.UNPROCESSABLE_CONTENT, "No es posible agendar en línea para esta mascota"),
-    CARNET_VENCIDO(HttpStatus.UNPROCESSABLE_CONTENT, "El carnet de la mascota está vencido"),
     PARAMETRO_PENDIENTE(HttpStatus.UNPROCESSABLE_CONTENT, "Falta un dato por definir"),
+    LIMITE_ALCANZADO(HttpStatus.UNPROCESSABLE_CONTENT, "Llegaste al límite permitido"),
     ARCHIVO_MUY_GRANDE(HttpStatus.CONTENT_TOO_LARGE, "La imagen es muy pesada"),
     DEMASIADOS_INTENTOS(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos"),
     ERROR_INTERNO(HttpStatus.INTERNAL_SERVER_ERROR, "Algo salió mal");

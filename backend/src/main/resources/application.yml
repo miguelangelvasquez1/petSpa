@@ -68,6 +68,12 @@ petspa:
   limite-intentos:
     por-minuto: 5              # por IP, en login y recuperación de contraseña
     cabecera-ip: ${CABECERA_IP:}   # cabecera con la IP real si hay un proxy delante
+  limite-uso:                  # por usuario autenticado, sobre las fotos de las mascotas
+    subidas-por-hora: 10
+    lecturas-por-minuto: 60
+  limites-cliente:
+    mascotas: 10               # mascotas activas por cliente
+    fotos: 3                   # fotos de mascota por cliente
   cors:
     origenes-permitidos: ${CORS_ORIGINS:http://localhost:5173}
   jwt:

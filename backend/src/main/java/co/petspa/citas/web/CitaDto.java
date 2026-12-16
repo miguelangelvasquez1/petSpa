@@ -8,6 +8,7 @@ import co.petspa.citas.servicio.AgendaServicio;
 import co.petspa.clientes.dominio.Cliente;
 import co.petspa.clientes.dominio.Mascota;
 import co.petspa.compartido.dominio.Tamano;
+import co.petspa.compartido.dominio.Temperamento;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -64,19 +65,11 @@ public final class CitaDto {
     }
 
     public record MascotaFicha(Long id, String nombre, String raza, Tamano tamano, LocalDate fechaNacimiento,
-            String notas, boolean tieneFoto, LocalDate vacunacionVence, boolean vacunacionVencida,
-            LocalDate desparasitacionVence, boolean desparasitacionVencida, boolean agresiva, boolean noAdmitir) {
+            Temperamento temperamento, String notas, boolean tieneFoto, LocalDate desparasitacionVence, boolean agresiva, boolean noAdmitir) {
 
-        /** HU-19: vencida si vence antes del {@code dia} de la cita. */
-        static MascotaFicha de(Mascota m, LocalDate dia) {
+        static MascotaFicha de(Mascota m) {
             return new MascotaFicha(m.getId(), m.getNombre(), m.getRaza(), m.getTamano(), m.getFechaNacimiento(),
-                    m.getNotas(), m.getFotoRuta() != null, m.getVacunacionVence(), vencida(m.getVacunacionVence(), dia),
-                    m.getDesparasitacionVence(), vencida(m.getDesparasitacionVence(), dia), m.isAgresiva(),
-                    m.isNoAdmitir());
-        }
-
-        private static boolean vencida(LocalDate vence, LocalDate dia) {
-            return vence != null && vence.isBefore(dia);
+                    m.getTemperamento(), m.getNotas(), m.getFotoRuta() != null, m.getDesparasitacionVence(), m.isAgresiva(), m.isNoAdmitir());
         }
     }
 
@@ -98,7 +91,7 @@ public final class CitaDto {
             Cliente cl = f.cliente();
             return new CitaPersonal(c.getId(), c.getCodigo(), c.getEstado(), c.getCanal(),
                     new ClienteFicha(cl.getId(), cl.getNombre(), cl.getTelefono(), cl.isPropietarioComplicado()),
-                    MascotaFicha.de(c.getMascota(), c.getInicio().atZoneSameInstant(zona).toLocalDate()),
+                    MascotaFicha.de(c.getMascota()),
                     new SedeCita(c.getSede().getId(), c.getSede().getNombre(), c.getSede().getDireccion()),
                     c.getGroomer() == null ? null : new GroomerCita(c.getGroomer().getId(), c.getGroomer().getNombre()),
                     c.getInicio(), c.getFin(), c.getHoraEstimadaRecogida(), c.getHoraLlegada(), c.getHoraLista(),
@@ -126,11 +119,11 @@ public final class CitaDto {
     public record AgendaRespuesta(LocalDate fecha, Long sedeId, List<CitaPersonal> citas) {
     }
 
-    public record ServicioCita(Long id, String nombre, int duracionMin, BigDecimal valor) {
+    public record ServicioCita(Long id, String nombre, String descripcion, int duracionMin, BigDecimal valor) {
 
         static ServicioCita de(CitaServicio s) {
-            return new ServicioCita(s.getServicio().getId(), s.getServicio().getNombre(), s.getDuracionMin(),
-                    s.getValor().setScale(2));
+            return new ServicioCita(s.getServicio().getId(), s.getServicio().getNombre(),
+                    s.getServicio().getDescripcion(), s.getDuracionMin(), s.getValor().setScale(2));
         }
     }
 

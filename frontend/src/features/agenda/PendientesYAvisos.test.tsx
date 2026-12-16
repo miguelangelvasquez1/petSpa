@@ -16,8 +16,8 @@ const CANCELADA = {
   id: 40, codigo: 'PS-7K3M', estado: 'CANCELADA', canal: 'EN_LINEA',
   cliente: { id: 2, nombre: 'Laura Gómez', telefono: '+573001234567', propietarioComplicado: false },
   mascota: {
-    id: 5, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null, notas: null, tieneFoto: false,
-    vacunacionVence: null, vacunacionVencida: false, desparasitacionVence: null, desparasitacionVencida: false,
+    id: 5, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null, temperamento: null, notas: null, tieneFoto: false,
+    desparasitacionVence: null,
     agresiva: false, noAdmitir: false,
   },
   sede: { id: 1, nombre: 'Sede Centro', direccion: 'Calle 1' }, groomer: null,

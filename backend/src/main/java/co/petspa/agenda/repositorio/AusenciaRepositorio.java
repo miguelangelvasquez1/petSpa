@@ -9,10 +9,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface AusenciaRepositorio extends JpaRepository<Ausencia, Long> {
 
+    /** Ausencias que tocan algún día de [desde, hasta]. */
     @Query("""
             select a from Ausencia a join fetch a.groomer g
-            where a.fecha between :desde and :hasta order by a.fecha, g.nombre""")
+            where a.fechaDesde <= :hasta and a.fechaHasta >= :desde order by a.fechaDesde, a.horaInicio, g.nombre""")
     List<Ausencia> buscar(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
-
-    boolean existsByGroomerIdAndFecha(Long groomerId, LocalDate fecha);
 }

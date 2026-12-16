@@ -8,8 +8,7 @@ public enum ClaveParametro {
     TOLERANCIA_LLEGADA_MIN("Tolerancia de llegada"),
     PLAZO_RECOGIDA_MIN("Plazo de recogida"),
     ANTICIPACION_CANCELAR_H("Anticipación para cancelar o reprogramar"),
-    ANTICIPACION_RECORDATORIO_H("Anticipación del recordatorio"),
-    CARNET_BLOQUEA_AGENDA("El carnet vencido bloquea la agenda");
+    ANTICIPACION_RECORDATORIO_H("Anticipación del recordatorio");
 
     private final String etiqueta;
 

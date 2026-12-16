@@ -116,7 +116,7 @@ Guía paso a paso: [docs/guia-despliegue-supabase-render.md](docs/guia-despliegu
 ## Reglas del negocio pendientes
 
 Los valores que el ERS (sección 4.1) deja por confirmar (duración de razas medianas, precios, horario,
-tolerancia de llegada, plazo de recogida, anticipación para cancelar, exigencia del carnet) **no se
+tolerancia de llegada, plazo de recogida, anticipación para cancelar) **no se
 escriben en el código**: se guardan como parámetros configurables (`parametro`, `tarifa_servicio`,
 `horario_trabajo`) que el administrador define desde la aplicación.
 

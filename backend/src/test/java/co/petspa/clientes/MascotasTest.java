@@ -25,7 +25,7 @@ class MascotasTest extends PruebaIntegracion {
     private static final String RUTA = "/api/v1/mascotas";
     private static final String MAX = """
             {"nombre": "Max", "raza": "French poodle", "tamano": "PEQUENO", "fechaNacimiento": "2023-12-01",
-             "vacunacionVence": "2026-01-15", "notas": "Alérgico al champú de avena"}""";
+             "temperamento": "TIMIDO", "notas": "Alérgico al champú de avena"}""";
     private static final byte[] JPG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
 
     @Test
@@ -38,7 +38,8 @@ class MascotasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].nombre").value("Max"))
                 .andExpect(jsonPath("$[0].fechaNacimiento").value("2023-12-01"))
-                .andExpect(jsonPath("$[0].notas").value("Alérgico al champú de avena"));
+                .andExpect(jsonPath("$[0].notas").value("Alérgico al champú de avena"))
+                .andExpect(jsonPath("$[0].temperamento").value("TIMIDO"));
     }
 
     @Test
@@ -63,13 +64,13 @@ class MascotasTest extends PruebaIntegracion {
         String dueno = registrarCliente().token();
         String otro = registrarCliente().token();
         long id = crearYDevolverId(RUTA, dueno, MAX);
-        subir(id, "carnet", JPG, dueno).andExpect(status().isNoContent());
+        subir(id, "foto", JPG, dueno).andExpect(status().isNoContent());
 
         enviar(get(RUTA + "/" + id), otro).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("NO_ENCONTRADO"));
         enviar(put(RUTA + "/" + id), otro, MAX).andExpect(status().isNotFound());
         enviar(delete(RUTA + "/" + id), otro).andExpect(status().isNotFound());
-        enviar(get(RUTA + "/" + id + "/carnet"), otro).andExpect(status().isNotFound());
+        enviar(get(RUTA + "/" + id + "/foto"), otro).andExpect(status().isNotFound());
         subir(id, "foto", JPG, otro).andExpect(status().isNotFound());
         enviar(get(RUTA + "/" + id), dueno).andExpect(status().isOk());
     }
@@ -123,21 +124,20 @@ class MascotasTest extends PruebaIntegracion {
     }
 
     @Test
-    @DisplayName("CP-6: la foto del carnet se sube y se ve en la ficha; se puede reemplazar")
-    void carnet() throws Exception {
+    @DisplayName("La foto de la mascota se sube y se ve en la ficha; se puede reemplazar")
+    void foto() throws Exception {
         String token = registrarCliente().token();
         long id = crearYDevolverId(RUTA, token, MAX);
-        enviar(get(RUTA + "/" + id + "/carnet"), token).andExpect(status().isNotFound());
+        enviar(get(RUTA + "/" + id + "/foto"), token).andExpect(status().isNotFound());
 
-        subir(id, "carnet", JPG, token).andExpect(status().isNoContent());
-        enviar(get(RUTA + "/" + id), token).andExpect(jsonPath("$.tieneCarnet").value(true))
-                .andExpect(jsonPath("$.tieneFoto").value(false));
-        enviar(get(RUTA + "/" + id + "/carnet"), token).andExpect(status().isOk())
+        subir(id, "foto", JPG, token).andExpect(status().isNoContent());
+        enviar(get(RUTA + "/" + id), token).andExpect(jsonPath("$.tieneFoto").value(true));
+        enviar(get(RUTA + "/" + id + "/foto"), token).andExpect(status().isOk())
                 .andExpect(content().contentType("image/jpeg")).andExpect(content().bytes(JPG));
 
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 9};
-        subir(id, "carnet", png, token).andExpect(status().isNoContent());
-        enviar(get(RUTA + "/" + id + "/carnet"), token).andExpect(content().contentType("image/png"))
+        subir(id, "foto", png, token).andExpect(status().isNoContent());
+        enviar(get(RUTA + "/" + id + "/foto"), token).andExpect(content().contentType("image/png"))
                 .andExpect(content().bytes(png));
     }
 
@@ -150,9 +150,63 @@ class MascotasTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.codigo").value("VALIDACION"));
     }
 
+    @Test
+    @DisplayName("Un cliente no puede tener más de 10 mascotas; al eliminar una vuelve a haber cupo")
+    void limiteDeMascotas() throws Exception {
+        String token = registrarCliente().token();
+        long primera = crearYDevolverId(RUTA, token, MAX);
+        for (int i = 1; i < 10; i++) {
+            crearYDevolverId(RUTA, token, MAX);
+        }
+        enviar(post(RUTA), token, MAX).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("LIMITE_ALCANZADO"));
+
+        enviar(delete(RUTA + "/" + primera), token).andExpect(status().isNoContent());
+        crearYDevolverId(RUTA, token, MAX);
+    }
+
+    @Test
+    @DisplayName("Un cliente no puede tener fotos de más de 3 mascotas; reemplazar una no cuenta y eliminar libera el cupo")
+    void limiteDeFotos() throws Exception {
+        String token = registrarCliente().token();
+        long[] ids = new long[4];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = crearYDevolverId(RUTA, token, MAX);
+        }
+        for (int i = 0; i < 3; i++) {
+            subir(ids[i], "foto", JPG, token).andExpect(status().isNoContent());
+        }
+        subir(ids[3], "foto", JPG, token).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.codigo").value("LIMITE_ALCANZADO"));
+        enviar(get(RUTA + "/" + ids[3]), token).andExpect(jsonPath("$.tieneFoto").value(false));
+
+        subir(ids[0], "foto", JPG, token).andExpect(status().isNoContent());
+
+        enviar(delete(RUTA + "/" + ids[1]), token).andExpect(status().isNoContent());
+        subir(ids[3], "foto", JPG, token).andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("La foto se entrega con ETag y responde 304 si no cambió")
+    void fotoConEtag() throws Exception {
+        String token = registrarCliente().token();
+        long id = crearYDevolverId(RUTA, token, MAX);
+        subir(id, "foto", JPG, token).andExpect(status().isNoContent());
+
+        String etag = enviar(get(RUTA + "/" + id + "/foto"), token).andExpect(status().isOk())
+                .andReturn().getResponse().getHeader("ETag");
+        assertThat(etag).isNotBlank();
+        enviar(get(RUTA + "/" + id + "/foto").header("If-None-Match", etag), token)
+                .andExpect(status().isNotModified());
+
+        subir(id, "foto", JPG, token).andExpect(status().isNoContent());
+        enviar(get(RUTA + "/" + id + "/foto").header("If-None-Match", etag), token)
+                .andExpect(status().isOk());
+    }
+
     private ResultActions subir(long id, String cual, byte[] contenido, String token) throws Exception {
         return mvc.perform(multipart(HttpMethod.PUT, RUTA + "/" + id + "/" + cual)
-                .file(new MockMultipartFile("archivo", "carnet.jpg", "image/jpeg", contenido))
+                .file(new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", contenido))
                 .header("Authorization", "Bearer " + token));
     }
 }

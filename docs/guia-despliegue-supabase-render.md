@@ -5,7 +5,7 @@ Ninguno de los servicios de esta guía pide tarjeta de crédito para su plan gra
 
 | Servicio | Para qué | Plan |
 | --- | --- | --- |
-| [Supabase](https://supabase.com) | PostgreSQL + almacenamiento de fotos y carnets | Free (2 proyectos activos) |
+| [Supabase](https://supabase.com) | PostgreSQL + almacenamiento de fotos de las mascotas | Free (2 proyectos activos) |
 | [Render](https://render.com) | API Spring Boot (Docker) y frontend estático | Free (750 h/mes de instancia) |
 | [cron-job.org](https://cron-job.org) | Llamar cada 5 min a la API (avisos programados) | Gratis |
 | [Brevo](https://www.brevo.com) | Correo de recuperación de contraseña | Free (300 correos/día) |
@@ -61,9 +61,9 @@ Render se conecta a internet solo por IPv4 y la conexión directa de Supabase es
 No se necesita ninguna extensión adicional. El control de capacidad por sede (REQ-13) usa
 `pg_advisory_xact_lock`, que viene incluido en PostgreSQL.
 
-### 1.4 Almacenamiento de fotos y carnets
+### 1.4 Almacenamiento de fotos de las mascotas
 
-1. **Storage → New bucket** → nombre `petspa-privado` → **Public bucket: desactivado** → Create.
+1. **Storage → New bucket** → nombre `petspa-privado` → **Public bucket: desactivado**. Abre **Additional configuration** y pon **Restrict file size** en 5 MB y **Allowed MIME types** en `image/jpeg, image/png, image/webp` (segundo tope por si falla la validación del backend) → Create.
 2. **Project Settings → API Keys** → copia la **secret key** (`sb_secret_…`; en proyectos antiguos se llama
    `service_role`). Esta clave **solo** va en Render, nunca en el frontend ni en el repositorio.
 3. Anota la **Project URL** (`https://abcdefghijklmnop.supabase.co`).
@@ -128,7 +128,7 @@ Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya exi
 | --- | --- |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Crean el primer administrador si no existe ninguno. Bórralas después del primer arranque |
 | `MAIL_FROM` | Dirección del remitente (*Sender* verificado en Brevo) que aparece en «De:». No es el login SMTP (`MAIL_USERNAME`) |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` | Almacenamiento de fotos y carnets (Supabase Storage, no un CDN). Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue**. En staging son opcionales |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` | Almacenamiento de fotos de las mascotas (Supabase Storage, no un CDN). Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue**. En staging son opcionales |
 | `FRONTEND_URL` | Enlaces de los correos (ya tiene valor en `render.yaml`) |
 | `CABECERA_IP` | Cabecera con la IP real del cliente, para el límite de 5 intentos por minuto |
 

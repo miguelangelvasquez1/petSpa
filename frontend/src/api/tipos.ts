@@ -1,6 +1,7 @@
 // Tipos del contrato de la API. Deben coincidir con los DTO del backend (ver /v3/api-docs).
 export type Rol = 'CLIENTE' | 'GROOMER' | 'ADMIN'
 export type Tamano = 'PEQUENO' | 'MEDIANO' | 'GRANDE'
+export type Temperamento = 'TRANQUILO' | 'JUGUETON' | 'TIMIDO' | 'REACTIVO'
 
 export interface Usuario {
   id: number
@@ -20,8 +21,8 @@ export interface DatosMascota {
   raza: string
   tamano: Tamano
   fechaNacimiento: string | null
-  vacunacionVence: string | null
   desparasitacionVence: string | null
+  temperamento: Temperamento | null
   notas: string | null
 }
 
@@ -29,7 +30,6 @@ export interface Mascota extends DatosMascota {
   id: number
   clienteId: number
   tieneFoto: boolean
-  tieneCarnet: boolean
   /** Alertas internas: la API solo las envía al personal. */
   agresiva?: boolean
   noAdmitir?: boolean
@@ -121,17 +121,34 @@ export interface DatosTrabajador {
   passwordInicial: string | null
 }
 
+/** Un tramo de la semana. Un día puede tener varios; sin horas es todo el horario de la sede. */
 export interface Asignacion {
   groomerId: number
   diaSemana: DiaSemana
   sedeId: number
+  horaInicio: string | null
+  horaFin: string | null
 }
 
+export type TramoDia = Omit<Asignacion, 'groomerId'>
+
+/** Sin horas son días completos; con horas, ese tramo de cada día del rango. */
 export interface Ausencia {
   id: number
   groomerId: number
   groomerNombre: string
-  fecha: string
+  desde: string
+  hasta: string
+  horaInicio: string | null
+  horaFin: string | null
+}
+
+export interface DatosAusencia {
+  groomerId: number
+  desde: string
+  hasta: string | null
+  horaInicio: string | null
+  horaFin: string | null
 }
 
 export type EstadoCita = 'CONFIRMADA' | 'RECIBIDA' | 'EN_ATENCION' | 'LISTA_PARA_RECOGER' | 'ENTREGADA' | 'CANCELADA' | 'NO_ASISTIO'
@@ -168,7 +185,7 @@ export interface Cita {
   horaEstimadaRecogida: string
   valorTotal: number
   indicaciones: string | null
-  servicios: { id: number; nombre: string; duracionMin: number; valor: number }[]
+  servicios: { id: number; nombre: string; descripcion?: string | null; duracionMin: number; valor: number }[]
 }
 
 /** Ficha de recepción y fila de la agenda (HU-8, HU-17). Solo la recibe el personal: lleva alertas internas. */
@@ -180,12 +197,10 @@ export interface CitaPersonal extends Omit<Cita, 'mascota'> {
     raza: string
     tamano: Tamano
     fechaNacimiento: string | null
+    temperamento: Temperamento | null
     notas: string | null
     tieneFoto: boolean
-    vacunacionVence: string | null
-    vacunacionVencida: boolean
     desparasitacionVence: string | null
-    desparasitacionVencida: boolean
     agresiva: boolean
     noAdmitir: boolean
   }

@@ -1,8 +1,8 @@
 import { http } from './http'
 import type {
   AgendaDia, Asignacion, Ausencia, Cita, CitaPersonal, Cliente, Condiciones, DatosCita, Disponibilidad, DatosCliente, DatosMascota,
-  DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, DiaSemana, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
-  Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador,
+  DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
+  Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador, TramoDia, DatosAusencia,
   CandidatoAviso, Historial, Observacion, PendienteRecoger, Reporte, TipoAvisoAgendados,
 } from './tipos'
 
@@ -15,7 +15,7 @@ export interface DatosRegistro {
   aceptaWhatsapp: boolean
 }
 
-export type TipoImagen = 'foto' | 'carnet'
+export type TipoImagen = 'foto'
 
 export const api = {
   registrar: (datos: DatosRegistro) => http.post<Sesion>('/auth/registro', datos),
@@ -64,12 +64,12 @@ export const api = {
   crearTrabajador: (datos: DatosTrabajador) => http.post<Trabajador>('/groomers', datos),
   cambiarEstadoTrabajador: (id: number, activo: boolean) => http.patch<Trabajador>(`/groomers/${id}/estado`, { activo }),
   asignaciones: () => http.get<Asignacion[]>('/asignaciones'),
-  /** Los días que no vengan quedan de descanso. */
-  guardarSemana: (groomerId: number, dias: { diaSemana: DiaSemana; sedeId: number }[]) =>
+  /** Un elemento por tramo; los días que no vengan quedan de descanso. */
+  guardarSemana: (groomerId: number, dias: TramoDia[]) =>
     http.put<Asignacion[]>(`/groomers/${groomerId}/asignaciones`, { dias }),
 
   ausencias: () => http.get<Ausencia[]>('/ausencias'),
-  registrarAusencia: (groomerId: number, fecha: string) => http.post<Ausencia>('/ausencias', { groomerId, fecha }),
+  registrarAusencia: (datos: DatosAusencia) => http.post<Ausencia>('/ausencias', datos),
   eliminarAusencia: (id: number) => http.enviar('DELETE', `/ausencias/${id}`),
 
   /** Sin `fecha`: días con cupo. Con `fecha`: horas libres ese día. */
@@ -128,6 +128,8 @@ export const api = {
     http.patch<Cliente>(`/clientes/${clienteId}/alertas`, { propietarioComplicado }),
 
   // HU-13 y HU-14 (solo personal)
+  /** Citas confirmadas que se quedaron sin trabajadores suficientes. */
+  citasSinCupo: (desde: string, hasta: string) => http.get<CitaPersonal[]>(`/citas/sin-cupo?desde=${desde}&hasta=${hasta}`),
   pendientesRecoger: (sedeId?: number) =>
     http.get<PendienteRecoger[]>(`/citas/pendientes-recoger${sedeId ? `?sedeId=${sedeId}` : ''}`),
   clientesAAvisar: (citaId: number, tipo: TipoAvisoAgendados) =>

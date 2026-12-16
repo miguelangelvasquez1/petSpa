@@ -10,9 +10,8 @@ const CITA = {
   id: 40, codigo: 'PS-7K3M', estado: 'CONFIRMADA', canal: 'EN_LINEA',
   cliente: { id: 2, nombre: 'Laura Gómez', telefono: '+573001234567', propietarioComplicado: false },
   mascota: {
-    id: 5, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null, notas: 'Le dan miedo las tijeras',
-    tieneFoto: false, vacunacionVence: '2026-01-01', vacunacionVencida: true, desparasitacionVence: null,
-    desparasitacionVencida: false, agresiva: true, noAdmitir: false,
+    id: 5, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null, temperamento: 'TIMIDO', notas: 'Le dan miedo las tijeras',
+    tieneFoto: false, desparasitacionVence: null, agresiva: true, noAdmitir: false,
   },
   sede: { id: 1, nombre: 'Sede Centro', direccion: 'Calle 1' }, groomer: null,
   inicio: `${DIA}T08:00:00-05:00`, fin: `${DIA}T09:00:00-05:00`, horaEstimadaRecogida: `${DIA}T09:00:00-05:00`,
@@ -39,7 +38,6 @@ describe('HU-8, HU-12 y HU-17: agenda del día y ficha de recepción', () => {
     expect(within(lista).getByText(/Max/)).toBeInTheDocument()
     const alertas = within(lista).getByRole('list', { name: 'Alertas' })
     expect(within(alertas).getByText('Agresiva')).toBeInTheDocument()
-    expect(within(alertas).getByText('Vacuna vencida')).toBeInTheDocument()
     expect(within(alertas).getByText('WhatsApp sin enviar')).toBeInTheDocument()
     expect(await screen.findByRole('option', { name: 'Sede Centro', selected: true })).toBeInTheDocument()
   })

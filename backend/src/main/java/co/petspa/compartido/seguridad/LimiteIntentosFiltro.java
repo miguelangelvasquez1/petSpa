@@ -72,6 +72,10 @@ class LimiteIntentosFiltro extends OncePerRequestFilter {
     /** Detrás de un proxy, la IP real llega en una cabecera que el proxy sobrescribe (configurable por ambiente). */
     private String ip(HttpServletRequest peticion) {
         String deCabecera = cabeceraIp.isBlank() ? null : peticion.getHeader(cabeceraIp);
-        return StringUtils.hasText(deCabecera) ? deCabecera : peticion.getRemoteAddr();
+        if (StringUtils.hasText(deCabecera)) {
+            // Con una lista («a, b, c») solo vale el último valor: es el que añadió el proxy de confianza.
+            return deCabecera.substring(deCabecera.lastIndexOf(',') + 1).trim();
+        }
+        return peticion.getRemoteAddr();
     }
 }

@@ -44,7 +44,16 @@ export function DetalleCita() {
           </div>
           <dl className="divide-y divide-borde px-4">
             <Dato icono={MapPin} titulo="Sede">{c.sede.nombre} · {c.sede.direccion}</Dato>
-            <Dato icono={Scissors} titulo="Servicios">{c.servicios.map((s) => s.nombre).join(' + ')}</Dato>
+            <Dato icono={Scissors} titulo="Servicios">
+              <ul className="grid gap-2">
+                {c.servicios.map((s) => (
+                  <li key={s.id}>
+                    <span className="font-semibold">{s.nombre}</span>
+                    {s.descripcion && <p className="whitespace-pre-line text-sm text-tinta-suave">{s.descripcion}</p>}
+                  </li>
+                ))}
+              </ul>
+            </Dato>
             <Dato icono={Hourglass} titulo="Recogida aprox."><span className="tabular-nums">{horaDe(c.horaEstimadaRecogida)}</span></Dato>
             <Dato icono={Hash} titulo="Código"><span className="font-mono tracking-wider">{c.codigo}</span></Dato>
           </dl>
@@ -81,7 +90,7 @@ function Indicaciones({ cita }: { cita: Cita }) {
       <TituloSeccion icono={StickyNote}>Indicaciones</TituloSeccion>
       {editando ? (
         <>
-          <CampoLargo etiqueta="¿Qué quieres que le hagamos?" maxLength={1000} rows={5} value={texto} onChange={(e) => setTexto(e.target.value)} />
+          <CampoLargo etiqueta="¿Hay algún detalle extra que debamos tener en cuenta? (opcional)" maxLength={1000} rows={5} value={texto} onChange={(e) => setTexto(e.target.value)} />
           {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
           <div className="flex flex-wrap gap-2">
             <Boton icono={Save} cargando={guardar.isPending} onClick={() => guardar.mutate()}>{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>

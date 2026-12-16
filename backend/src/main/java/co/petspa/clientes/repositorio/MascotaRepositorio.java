@@ -14,13 +14,12 @@ public interface MascotaRepositorio extends JpaRepository<Mascota, Long> {
 
     Optional<Mascota> findByIdAndActivaTrue(Long id);
 
+    long countByClienteIdAndActivaTrue(Long clienteId);
+
+    long countByClienteIdAndActivaTrueAndFotoRutaIsNotNull(Long clienteId);
+
     @Transactional
     @Modifying
     @Query("update Mascota m set m.fotoRuta = :ruta, m.actualizadoEn = current_timestamp where m.id = :id")
     void guardarRutaFoto(Long id, String ruta);
-
-    @Transactional
-    @Modifying
-    @Query("update Mascota m set m.carnetRuta = :ruta, m.actualizadoEn = current_timestamp where m.id = :id")
-    void guardarRutaCarnet(Long id, String ruta);
 }

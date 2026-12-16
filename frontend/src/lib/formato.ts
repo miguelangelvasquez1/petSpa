@@ -1,4 +1,4 @@
-import type { DiaSemana, Tamano } from '../api/tipos'
+import type { DiaSemana, Tamano, Temperamento } from '../api/tipos'
 
 export const TAMANOS: { valor: Tamano; texto: string }[] = [
   { valor: 'PEQUENO', texto: 'Pequeño' },
@@ -74,3 +74,12 @@ export function duracion(minutos: number): string {
   if (h === 0) return `${m} min`
   return m === 0 ? `${h} h` : `${h} h ${m} min`
 }
+
+export const TEMPERAMENTOS: { valor: Temperamento; texto: string; emoji: string; descripcion: string }[] = [
+  { valor: 'TRANQUILO', texto: 'Tranquilo / Dócil', emoji: '😌', descripcion: 'Se deja manipular con facilidad y no se estresa.' },
+  { valor: 'JUGUETON', texto: 'Juguetón / Activo', emoji: '🐕', descripcion: 'Tiene mucha energía, es curioso y se mueve bastante.' },
+  { valor: 'TIMIDO', texto: 'Tímido / Nervioso', emoji: '😰', descripcion: 'Se asusta con ruidos o extraños; requiere paciencia.' },
+  { valor: 'REACTIVO', texto: 'Reactivo / Precaución', emoji: '⚠️', descripcion: 'Se estresa fácil y puede gruñir o intentar morder si se siente invadido.' },
+]
+
+export const infoTemperamento = (t: Temperamento) => TEMPERAMENTOS.find((x) => x.valor === t)!

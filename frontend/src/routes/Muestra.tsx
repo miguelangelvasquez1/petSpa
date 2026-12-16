@@ -207,7 +207,7 @@ export function Muestra() {
         <div className="grid gap-3">
           <Aviso tono="info">Información: tu cita quedó en la sede Norte.</Aviso>
           <Aviso tono="exito">Éxito: cambios guardados.</Aviso>
-          <Aviso tono="alerta">Alerta: el carnet de vacunación vence pronto.</Aviso>
+          <Aviso tono="alerta">Alerta: tu cita cambió de hora.</Aviso>
           <Aviso tono="error">Error: no se pudo guardar.</Aviso>
           <Aviso tono="neutro">Neutro: no hay novedades.</Aviso>
         </div>

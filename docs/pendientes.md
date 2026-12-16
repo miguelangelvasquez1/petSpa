@@ -6,14 +6,13 @@ Al cerrar un pendiente, bórralo de aquí.
 
 ## Estado
 
-- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V4 están escritas: **no editarlas**, los cambios van en V5.
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V9 están escritas: **no editar las ya aplicadas**, los cambios van en V10.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
 
 ## Git y despliegue
 
-- `develop` tiene commits sin push (Sprint 3: HU-7, 8, 9, 12, 15, 17; Sprint 4; y esta documentación). Revisar con `git status -sb`.
-  Sigue: push de `develop`, esperar el CI en verde y luego merge de `develop` a `main`.
+- Flujo: commit en `develop`, push, esperar el CI y el deploy de staging en verde y luego merge de `develop` a `main`.
 - Staging (`develop`) y producción (`main`) se despliegan cada uno en su workspace de Render, con su proyecto de Supabase.
   URL vigentes (Render agrega sufijo): staging `petspa-api-staging-rw3f` / `petspa-web-staging-bn23`; producción `petspa-api-34pf` / `petspa-web-vcww`.
   Si se recrea un servicio, el sufijo cambia y hay que actualizar `CORS_ORIGINS`, `FRONTEND_URL` y `VITE_API_URL` (Render y yaml).
@@ -40,7 +39,7 @@ Al cerrar un pendiente, bórralo de aquí.
 
 Mientras falten, el sistema sigue funcionando con las limitaciones que se indican.
 
-Valores iniciales (migración V5, 14/12/2026, editables en Configuración): recogida 30 min, tolerancia 30 min, cancelar con 2 h, recordatorio 1 h antes, carnet vencido **no** bloquea. Quedan por confirmar con el negocio.
+Valores iniciales (migración V5, 14/12/2026, editables en Configuración): recogida 30 min, tolerancia 30 min, cancelar con 2 h, recordatorio 1 h antes. Quedan por confirmar con el negocio.
 
 | Dato | Dónde | Efecto mientras falta |
 | --- | --- | --- |
@@ -52,8 +51,7 @@ Valores iniciales (migración V5, 14/12/2026, editables en Configuración): reco
 
 Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [contexto-proyecto.md](contexto-proyecto.md).
 
-1. `CARNET_BLOQUEA_AGENDA = true` bloquea solo la reserva y la reprogramación **en línea del cliente** (422 `CARNET_VENCIDO`).
-   El personal sí puede agendar. Se compara contra el día de la cita.
+1. (Quitado el 15/12/2026: el carnet y la fecha de vacunación ya no existen; migración V6.)
 2. Reporte (HU-11): los «ingresos estimados» son la suma de `valor_total` de las citas `ENTREGADA`, no pagos (no hay módulo de pagos).
    «Por realizar» son las citas `CONFIRMADA`, `RECIBIDA`, `EN_ATENCION` y `LISTA_PARA_RECOGER`.
 3. El aviso de retraso (HU-14) admite de 5 a 240 minutos. Es una validación técnica, no un valor del negocio.

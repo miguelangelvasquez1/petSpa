@@ -24,7 +24,7 @@ describe('HU-4: sedes y asignación de trabajadores', () => {
       'GET /ausencias': { cuerpo: [] },
       'PUT /groomers/7/asignaciones': (cuerpo) => {
         enviado = cuerpo
-        return { cuerpo: [{ groomerId: 7, diaSemana: 1, sedeId: 1 }] }
+        return { cuerpo: [{ groomerId: 7, diaSemana: 1, sedeId: 1, horaInicio: null, horaFin: null }] }
       },
     })
     const persona = userEvent.setup()
@@ -35,7 +35,74 @@ describe('HU-4: sedes y asignación de trabajadores', () => {
     expect(within(celda).getAllByRole('option').map((o) => o.textContent)).toEqual(['Descansa', 'Sede Centro'])
     expect(screen.queryByRole('combobox', { name: 'Ana, martes' })).not.toBeInTheDocument()
     await persona.selectOptions(celda, 'Sede Centro')
-    expect(enviado).toEqual({ dias: [{ diaSemana: 1, sedeId: 1 }] })
+    expect(enviado).toEqual({ dias: [{ diaSemana: 1, sedeId: 1, horaInicio: null, horaFin: null }] })
+  })
+
+  it('reparte un día en dos sedes: mañana en una y tarde en otra', async () => {
+    let enviado: unknown
+    const norte = { ...NORTE, horarios: [{ diaSemana: 1, horaApertura: '13:00:00', horaCierre: '18:00:00' }] }
+    simularApi({
+      'GET /sedes?incluirInactivas=true': { cuerpo: [CENTRO, norte] },
+      'GET /groomers': { cuerpo: [ANA] },
+      'GET /asignaciones': { cuerpo: [] },
+      'GET /ausencias': { cuerpo: [] },
+      'PUT /groomers/7/asignaciones': (cuerpo) => {
+        enviado = cuerpo
+        return { cuerpo: [] }
+      },
+    })
+    const persona = userEvent.setup()
+    abrir('/admin/sedes')
+    await persona.click(await screen.findByRole('button', { name: 'Por horas: Ana, lunes' }))
+    const editor = within(screen.getByRole('form', { name: 'Ana, lunes' }))
+    await persona.selectOptions(editor.getByLabelText('Sede'), 'Sede Centro')
+    await persona.click(editor.getByRole('button', { name: 'Añadir tramo' }))
+    await persona.selectOptions(editor.getAllByLabelText('Sede')[1], 'Sede Norte')
+    await persona.click(editor.getByRole('button', { name: 'Guardar tramos' }))
+    expect(editor.getByText(/Escribe las dos horas/)).toBeInTheDocument()
+
+    const desde = editor.getAllByLabelText('Desde')
+    const hasta = editor.getAllByLabelText('Hasta')
+    await persona.type(desde[0], '08:00')
+    await persona.type(hasta[0], '12:00')
+    await persona.type(desde[1], '13:00')
+    await persona.type(hasta[1], '18:00')
+    await persona.click(editor.getByRole('button', { name: 'Guardar tramos' }))
+    expect(enviado).toEqual({ dias: [
+      { diaSemana: 1, sedeId: 1, horaInicio: '08:00', horaFin: '12:00' },
+      { diaSemana: 1, sedeId: 2, horaInicio: '13:00', horaFin: '18:00' },
+    ] })
+  })
+
+  it('registra una ausencia por rango y horas, y muestra las citas que quedan sin cupo', async () => {
+    let enviado: unknown
+    const cita = {
+      id: 40, codigo: 'PS-7K3M', inicio: '2099-03-02T09:00:00-05:00', sede: { id: 1, nombre: 'Sede Centro' },
+      mascota: { id: 5, nombre: 'Max' }, cliente: { id: 2, nombre: 'Laura', telefono: '+573000000000' },
+    }
+    simularApi({
+      'GET /sedes?incluirInactivas=true': { cuerpo: [CENTRO] },
+      'GET /groomers': { cuerpo: [ANA] },
+      'GET /asignaciones': { cuerpo: [] },
+      'GET /ausencias': { cuerpo: [] },
+      'POST /ausencias': (cuerpo) => {
+        enviado = cuerpo
+        return { estado: 201, cuerpo: { id: 1, groomerNombre: 'Ana', ...(cuerpo as object) } }
+      },
+      'GET /citas/sin-cupo?desde=2099-03-02&hasta=2099-03-06': { cuerpo: [cita] },
+    })
+    const persona = userEvent.setup()
+    abrir('/admin/sedes')
+    await persona.selectOptions(await screen.findByLabelText('Trabajador'), 'Ana')
+    await persona.type(screen.getByLabelText('Desde'), '2099-03-02')
+    await persona.type(screen.getByLabelText('Hasta (opcional)'), '2099-03-06')
+    await persona.type(screen.getByLabelText('Hora inicial (opcional)'), '08:00')
+    await persona.click(screen.getByRole('button', { name: 'Registrar ausencia' }))
+    expect(screen.getByText(/Escribe las dos horas/)).toBeInTheDocument()
+    await persona.type(screen.getByLabelText('Hora final (opcional)'), '12:00')
+    await persona.click(screen.getByRole('button', { name: 'Registrar ausencia' }))
+    expect(await screen.findByRole('link', { name: 'PS-7K3M' })).toHaveAttribute('href', '/agenda/citas/40')
+    expect(enviado).toEqual({ groomerId: 7, desde: '2099-03-02', hasta: '2099-03-06', horaInicio: '08:00', horaFin: '12:00' })
   })
 
   it('no propone horarios y exige apertura y cierre en orden para los días marcados', async () => {

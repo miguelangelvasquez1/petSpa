@@ -13,7 +13,7 @@ la página `/muestra` (solo en desarrollo) los enseña. Usar solo los tokens, nu
 - Responde siempre en **español**.
 - Redacción: **no usar "aprobación"** ni sus variantes en hitos o entregables. Usar "completo", "definitivo" o "vigente".
 - **No inventar valores del negocio.** Lo pendiente del ERS 4.1 (duración de medianas, precios, horario y días,
-  tolerancia de llegada, plazo de recogida, anticipación para cancelar, exigencia del carnet de vacunación)
+  tolerancia de llegada, plazo de recogida, anticipación para cancelar)
   va en la tabla `parametro`, `tarifa_servicio` y `horario_trabajo` **sin valor por defecto**. Preguntar antes de fijar un valor.
 - Si algo es ambiguo y rehacerlo sería costoso, preguntar antes de seguir.
 - Todas las herramientas e infraestructura deben ser **gratuitas**.
@@ -28,8 +28,8 @@ la página `/muestra` (solo en desarrollo) los enseña. Usar solo los tokens, nu
 - **Sedes y capacidad (cambio del 02/12/2026; manda sobre el MER y la API de Notion donde difieran):**
   - El cliente elige **sede**, ve solo los días en que esa sede atiende y tiene capacidad, y elige la hora. **No elige trabajador.**
   - No hay horario por trabajador. Las tablas son `sede`, `horario_sede` (día y horas), `asignacion_trabajador`
-    (trabajador × día de la semana → sede, `UNIQUE (groomer_id, dia_semana)`) y `ausencia` (trabajador y fecha). Ya no existe la tabla `bloqueo`.
-  - Capacidad(sede, fecha) = trabajadores asignados ese día menos los ausentes. Es el número de mascotas que se atienden a la vez.
+    (tramo: trabajador × día de la semana → sede y horas; varios por día sin cruzarse, sin horas = todo el día de la sede; V8, 15/12/2026) y `ausencia` (trabajador, rango de fechas y horas opcionales por día; V9). Ya no existe la tabla `bloqueo`.
+  - Capacidad(sede, fecha, hora) = trabajadores presentes a esa hora menos los ausentes. Es el número de mascotas que se atienden a la vez. Hay relevo entre trabajadores.
   - `cita.sede_id` es obligatorio y `cita.groomer_id` es opcional (se llena al pasar a EN_ATENCION).
   - El cruce se evita por capacidad: `pg_advisory_xact_lock(sede, fecha)`, se vuelve a contar y, si la franja está llena, 409 `FRANJA_NO_DISPONIBLE`.
     Ya no se usa `EXCLUDE` por groomer.

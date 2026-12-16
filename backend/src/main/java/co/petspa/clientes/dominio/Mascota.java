@@ -2,6 +2,7 @@ package co.petspa.clientes.dominio;
 
 import co.petspa.compartido.dominio.EntidadAuditable;
 import co.petspa.compartido.dominio.Tamano;
+import co.petspa.compartido.dominio.Temperamento;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -23,9 +24,9 @@ public class Mascota extends EntidadAuditable {
     private Tamano tamano;
     private LocalDate fechaNacimiento;
     private String fotoRuta;
-    private String carnetRuta;
-    private LocalDate vacunacionVence;
     private LocalDate desparasitacionVence;
+    @Enumerated(EnumType.STRING)
+    private Temperamento temperamento;
     private String notas;
     private boolean agresiva;
     private boolean noAdmitir;
@@ -33,7 +34,7 @@ public class Mascota extends EntidadAuditable {
 
     /** Datos que edita el dueño o el personal. Las alertas internas van por otro camino (HU-18). */
     public record Datos(String nombre, String raza, Tamano tamano, LocalDate fechaNacimiento,
-            LocalDate vacunacionVence, LocalDate desparasitacionVence, String notas) {
+            LocalDate desparasitacionVence, Temperamento temperamento, String notas) {
     }
 
     protected Mascota() {
@@ -49,8 +50,8 @@ public class Mascota extends EntidadAuditable {
         this.raza = datos.raza().strip();
         this.tamano = datos.tamano();
         this.fechaNacimiento = datos.fechaNacimiento();
-        this.vacunacionVence = datos.vacunacionVence();
         this.desparasitacionVence = datos.desparasitacionVence();
+        this.temperamento = datos.temperamento();
         this.notas = datos.notas() == null || datos.notas().isBlank() ? null : datos.notas().strip();
     }
 
@@ -68,9 +69,10 @@ public class Mascota extends EntidadAuditable {
         return cambio;
     }
 
-    /** Borrado lógico: conserva el historial de citas. */
+    /** Borrado lógico: conserva el historial de citas. Pierde la foto para no ocupar el cupo ni el almacenamiento. */
     public void inactivar() {
         this.activa = false;
+        this.fotoRuta = null;
     }
 
     public Long getId() {
@@ -101,16 +103,12 @@ public class Mascota extends EntidadAuditable {
         return fotoRuta;
     }
 
-    public String getCarnetRuta() {
-        return carnetRuta;
-    }
-
-    public LocalDate getVacunacionVence() {
-        return vacunacionVence;
-    }
-
     public LocalDate getDesparasitacionVence() {
         return desparasitacionVence;
+    }
+
+    public Temperamento getTemperamento() {
+        return temperamento;
     }
 
     public String getNotas() {

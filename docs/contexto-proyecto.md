@@ -24,17 +24,17 @@ No existe Recepcionista. Un `ADMIN` puede tener perfil de groomer.
 - El cliente elige **sede**, ve solo los días en que esa sede atiende y tiene capacidad, y elige la hora. **No elige trabajador.**
 - **Servicio:** es uno solo con todo incluido. Duración y precio dependen del **tamaño** de la mascota (`PEQUENO`, `MEDIANO`, `GRANDE`), no de la raza.
   El catálogo conserva `servicio` y `tarifa_servicio` (una tarifa por servicio y tamaño).
-- **Capacidad(sede, fecha)** = trabajadores asignados a la sede ese día de la semana menos los ausentes en esa fecha.
-  Es el número de mascotas que se atienden a la vez.
+- **Capacidad(sede, fecha)** = trabajadores que están en la sede a cada hora según sus tramos del día de la semana,
+  sin contar los ausentes en esa fecha. Es el número de mascotas que se atienden a la vez. Un trabajador puede tener varios tramos el mismo día
+  (mañana en una sede, tarde en otra) sin cruzarse; un tramo sin horas es todo el horario de la sede. **Hay relevo** (15/12/2026): una cita puede
+  empezar con un trabajador y terminar con otro.
 - Una franja `[inicio, inicio + duración)` está disponible si, en cada intervalo de 30 min, las citas activas de la sede son menos que la capacidad.
   Citas activas = todas excepto `CANCELADA` y `NO_ASISTIO`.
 - **Concurrencia:** al reservar o reprogramar se toma `pg_advisory_xact_lock(sede, fecha)`, se vuelve a contar y, si está llena, responde 409 `FRANJA_NO_DISPONIBLE`.
   Ya no se usa `EXCLUDE` por groomer.
 - `cita.sede_id` es obligatorio. `cita.groomer_id` es opcional y se llena al pasar a `EN_ATENCION`.
 - Mascota con `noAdmitir`: no se agenda en línea (422 `MASCOTA_NO_ADMITIDA`, solo para el cliente).
-- **Carnet de vacunación:** no siempre se verifica. Por defecto solo genera una alerta al groomer y una advertencia;
-  bloquea la reserva o reprogramación **en línea del cliente** solo si `CARNET_BLOQUEA_AGENDA = true` y la vacunación o desparasitación
-  vence antes del día de la cita (422 `CARNET_VENCIDO`); el personal sí agenda (revisa el carnet en el local). La ficha compara contra la fecha de la cita.
+- **Carnet de vacunación (quitado el 15/12/2026):** ya no se sube la foto del carnet, no se guarda la fecha de vacunación y nada impide agendar por fechas vencidas. La fecha de vencimiento de la desparasitación se conserva solo como dato **opcional** de la mascota (V6).
 - **Recogida tardía:** el negocio puede aplicar multas por recoger tarde a la mascota (decisión tomada; el valor y la mecánica no están definidos).
 - Cancelar o reprogramar un cliente exige la anticipación `ANTICIPACION_CANCELAR_H`; fuera de plazo (422 `FUERA_DE_PLAZO_CANCELACION`) se le indica escribir por WhatsApp.
 - Ley 1581 de 2012: el registro exige aceptar la política (REQ-19). Las alertas internas (`agresiva`, `noAdmitir`, `propietarioComplicado`, observaciones)
@@ -59,7 +59,6 @@ Van en `parametro`, `tarifa_servicio` y `horario_sede` **sin valor por defecto**
 | Plazo de recogida | `parametro.PLAZO_RECOGIDA_MIN` |
 | Anticipación para cancelar | `parametro.ANTICIPACION_CANCELAR_H` |
 | Anticipación del recordatorio (HU-9 menciona 24 h) | `parametro.ANTICIPACION_RECORDATORIO_H` |
-| Si el carnet vencido bloquea la agenda | `parametro.CARNET_BLOQUEA_AGENDA` |
 | Multas por recogida tardía | sin diseño todavía |
 
 Mientras falte un parámetro obligatorio, la API responde 422 `PARAMETRO_PENDIENTE` y el panel de administración lo marca "Pendiente".
@@ -101,12 +100,12 @@ erDiagram
 | --- | --- |
 | `usuario` | email (único, `lower`), password_hash (BCrypt), rol (`CLIENTE`/`GROOMER`/`ADMIN`), activo |
 | `cliente` | usuario_id (nulo si lo registró un groomer), nombre, telefono (E.164 `+57…`, único), direccion, propietario_complicado, autoriza_datos_en, version_politica, acepta_whatsapp |
-| `mascota` | cliente_id, nombre, raza, tamano, fecha_nacimiento, foto_ruta, carnet_ruta, vacunacion_vence, desparasitacion_vence, notas (las escribe el dueño: alergias, temperamento), agresiva, no_admitir, activa |
+| `mascota` | cliente_id, nombre, raza, tamano, fecha_nacimiento, foto_ruta, desparasitacion_vence (opcional), temperamento (opcional: TRANQUILO, JUGUETON, TIMIDO o REACTIVO; migración V7; el groomer lo ve con emoji), notas (las escribe el dueño: alergias y otros cuidados), agresiva, no_admitir, activa |
 | `groomer` | usuario_id (único; rol `GROOMER` o `ADMIN`), nombre, activo |
 | `sede` | nombre, direccion, activa |
 | `horario_sede` | sede_id, dia_semana (1 = lunes … 7 = domingo), hora_apertura, hora_cierre; sin fila = la sede no atiende ese día |
-| `asignacion_trabajador` | groomer_id, dia_semana, sede_id; `UNIQUE (groomer_id, dia_semana)`; solo a sedes que atienden ese día |
-| `ausencia` | groomer_id, fecha (vacaciones, incapacidad); reduce la capacidad solo esa fecha |
+| `asignacion_trabajador` | un tramo: groomer_id, dia_semana, sede_id, hora_inicio y hora_fin (ambas nulas = todo el horario de la sede; V8). Varios por día sin cruzarse (lo valida el servicio); solo a sedes que atienden ese día y dentro de su horario |
+| `ausencia` | groomer_id, fecha_desde, fecha_hasta, hora_inicio y hora_fin (nulas = días completos; si vienen, aplican a cada día del rango; V9). Varias sin cruzarse, máximo un año cada una. Reduce la capacidad solo en esas fechas y horas |
 | `servicio` | nombre (único), descripcion, activo |
 | `tarifa_servicio` | servicio_id, tamano, duracion_min (> 0), valor (COP); `UNIQUE (servicio_id, tamano)` |
 | `cita` | codigo (`PS-7K3M`, único, para dictar en el check-in), mascota_id, sede_id, groomer_id (opcional), creada_por, canal (`EN_LINEA`/`WHATSAPP`/`LOCAL`), estado, inicio, fin, indicaciones (≤ 1000), hora_estimada_recogida, hora_llegada, hora_lista, hora_entrega, valor_total, motivo_cancelacion, version (bloqueo optimista) |
@@ -146,17 +145,17 @@ a otros clientes del día (`ADELANTAR_CITA`, HU-14). Si la atención va tarde, e
 ## 6. API REST (`/api/v1`, JSON `camelCase`, Bearer JWT)
 
 Errores en `ProblemDetail` (RFC 9457) con `codigo` estable: `VALIDACION` 400, `NO_AUTENTICADO` 401, `SIN_PERMISO` 403, `NO_ENCONTRADO` 404 (también para recursos ajenos),
-`FRANJA_NO_DISPONIBLE` y `TRANSICION_INVALIDA` 409, `FUERA_DE_PLAZO_CANCELACION`, `MASCOTA_NO_ADMITIDA`, `CARNET_VENCIDO`, `PARAMETRO_PENDIENTE` 422, `ERROR_INTERNO` 500.
-Sprint 2 agregó `SEDE_DUPLICADA` y `SEDE_NO_ATIENDE` 409 (asignar a una sede el día que no atiende, o cerrar un día con trabajadores asignados). Sprint 1 agregó `CREDENCIALES_INVALIDAS` 401, `TOKEN_INVALIDO` 400, `CORREO_YA_REGISTRADO`, `TELEFONO_YA_REGISTRADO`, `SERVICIO_DUPLICADO` y `CONFLICTO` 409, `ARCHIVO_MUY_GRANDE` 413 y `DEMASIADOS_INTENTOS` 429; los de `VALIDACION` traen `errores: [{campo, mensaje}]`.
+`FRANJA_NO_DISPONIBLE` y `TRANSICION_INVALIDA` 409, `FUERA_DE_PLAZO_CANCELACION`, `MASCOTA_NO_ADMITIDA`, `PARAMETRO_PENDIENTE` 422, `ERROR_INTERNO` 500.
+Límites de uso (15/12/2026): 10 mascotas activas y fotos de 3 mascotas por cliente (422 `LIMITE_ALCANZADO`, `petspa.limites-cliente.*`; eliminar una mascota borra su foto y libera el cupo); por usuario, 10 subidas de foto por hora y 60 lecturas por minuto (solo CLIENTE) con 429 `DEMASIADOS_INTENTOS` (`LimiteFotosFiltro`, `petspa.limite-uso.*`). `GET /mascotas/{id}/foto` lleva ETag y responde 304. Sprint 2 agregó `SEDE_DUPLICADA` y `SEDE_NO_ATIENDE` 409 (asignar a una sede el día u hora en que no atiende, o cerrar o recortar un día dejando tramos por fuera). Sprint 1 agregó `CREDENCIALES_INVALIDAS` 401, `TOKEN_INVALIDO` 400, `CORREO_YA_REGISTRADO`, `TELEFONO_YA_REGISTRADO`, `SERVICIO_DUPLICADO` y `CONFLICTO` 409, `ARCHIVO_MUY_GRANDE` 413 y `DEMASIADOS_INTENTOS` 429; los de `VALIDACION` traen `errores: [{campo, mensaje}]`.
 Fechas ISO-8601 con desfase; dinero con 2 decimales en COP; paginación `?page=&size=&sort=`; cambios de estado con `POST /citas/{id}/transiciones`.
 
 | Módulo (sprint) | Endpoints |
 | --- | --- |
 | auth (S1) | `POST /auth/registro` (exige `aceptaPolitica`), `/auth/login`, `/auth/recuperar` (siempre 204), `/auth/restablecer`, `GET /auth/yo` |
-| clientes y mascotas (S1, S4) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` y `/carnet` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas` (`agresiva`, `noAdmitir`; lo que no venga no cambia), `PATCH /clientes/{id}/alertas` (`propietarioComplicado`), `GET /mascotas/{id}/historial` (HU-10: citas no confirmadas de la más reciente a la más antigua, observaciones y cambios de alerta), `POST /mascotas/{id}/observaciones` (`texto`, `citaId` opcional de una cita ya en atención o después). Solo personal |
+| clientes y mascotas (S1, S4) | `/clientes?q=`, `/clientes/yo`, `/clientes/{id}`, `/mascotas`, `/mascotas/{id}`, `GET/PUT /mascotas/{id}/foto` (≤ 5 MB, campo `archivo`), `PATCH /mascotas/{id}/alertas` (`agresiva`, `noAdmitir`; lo que no venga no cambia), `PATCH /clientes/{id}/alertas` (`propietarioComplicado`), `GET /mascotas/{id}/historial` (HU-10: citas no confirmadas de la más reciente a la más antigua, observaciones y cambios de alerta), `POST /mascotas/{id}/observaciones` (`texto`, `citaId` opcional de una cita ya en atención o después). Solo personal |
 | servicios (S1) | `GET /servicios` (público), `POST/PUT /servicios`, `PATCH /servicios/{id}/estado` |
-| agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias`, `DELETE /ausencias/{id}` |
-| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/{id}/disponibilidad?sedeId=&fecha=` (HU-7: excluye la propia cita), `POST /citas/{id}/reprogramar`, `/cancelar` (HU-7), `GET /agenda?fecha=&sedeId=` (HU-8; sin sede, la del trabajador ese día), `GET /citas/buscar?q=&fecha=` (código, mascota, cliente o teléfono), `GET /citas/{id}/ficha` y `POST /citas/{id}/transiciones` (HU-17; ADMIN puede indicar `groomerId` al iniciar), `GET /citas/pendientes-recoger?sedeId=` (HU-13: minutos de espera, `venceEn` y `plazoVencido`, nulos sin `PLAZO_RECOGIDA_MIN`), `GET /citas/{id}/clientes-a-avisar?tipo=ADELANTAR_CITA\|RETRASO` y `POST /citas/{id}/avisar-agendados` (`tipo`, `citaIds`, `retrasoMin`; HU-14: confirmadas posteriores del mismo día y sede) |
+| agenda (S2, HU-4 hecha) | `GET /sedes` (con sesión; `?incluirInactivas=true` solo ADMIN), `POST/PUT /sedes`, `PATCH /sedes/{id}/estado`, `PUT /sedes/{id}/horarios` (los días que no vengan quedan cerrados), `GET /groomers` (personal; el correo solo al ADMIN), `POST /groomers` (ADMIN: crea la cuenta GROOMER con contraseña inicial o reutiliza la de un ADMIN), `PATCH /groomers/{id}/estado`, `GET /asignaciones`, `PUT /groomers/{id}/asignaciones` (semana completa del trabajador, un elemento por tramo con `horaInicio` y `horaFin` opcionales; día ausente = descansa), `GET /ausencias?desde=&hasta=`, `POST /ausencias` (`groomerId`, `desde`, `hasta`, `horaInicio`, `horaFin`; solo los dos primeros obligatorios), `DELETE /ausencias/{id}` |
+| disponibilidad y citas (S2, S3) | `GET /disponibilidad?mascotaId=&servicioIds=&sedeId=&fecha=` (sin `fecha`: días con cupo; con `fecha`: horas de inicio libres; franjas cada 30 min desde la apertura), `POST /citas` (el personal envía `canal` WHATSAPP o LOCAL), `GET /citas` (cliente: las suyas; personal: `?desde=&hasta=&sedeId=`, máximo 62 días), `GET /citas/{id}`, `PATCH /citas/{id}/indicaciones` (HU-16; el cliente solo antes de la cita), `GET /citas/{id}/disponibilidad?sedeId=&fecha=` (HU-7: excluye la propia cita), `POST /citas/{id}/reprogramar`, `/cancelar` (HU-7), `GET /agenda?fecha=&sedeId=` (HU-8; sin sede, la del trabajador ese día), `GET /citas/buscar?q=&fecha=` (código, mascota, cliente o teléfono), `GET /citas/{id}/ficha` y `POST /citas/{id}/transiciones` (HU-17; ADMIN puede indicar `groomerId` al iniciar), `GET /citas/sin-cupo?desde=&hasta=` (confirmadas futuras sin trabajadores suficientes, p. ej. por una ausencia; la ausencia se registra igual y el panel las muestra), `GET /citas/pendientes-recoger?sedeId=` (HU-13: minutos de espera, `venceEn` y `plazoVencido`, nulos sin `PLAZO_RECOGIDA_MIN`), `GET /citas/{id}/clientes-a-avisar?tipo=ADELANTAR_CITA\|RETRASO` y `POST /citas/{id}/avisar-agendados` (`tipo`, `citaIds`, `retrasoMin`; HU-14: confirmadas posteriores del mismo día y sede) |
 | notificaciones y configuración (S3) | `GET /citas/{id}/notificaciones`, `POST /notificaciones/{id}/reintentar`, `GET /notificaciones/{id}/enlace-manual`, `GET/PUT /parametros` (PUT solo ADMIN), `GET /condiciones` (tolerancia, plazo de recogida y anticipación para cancelar, para el cliente), `GET /plantillas`, `PUT /plantillas/{tipo}`, `GET /notificaciones/canal` (ADMIN) |
 | reportes (S4) | `GET /reportes/citas?desde=&hasta=&sedeId=&formato=csv` (ADMIN; fechas inclusive, máximo 366 días; sin `formato`, JSON). Totales, por estado, por sede y por trabajador. Ingresos estimados = valor de las citas `ENTREGADA`; por realizar = citas en curso |
 | integraciones (sin JWT) | `GET/POST /webhooks/whatsapp` (verify token y firma `X-Hub-Signature-256`), `POST /internal/tareas/ejecutar` (`X-Cron-Token`), `GET /actuator/health` |

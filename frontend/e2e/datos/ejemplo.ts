@@ -42,15 +42,16 @@ export const TRABAJADORES: Trabajador[] = [
 ]
 
 export const ASIGNACIONES: Asignacion[] = [
-  ...([1, 2, 3, 4, 5] as const).map((diaSemana) => ({ groomerId: 21, diaSemana, sedeId: 1 })),
-  { groomerId: 21, diaSemana: 6, sedeId: 2 },
-  ...([2, 3, 4, 5, 6] as const).map((diaSemana) => ({ groomerId: 22, diaSemana, sedeId: 2 })),
-  { groomerId: 20, diaSemana: 6, sedeId: 1 },
+  ...([1, 2, 3, 4, 5] as const).map((diaSemana) => ({ groomerId: 21, diaSemana, sedeId: 1, horaInicio: null, horaFin: null })),
+  { groomerId: 21, diaSemana: 6, sedeId: 2, horaInicio: null, horaFin: null },
+  ...([2, 3, 4, 5, 6] as const).map((diaSemana) => ({ groomerId: 22, diaSemana, sedeId: 2, horaInicio: null, horaFin: null })),
+  { groomerId: 20, diaSemana: 6, sedeId: 1, horaInicio: '08:00:00', horaFin: '12:00:00' },
+  { groomerId: 20, diaSemana: 6, sedeId: 2, horaInicio: '13:00:00', horaFin: '16:00:00' },
 ]
 
 export const AUSENCIAS: Ausencia[] = [
-  { id: 1, groomerId: 22, groomerNombre: 'Julián Herrera', fecha: '2026-12-18' },
-  { id: 2, groomerId: 21, groomerNombre: 'Camila Rojas', fecha: '2026-12-24' },
+  { id: 1, groomerId: 22, groomerNombre: 'Julián Herrera', desde: '2026-12-21', hasta: '2026-12-24', horaInicio: null, horaFin: null },
+  { id: 2, groomerId: 21, groomerNombre: 'Camila Rojas', desde: '2026-12-24', hasta: '2026-12-24', horaInicio: '08:00:00', horaFin: '12:00:00' },
 ]
 
 // ---------- Servicios (valores de ejemplo; null = pendiente) ----------
@@ -121,28 +122,28 @@ export const PERFIL: Perfil = {
 export const MASCOTAS: Mascota[] = [
   {
     id: 11, clienteId: 1, nombre: 'Luna', raza: 'French poodle', tamano: 'PEQUENO', fechaNacimiento: '2021-04-10',
-    vacunacionVence: '2027-03-01', desparasitacionVence: '2027-01-20', notas: 'Le dan miedo los secadores ruidosos.',
-    tieneFoto: true, tieneCarnet: true, agresiva: false, noAdmitir: false,
+    desparasitacionVence: '2027-01-20', temperamento: 'TIMIDO', notas: 'Le dan miedo los secadores ruidosos.',
+    tieneFoto: true, agresiva: false, noAdmitir: false,
   },
   {
     id: 12, clienteId: 1, nombre: 'Rocky', raza: 'Golden retriever', tamano: 'GRANDE', fechaNacimiento: '2019-09-02',
-    vacunacionVence: '2026-11-30', desparasitacionVence: null, notas: null,
-    tieneFoto: false, tieneCarnet: true, agresiva: true, noAdmitir: false,
+    desparasitacionVence: null, temperamento: 'TRANQUILO', notas: null,
+    tieneFoto: false, agresiva: true, noAdmitir: false,
   },
   {
     id: 13, clienteId: 1, nombre: 'Canela', raza: 'Schnauzer miniatura', tamano: 'MEDIANO', fechaNacimiento: '2024-02-18',
-    vacunacionVence: null, desparasitacionVence: null, notas: 'Alérgica al champú de avena.',
-    tieneFoto: false, tieneCarnet: false, agresiva: false, noAdmitir: false,
+    desparasitacionVence: null, temperamento: null, notas: 'Alérgica al champú de avena.',
+    tieneFoto: false, agresiva: false, noAdmitir: false,
   },
   {
     id: 14, clienteId: 2, nombre: 'Thor', raza: 'Pastor alemán', tamano: 'GRANDE', fechaNacimiento: '2020-06-15',
-    vacunacionVence: '2027-05-10', desparasitacionVence: '2027-02-01', notas: null,
-    tieneFoto: false, tieneCarnet: true, agresiva: true, noAdmitir: true,
+    desparasitacionVence: '2027-02-01', temperamento: 'REACTIVO', notas: null,
+    tieneFoto: false, agresiva: true, noAdmitir: true,
   },
   {
     id: 15, clienteId: 3, nombre: 'Max', raza: 'Shih tzu', tamano: 'PEQUENO', fechaNacimiento: '2022-11-03',
-    vacunacionVence: '2027-08-22', desparasitacionVence: '2027-01-05', notas: null,
-    tieneFoto: true, tieneCarnet: false, agresiva: false, noAdmitir: false,
+    desparasitacionVence: '2027-01-05', temperamento: 'JUGUETON', notas: null,
+    tieneFoto: true, agresiva: false, noAdmitir: false,
   },
 ]
 
@@ -183,14 +184,12 @@ export const CITAS: Cita[] = [
 function citaPersonal(c: Cita, clienteId: number, extra: Partial<CitaPersonal> = {}): CitaPersonal {
   const m = MASCOTAS.find((x) => x.id === c.mascota.id)!
   const cl = CLIENTES.find((x) => x.id === clienteId)!
-  const vencida = (f: string | null) => f !== null && f < c.inicio.slice(0, 10)
   return {
     ...c,
     cliente: { id: cl.id, nombre: cl.nombre, telefono: cl.telefono, propietarioComplicado: cl.propietarioComplicado },
     mascota: {
-      id: m.id, nombre: m.nombre, raza: m.raza, tamano: m.tamano, fechaNacimiento: m.fechaNacimiento, notas: m.notas,
-      tieneFoto: m.tieneFoto, vacunacionVence: m.vacunacionVence, vacunacionVencida: vencida(m.vacunacionVence),
-      desparasitacionVence: m.desparasitacionVence, desparasitacionVencida: vencida(m.desparasitacionVence),
+      id: m.id, nombre: m.nombre, raza: m.raza, tamano: m.tamano, fechaNacimiento: m.fechaNacimiento, temperamento: m.temperamento, notas: m.notas,
+      tieneFoto: m.tieneFoto, desparasitacionVence: m.desparasitacionVence,
       agresiva: !!m.agresiva, noAdmitir: !!m.noAdmitir,
     },
     groomer: null, horaLlegada: null, horaLista: null, horaEntrega: null, motivoCancelacion: null, llegadaTarde: null,
@@ -284,7 +283,6 @@ export const PARAMETROS: Parametro[] = [
   { clave: 'PLAZO_RECOGIDA_MIN', valor: null, tipo: 'ENTERO', editable: true, pendiente: true, descripcion: 'Minutos para recoger a la mascota después del aviso de lista; al vencer se envía el segundo aviso' },
   { clave: 'ANTICIPACION_CANCELAR_H', valor: null, tipo: 'ENTERO', editable: true, pendiente: true, descripcion: 'Horas de anticipación con que el cliente puede cancelar o reprogramar en línea' },
   { clave: 'ANTICIPACION_RECORDATORIO_H', valor: null, tipo: 'ENTERO', editable: true, pendiente: true, descripcion: 'Horas antes de la cita en que se envía el recordatorio' },
-  { clave: 'CARNET_BLOQUEA_AGENDA', valor: null, tipo: 'BOOLEANO', editable: true, pendiente: true, descripcion: 'Si el carnet de vacunación vencido impide agendar' },
 ]
 
 export const CONDICIONES: Condiciones = { toleranciaLlegadaMin: null, plazoRecogidaMin: null, anticipacionCancelarH: null }
@@ -358,7 +356,7 @@ export const reporteDe = (desde: string, hasta: string, sedeId: number | null): 
   ],
 })
 
-/** Ilustración simple en SVG para la foto y el carnet. */
+/** Ilustración simple en SVG para la foto de la mascota. */
 export const IMAGEN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
 <rect width="400" height="400" fill="#f5e6f0"/>
 <g fill="#8b3a62">

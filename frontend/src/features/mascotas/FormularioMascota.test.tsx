@@ -7,7 +7,7 @@ import { abrir, sesionDe, simularApi } from '../../test/utilidades'
 
 const MAX: Mascota = {
   id: 7, clienteId: 1, nombre: 'Max', raza: 'French poodle', tamano: 'PEQUENO', fechaNacimiento: null,
-  vacunacionVence: '2020-01-01', desparasitacionVence: null, notas: null, tieneFoto: false, tieneCarnet: false,
+  desparasitacionVence: null, temperamento: null, notas: null, tieneFoto: false,
 }
 
 describe('HU-2: registrar mis mascotas', () => {
@@ -23,10 +23,10 @@ describe('HU-2: registrar mis mascotas', () => {
     expect(red).not.toHaveBeenCalled()
   })
 
-  it('guarda los datos, sube el carnet y, si la imagen falla, lo avisa sin perder la mascota', async () => {
+  it('guarda los datos, sube la foto y, si la imagen falla, lo avisa sin perder la mascota', async () => {
     const red = simularApi({
       'POST /mascotas': { estado: 201, cuerpo: MAX },
-      'PUT /mascotas/7/carnet': { estado: 400, cuerpo: { codigo: 'VALIDACION', detail: 'El archivo debe ser una imagen.' } },
+      'PUT /mascotas/7/foto': { estado: 400, cuerpo: { codigo: 'VALIDACION', detail: 'El archivo debe ser una imagen.' } },
       'GET /mascotas/7': { cuerpo: MAX },
     })
     const persona = userEvent.setup()
@@ -34,12 +34,11 @@ describe('HU-2: registrar mis mascotas', () => {
     await persona.type(screen.getByLabelText(/^nombre/i), 'Max')
     await persona.type(screen.getByLabelText(/raza/i), 'French poodle')
     await persona.selectOptions(screen.getByLabelText(/tamaño/i), 'PEQUENO')
-    await persona.upload(screen.getByLabelText(/foto del carnet/i), new File(['x'], 'carnet.jpg', { type: 'image/jpeg' }))
+    await persona.upload(screen.getByLabelText(/foto de la mascota/i), new File(['x'], 'foto.jpg', { type: 'image/jpeg' }))
     await persona.click(screen.getByRole('button', { name: 'Guardar' }))
 
     expect(await screen.findByRole('heading', { name: 'Max' })).toBeInTheDocument()
-    expect(screen.getByText(/no pudimos guardar la foto del carnet/i)).toBeInTheDocument()
-    expect(screen.getByText('Vacuna vencida')).toBeInTheDocument()
+    expect(screen.getByText(/no pudimos guardar la foto de la mascota/i)).toBeInTheDocument()
     expect(red.mock.calls.filter(([, o]) => o.method === 'POST')).toHaveLength(1)
   })
 })

@@ -5,6 +5,7 @@ import co.petspa.agenda.dominio.Ausencia;
 import co.petspa.agenda.dominio.Groomer;
 import co.petspa.agenda.dominio.HorarioSede;
 import co.petspa.agenda.dominio.Sede;
+import co.petspa.agenda.servicio.TrabajadorServicio;
 import co.petspa.compartido.seguridad.Rol;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -19,7 +20,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /** Cuerpos de petición y respuesta del módulo agenda. Días de la semana: 1 = lunes … 7 = domingo. */
@@ -105,42 +105,62 @@ public final class AgendaDto {
         }
     }
 
+    /** Sin horas, el tramo es todo el horario de la sede ese día. */
     public record DiaAsignado(
             @NotNull(message = MSG_DIA) @Min(value = 1, message = MSG_DIA) @Max(value = 7, message = MSG_DIA) Integer diaSemana,
-            @NotNull(message = "Elige la sede") Long sedeId) {
+            @NotNull(message = "Elige la sede") Long sedeId, LocalTime horaInicio, LocalTime horaFin) {
+
+        @AssertTrue(message = "Escribe las dos horas, con el fin después del inicio")
+        boolean isHorasEnOrden() {
+            return horaInicio == null ? horaFin == null : horaFin != null && horaInicio.isBefore(horaFin);
+        }
     }
 
-    /** Los días que no vengan son de descanso. */
+    /** Un elemento por tramo; un día puede tener varios. Los días que no vengan son de descanso. */
     public record SemanaPeticion(
             @NotNull(message = "Faltan los días") List<@NotNull(message = "Día vacío") @Valid DiaAsignado> dias) {
 
-        @AssertTrue(message = "Un trabajador no puede estar en dos sedes el mismo día")
-        boolean isDiasSinRepetir() {
-            return dias == null || dias.stream().map(d -> d == null ? null : d.diaSemana()).filter(Objects::nonNull)
-                    .distinct().count() == dias.stream().filter(d -> d != null && d.diaSemana() != null).count();
-        }
-
-        Map<DayOfWeek, Long> sedePorDia() {
-            return dias.stream().collect(Collectors.toMap(d -> DayOfWeek.of(d.diaSemana()), DiaAsignado::sedeId));
+        List<TrabajadorServicio.Tramo> tramos() {
+            return dias.stream().map(d -> new TrabajadorServicio.Tramo(DayOfWeek.of(d.diaSemana()), d.sedeId(),
+                    d.horaInicio(), d.horaFin())).toList();
         }
     }
 
-    public record AsignacionRespuesta(Long groomerId, int diaSemana, Long sedeId) {
+    public record AsignacionRespuesta(Long groomerId, int diaSemana, Long sedeId, LocalTime horaInicio, LocalTime horaFin) {
 
         static AsignacionRespuesta de(AsignacionTrabajador a) {
-            return new AsignacionRespuesta(a.getGroomer().getId(), a.getDia().getValue(), a.getSede().getId());
+            return new AsignacionRespuesta(a.getGroomer().getId(), a.getDia().getValue(), a.getSede().getId(),
+                    a.getHoraInicio(), a.getHoraFin());
         }
     }
 
+    /** Sin {@code hasta} es un solo día; sin horas, días completos. Las horas aplican a cada día del rango. */
     public record AusenciaPeticion(
             @NotNull(message = "Elige el trabajador") Long groomerId,
-            @NotNull(message = "Elige la fecha") LocalDate fecha) {
+            @NotNull(message = "Elige la fecha") LocalDate desde, LocalDate hasta,
+            LocalTime horaInicio, LocalTime horaFin) {
+
+        @AssertTrue(message = "La fecha final no puede ser anterior a la inicial")
+        boolean isFechasEnOrden() {
+            return desde == null || hasta == null || !hasta.isBefore(desde);
+        }
+
+        @AssertTrue(message = "Escribe las dos horas, con el fin después del inicio")
+        boolean isHorasEnOrden() {
+            return horaInicio == null ? horaFin == null : horaFin != null && horaInicio.isBefore(horaFin);
+        }
+
+        LocalDate ultimoDia() {
+            return hasta != null ? hasta : desde;
+        }
     }
 
-    public record AusenciaRespuesta(Long id, Long groomerId, String groomerNombre, LocalDate fecha) {
+    public record AusenciaRespuesta(Long id, Long groomerId, String groomerNombre, LocalDate desde, LocalDate hasta,
+            LocalTime horaInicio, LocalTime horaFin) {
 
         static AusenciaRespuesta de(Ausencia a) {
-            return new AusenciaRespuesta(a.getId(), a.getGroomer().getId(), a.getGroomer().getNombre(), a.getFecha());
+            return new AusenciaRespuesta(a.getId(), a.getGroomer().getId(), a.getGroomer().getNombre(),
+                    a.getFechaDesde(), a.getFechaHasta(), a.getHoraInicio(), a.getHoraFin());
         }
     }
 }

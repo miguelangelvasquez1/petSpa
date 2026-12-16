@@ -53,7 +53,7 @@ export function PoliticaDatos() {
           <Seccion titulo="Qué datos guardamos" icono={Database}>
             <ul className="grid list-disc gap-1 pl-5 marker:text-primario-500">
               <li>Tuyos: nombre, celular, correo y, si la escribes, tu dirección.</li>
-              <li>De tu mascota: nombre, raza, tamaño, fecha de nacimiento, fotos, fechas del carnet y las notas que nos dejes.</li>
+              <li>De tu mascota: nombre, raza, tamaño, fecha de nacimiento, fotos, la fecha de desparasitación y las notas que nos dejes.</li>
               <li>Información del servicio que registra el personal para atender a tu mascota con seguridad.</li>
             </ul>
           </Seccion>

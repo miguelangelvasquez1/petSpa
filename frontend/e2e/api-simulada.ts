@@ -42,7 +42,7 @@ function rutas(rol: Rol): [string, RegExp, Manejador][] {
       const encontrada = mascota(Number(m[1]))
       return encontrada ? d.mascotaPara(encontrada, rol) : noEncontrado('La mascota no existe.')
     }],
-    ['GET', /^\/mascotas\/\d+\/(foto|carnet)$/, () => new Respuesta(200, d.IMAGEN_SVG, 'image/svg+xml')],
+    ['GET', /^\/mascotas\/\d+\/foto$/, () => new Respuesta(200, d.IMAGEN_SVG, 'image/svg+xml')],
     ['GET', /^\/mascotas\/(\d+)\/historial$/, (m) => personal ? d.HISTORIAL(Number(m[1])) : new Respuesta(403, { codigo: 'PROHIBIDO', detail: 'Solo para el personal.' })],
 
     ['GET', /^\/servicios$/, (_m, q) => q.get('incluirInactivos') ? d.SERVICIOS : d.SERVICIOS.filter((s) => s.activo)],
@@ -50,6 +50,7 @@ function rutas(rol: Rol): [string, RegExp, Manejador][] {
     ['GET', /^\/groomers$/, () => rol === 'ADMIN' ? d.TRABAJADORES : d.TRABAJADORES.map(({ id, nombre, activo }) => ({ id, nombre, activo }))],
     ['GET', /^\/asignaciones$/, () => d.ASIGNACIONES],
     ['GET', /^\/ausencias$/, () => d.AUSENCIAS],
+    ['GET', /^\/citas\/sin-cupo$/, () => []],
 
     ['GET', /^\/disponibilidad$/, (_m, q) => {
       const fecha = q.get('fecha')

@@ -99,7 +99,7 @@ export function Agendar() {
       {paso === 3 && (
         <Tarjeta className="grid gap-5">
           <CampoLargo
-            etiqueta="¿Qué quieres que le hagamos? (opcional)" maxLength={1000} rows={5} value={e.indicaciones}
+            etiqueta="¿Hay algún detalle extra que debamos tener en cuenta? (opcional)" maxLength={1000} rows={5} value={e.indicaciones}
             ayuda="Tipo de corte, largo, zonas, cuidados especiales, moña o pañoleta. Máximo 1000 caracteres."
             onChange={(ev) => cambiar({ indicaciones: ev.target.value })}
           />
@@ -214,8 +214,13 @@ function PasoServicios({ mascota, elegidos, atras, seguir }:
               className={`${FILA} ${pendiente ? 'cursor-not-allowed border-dashed bg-fondo text-tinta-suave hover:border-borde hover:bg-fondo' : ''}`}>
               <input type="checkbox" className="size-5 shrink-0 cursor-pointer accent-primario-600 outline-none disabled:cursor-not-allowed"
                 disabled={pendiente} checked={marcados.includes(s.id)} onChange={() => alternar(s.id)} />
-              <span className="min-w-0 flex-1 font-medium">{s.nombre}</span>
-              <span className="text-right tabular-nums">{pendiente ? 'Precio por confirmar' : `${pesos(t.valor!)} · ${t.duracionMin} min`}</span>
+              <span className="grid min-w-0 flex-1 gap-1">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-medium">{s.nombre}</span>
+                  <span className="ml-auto text-right tabular-nums">{pendiente ? 'Precio por confirmar' : `${pesos(t.valor!)} · ${t.duracionMin} min`}</span>
+                </span>
+                {s.descripcion && <span className="whitespace-pre-line text-tinta-suave">{s.descripcion}</span>}
+              </span>
             </label>
           )
         })}

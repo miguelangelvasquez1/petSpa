@@ -1,7 +1,7 @@
-import { Ban, ChevronRight, PawPrint, ShieldAlert, Syringe } from 'lucide-react'
+import { Ban, ChevronRight, PawPrint, ShieldAlert } from 'lucide-react'
 import type { Mascota } from '../../api/tipos'
 import { Chip, TarjetaEnlace } from '../../components/ui'
-import { edad, hoy, textoTamano } from '../../lib/formato'
+import { edad, textoTamano } from '../../lib/formato'
 import { ImagenMascota } from './ImagenMascota'
 
 /** Foto redonda con marco; sin foto, una huella sobre celeste (decorativa: el nombre siempre va al lado). */
@@ -20,7 +20,6 @@ export function Avatar({ mascota, className = 'size-14' }:
 const icono = 'size-3.5 shrink-0'
 
 export function DatosBasicos({ mascota: m }: { mascota: Mascota }) {
-  const vencida = (fecha: string | null) => fecha !== null && fecha < hoy()
   return (
     <>
       <p className="text-sm text-tinta-suave">
@@ -29,8 +28,6 @@ export function DatosBasicos({ mascota: m }: { mascota: Mascota }) {
       <div className="flex flex-wrap gap-1 empty:hidden">
         {m.noAdmitir && <Chip tono="error"><Ban aria-hidden="true" className={icono} />No admitir</Chip>}
         {m.agresiva && <Chip tono="error"><ShieldAlert aria-hidden="true" className={icono} />Agresiva</Chip>}
-        {vencida(m.vacunacionVence) && <Chip tono="alerta"><Syringe aria-hidden="true" className={icono} />Vacuna vencida</Chip>}
-        {vencida(m.desparasitacionVence) && <Chip tono="alerta"><Syringe aria-hidden="true" className={icono} />Desparasitación vencida</Chip>}
       </div>
     </>
   )

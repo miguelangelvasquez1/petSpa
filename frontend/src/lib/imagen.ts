@@ -1,7 +1,7 @@
 /** Debe coincidir con spring.servlet.multipart.max-file-size del backend. */
 export const MAXIMO_SUBIDA_BYTES = 5 * 1024 * 1024
 
-/** Lado mayor máximo, en píxeles: suficiente para leer un carnet y ver bien la foto de la mascota. */
+/** Lado mayor máximo, en píxeles: suficiente para ver bien la foto de la mascota. */
 const LADO_MAXIMO = 1600
 const CALIDAD = 0.8
 

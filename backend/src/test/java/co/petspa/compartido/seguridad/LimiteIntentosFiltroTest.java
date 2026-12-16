@@ -28,6 +28,15 @@ class LimiteIntentosFiltroTest extends PruebaIntegracion {
         assertThat(estado(filtro, "/api/v1/auth/registro", "10.0.0.1")).isEqualTo(200);
     }
 
+    @Test
+    @DisplayName("Con una lista en la cabecera de IP solo cuenta el último valor, que es el del proxy")
+    void ignoraIpsFalsificadas() throws Exception {
+        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 2, "X-Ip-Real");
+        assertThat(estado(filtro, "/api/v1/auth/login", "1.1.1.1, 10.0.0.9")).isEqualTo(200);
+        assertThat(estado(filtro, "/api/v1/auth/login", "2.2.2.2, 10.0.0.9")).isEqualTo(200);
+        assertThat(estado(filtro, "/api/v1/auth/login", "3.3.3.3, 10.0.0.9")).isEqualTo(429);
+    }
+
     private static int estado(LimiteIntentosFiltro filtro, String ruta, String ip) throws Exception {
         MockHttpServletRequest peticion = new MockHttpServletRequest("POST", ruta);
         peticion.addHeader("X-Ip-Real", ip);

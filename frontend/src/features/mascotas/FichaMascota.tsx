@@ -1,17 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { LucideIcon } from 'lucide-react'
-import { Cake, FileImage, NotebookPen, Pencil, Pill, Syringe, Trash2 } from 'lucide-react'
+import { Cake, NotebookPen, Pencil, Pill, Smile, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Mascota } from '../../api/tipos'
-import { Aviso, Boton, BotonEnlace, Cargando, DatoFicha, Encabezado, FalloCarga, Tarjeta, TituloSeccion } from '../../components/ui'
-import { fecha } from '../../lib/formato'
+import { Aviso, Boton, BotonEnlace, Cargando, DatoFicha, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import { fecha, infoTemperamento } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
-import { AlertaCarnet } from './carnet'
 import { AlertasInternas, HistorialMascota } from './HistorialMascota'
-import { ImagenMascota } from './ImagenMascota'
 import { Avatar, DatosBasicos } from './resumen'
 
 export function FichaMascota() {
@@ -37,8 +35,8 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
   })
   const datos: [string, string | null, LucideIcon][] = [
     ['Nacimiento', m.fechaNacimiento && fecha(m.fechaNacimiento), Cake],
-    ['Vence la vacuna', m.vacunacionVence && fecha(m.vacunacionVence), Syringe],
     ['Vence la desparasitación', m.desparasitacionVence && fecha(m.desparasitacionVence), Pill],
+    ['Temperamento', m.temperamento && `${infoTemperamento(m.temperamento).emoji} ${infoTemperamento(m.temperamento).texto}`, Smile],
     ['Notas', m.notas, NotebookPen],
   ]
 
@@ -48,7 +46,6 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
         <BotonEnlace variante="secundario" icono={Pencil} to="editar">Editar</BotonEnlace>
       </Encabezado>
       {avisoImagen && <Aviso tono="alerta">{avisoImagen}</Aviso>}
-      <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} />
 
       <Tarjeta relleno={false} className="grid gap-4 overflow-hidden">
         <div className="flex items-center gap-4 bg-cielo-50 p-4 sm:p-5">
@@ -69,14 +66,6 @@ function Ficha({ mascota: m }: { mascota: Mascota }) {
       </Tarjeta>
 
       {!esCliente && <AlertasInternas mascota={m} />}
-
-      <Tarjeta className="grid gap-3">
-        <TituloSeccion icono={FileImage}>Carnet de vacunación</TituloSeccion>
-        {m.tieneCarnet
-          ? <ImagenMascota id={m.id} tipo="carnet" alt={`Carnet de vacunación de ${m.nombre}`}
-              className="max-h-96 min-h-32 w-full rounded-control border border-borde bg-fondo object-contain" />
-          : <p className="text-tinta-suave">Sin foto del carnet. Puedes agregarla en Editar.</p>}
-      </Tarjeta>
 
       {!esCliente && <HistorialMascota mascotaId={m.id} />}
 

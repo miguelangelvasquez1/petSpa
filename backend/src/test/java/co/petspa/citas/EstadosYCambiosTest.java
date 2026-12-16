@@ -20,6 +20,20 @@ class EstadosYCambiosTest extends EscenarioCitas {
     private static final String DISPONIBILIDAD = "/api/v1/disponibilidad?mascotaId=%d&servicioIds=%d&sedeId=%d&fecha=%s";
 
     @Test
+    @DisplayName("Una ausencia deja sin cupo las citas de esas horas, y el personal las puede consultar")
+    void citasSinCupo() throws Exception {
+        String sinCupo = "/api/v1/citas/sin-cupo?desde=" + DIA + "&hasta=" + DIA;
+        long cita = reservarId(cliente.token(), a("09:00"));
+        enviar(get(sinCupo), admin).andExpect(status().isOk()).andExpect(jsonPath("$[*].id", not(hasItem((int) cita))));
+
+        enviar(post("/api/v1/ausencias"), admin,
+                "{\"groomerId\": %d, \"desde\": \"%s\", \"horaInicio\": \"09:30\", \"horaFin\": \"11:00\"}"
+                        .formatted(trabajador, DIA)).andExpect(status().isCreated());
+        enviar(get(sinCupo), admin).andExpect(jsonPath("$[*].id", hasItem((int) cita)));
+        enviar(get(sinCupo), cliente.token()).andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("HU-7: sin ANTICIPACION_CANCELAR_H definida, el cliente no puede cancelar en línea (422 PARAMETRO_PENDIENTE)")
     void cancelarSinParametro() throws Exception {
         long id = reservarId(cliente.token(), a("08:00"));
@@ -156,7 +170,6 @@ class EstadosYCambiosTest extends EscenarioCitas {
         moverCita(id, -60);
         enviar(get("/api/v1/citas/" + id + "/ficha"), tokenTrabajador).andExpect(status().isOk())
                 .andExpect(jsonPath("$.llegadaTarde").value(true))
-                .andExpect(jsonPath("$.mascota.vacunacionVencida").value(false))
                 .andExpect(jsonPath("$.valorTotal").value(1000.0));
         moverCita(id, 60);
         enviar(get("/api/v1/citas/" + id + "/ficha"), tokenTrabajador).andExpect(jsonPath("$.llegadaTarde").value(false));

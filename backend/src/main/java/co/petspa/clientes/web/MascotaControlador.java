@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -91,27 +93,21 @@ class MascotaControlador {
         mascotas.guardarImagen(UsuarioActual.de(jwt), id, TipoImagen.FOTO, Imagen.de(archivo.getBytes()));
     }
 
-    @PutMapping(path = "/{id}/carnet", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void subirCarnet(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestParam MultipartFile archivo)
-            throws IOException {
-        mascotas.guardarImagen(UsuarioActual.de(jwt), id, TipoImagen.CARNET, Imagen.de(archivo.getBytes()));
-    }
-
     @GetMapping("/{id}/foto")
-    ResponseEntity<byte[]> verFoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return imagen(mascotas.leerImagen(UsuarioActual.de(jwt), id, TipoImagen.FOTO));
-    }
-
-    @GetMapping("/{id}/carnet")
-    ResponseEntity<byte[]> verCarnet(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
-        return imagen(mascotas.leerImagen(UsuarioActual.de(jwt), id, TipoImagen.CARNET));
-    }
-
-    private static ResponseEntity<byte[]> imagen(Imagen imagen) {
+    ResponseEntity<byte[]> verFoto(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+            @RequestHeader(value = HttpHeaders.IF_NONE_MATCH, required = false) String siNoCoincide) {
+        UsuarioActual usuario = UsuarioActual.de(jwt);
+        String etag = "\"" + mascotas.versionImagen(usuario, id, TipoImagen.FOTO) + "\"";
+        // Privada y siempre revalidada: si no cambió, responde 304 sin pedirle el archivo al almacenamiento.
+        CacheControl cache = CacheControl.noCache().cachePrivate();
+        if (etag.equals(siNoCoincide)) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(cache).build();
+        }
+        Imagen imagen = mascotas.leerImagen(usuario, id, TipoImagen.FOTO);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(imagen.tipo().mime()))
-                .cacheControl(CacheControl.noStore())
+                .cacheControl(cache)
+                .eTag(etag)
                 .body(imagen.contenido());
     }
 }

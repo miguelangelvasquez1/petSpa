@@ -7,8 +7,8 @@ import { z } from 'zod'
 import { api, type TipoImagen } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Mascota } from '../../api/tipos'
-import { Aviso, Boton, Campo, CampoLargo, Cargando, Encabezado, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
-import { hoy, TAMANOS } from '../../lib/formato'
+import { Aviso, Boton, Campo, CampoLargo, Casilla, Cargando, Encabezado, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
+import { hoy, TAMANOS, TEMPERAMENTOS } from '../../lib/formato'
 import { comprimirImagen, MAXIMO_SUBIDA_BYTES } from '../../lib/imagen'
 import { useSesion } from '../../lib/sesion'
 import { campos } from '../../lib/validacion'
@@ -26,11 +26,10 @@ const esquema = z.object({
   raza: campos.textoObligatorio('Escribe la raza', 60),
   tamano: z.enum(['PEQUENO', 'MEDIANO', 'GRANDE'], 'Elige el tamaño'),
   fechaNacimiento: campos.fechaOpcional.refine((f) => !f || f <= hoy(), 'La fecha no puede ser futura'),
-  vacunacionVence: campos.fechaOpcional,
   desparasitacionVence: campos.fechaOpcional,
+  temperamento: z.enum(['TRANQUILO', 'JUGUETON', 'TIMIDO', 'REACTIVO', '']).transform((v) => v || null),
   notas: campos.textoOpcional(500),
   foto: imagen,
-  carnet: imagen,
 })
 
 export function MascotaNueva() {
@@ -60,20 +59,18 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
       raza: mascota?.raza ?? '',
       tamano: mascota?.tamano,
       fechaNacimiento: mascota?.fechaNacimiento ?? '',
-      vacunacionVence: mascota?.vacunacionVence ?? '',
       desparasitacionVence: mascota?.desparasitacionVence ?? '',
+      temperamento: mascota?.temperamento ?? '',
       notas: mascota?.notas ?? '',
     },
   })
 
   const guardar = useMutation({
-    mutationFn: async ({ foto, carnet, ...datos }: z.output<typeof esquema>) => {
+    mutationFn: async ({ foto, ...datos }: z.output<typeof esquema>) => {
       const guardada = mascota ? await api.guardarMascota(mascota.id, datos) : await api.crearMascota(datos, clienteId)
       // Los datos ya quedaron guardados: si una imagen falla se avisa en la ficha, sin repetir el registro.
       const fallos: string[] = []
-      const imagenes: [TipoImagen, string, File | undefined][] = [
-        ['foto', 'la foto de la mascota', foto], ['carnet', 'la foto del carnet', carnet],
-      ]
+      const imagenes: [TipoImagen, string, File | undefined][] = [['foto', 'la foto de la mascota', foto]]
       for (const [tipo, nombre, archivo] of imagenes) {
         if (!archivo) continue
         try {
@@ -108,15 +105,19 @@ function Formulario({ mascota, clienteId, volver }: { mascota?: Mascota; cliente
           </Seleccion>
           <Campo etiqueta="Fecha de nacimiento" type="date" max={hoy()} ayuda="Puede ser aproximada"
             error={errors.fechaNacimiento?.message} {...register('fechaNacimiento')} />
-          <CampoLargo etiqueta="Notas" ayuda="Alergias, temperamento u otros cuidados" error={errors.notas?.message} {...register('notas')} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Campo etiqueta="Vence la vacuna" type="date" error={errors.vacunacionVence?.message} {...register('vacunacionVence')} />
-            <Campo etiqueta="Vence la desparasitación" type="date" error={errors.desparasitacionVence?.message} {...register('desparasitacionVence')} />
-          </div>
+          <fieldset className="grid gap-1">
+            <legend className="mb-1 text-sm font-semibold text-tinta">Temperamento</legend>
+            {TEMPERAMENTOS.map((t) => (
+              <Casilla key={t.valor} type="radio" value={t.valor} {...register('temperamento')}>
+                <strong>{t.emoji} {t.texto}:</strong> {t.descripcion}
+              </Casilla>
+            ))}
+            <Casilla type="radio" value="" {...register('temperamento')}>Sin definir</Casilla>
+          </fieldset>
+          <CampoLargo etiqueta="Notas" ayuda="Alergias u otros cuidados" error={errors.notas?.message} {...register('notas')} />
+          <Campo etiqueta="Vence la desparasitación" type="date" error={errors.desparasitacionVence?.message} {...register('desparasitacionVence')} />
           <Campo etiqueta="Foto de la mascota" type="file" accept={TIPOS_IMAGEN} error={errors.foto?.message}
             ayuda={mascota?.tieneFoto ? 'Ya tiene foto. Elige otra solo si quieres reemplazarla' : 'JPG, PNG o WebP (se reduce sola al subirla)'} {...register('foto')} />
-          <Campo etiqueta="Foto del carnet" type="file" accept={TIPOS_IMAGEN} error={errors.carnet?.message}
-            ayuda={mascota?.tieneCarnet ? 'Ya tiene carnet. Elige otro solo si quieres reemplazarlo' : 'JPG, PNG o WebP (se reduce sola al subirla)'} {...register('carnet')} />
           {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
           <Boton type="submit" icono={Save} cargando={guardar.isPending} className="mt-2">{guardar.isPending ? 'Guardando…' : 'Guardar'}</Boton>
         </form>

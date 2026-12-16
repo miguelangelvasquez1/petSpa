@@ -106,22 +106,6 @@ class HistorialYAlertasTest extends EscenarioCitas {
         enviar(get("/api/v1/citas/pendientes-recoger"), cliente.token()).andExpect(status().isForbidden());
     }
 
-    @Test
-    @DisplayName("HU-19: con CARNET_BLOQUEA_AGENDA el cliente no agenda con el carnet vencido el día de la cita; sin el parámetro solo se advierte")
-    void carnetVencido() throws Exception {
-        enviar(put("/api/v1/mascotas/" + mascota), cliente.token(), """
-                {"nombre": "Max", "raza": "Poodle", "tamano": "PEQUENO", "vacunacionVence": "%s"}"""
-                .formatted(DIA.minusDays(1))).andExpect(status().isOk());
-        long id = reservarId(cliente.token(), a("08:00"));
-        enviar(get("/api/v1/citas/" + id + "/ficha"), tokenTrabajador)
-                .andExpect(jsonPath("$.mascota.vacunacionVencida").value(true));
-
-        parametro("CARNET_BLOQUEA_AGENDA", true);
-        reservar(cliente.token(), a("10:00")).andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.codigo").value("CARNET_VENCIDO"));
-        reservar(tokenTrabajador, a("10:00")).andExpect(status().isCreated());
-    }
-
     private long atendida(String inicio) throws Exception {
         long id = reservarId(cliente.token(), inicio);
         for (String estado : new String[] {"RECIBIDA", "EN_ATENCION", "LISTA_PARA_RECOGER", "ENTREGADA"}) {

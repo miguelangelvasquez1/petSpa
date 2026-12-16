@@ -64,7 +64,7 @@ public abstract class EscenarioCitas extends PruebaIntegracion {
     void parametrosPendientes() {
         bd.update("""
                 update parametro set valor = null where clave in ('TOLERANCIA_LLEGADA_MIN', 'PLAZO_RECOGIDA_MIN',
-                  'ANTICIPACION_CANCELAR_H', 'ANTICIPACION_RECORDATORIO_H', 'CARNET_BLOQUEA_AGENDA')""");
+                  'ANTICIPACION_CANCELAR_H', 'ANTICIPACION_RECORDATORIO_H')""");
     }
 
     protected static String a(String hora) {

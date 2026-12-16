@@ -2,14 +2,17 @@ package co.petspa.citas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import co.petspa.agenda.dominio.Turno;
 import co.petspa.citas.servicio.CalculoFranjas;
 import co.petspa.citas.servicio.CalculoFranjas.Ocupacion;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,9 +39,26 @@ class CalculoFranjasTest {
             return new Ocupacion(DIA.atTime(LocalTime.parse(partes[0])), DIA.atTime(LocalTime.parse(partes[1])));
         }).toList();
         List<LocalDateTime> resultado = CalculoFranjas.franjas(DIA, LocalTime.of(8, 0), LocalTime.of(12, 0), duracion,
-                capacidad, ocupadas, DIA.atTime(LocalTime.parse(noAntesDe)));
+                Collections.nCopies(capacidad, new Turno(LocalTime.of(8, 0), LocalTime.of(12, 0))), ocupadas,
+                DIA.atTime(LocalTime.parse(noAntesDe)));
         List<LocalDateTime> esperado = Arrays.stream(esperadas.split(" ")).filter(h -> !h.isBlank())
                 .map(h -> DIA.atTime(LocalTime.parse(h))).toList();
         assertThat(resultado).as(caso).isEqualTo(esperado);
+    }
+
+    @Test
+    @DisplayName("Con relevo la cita puede pasar de un trabajador a otro; un hueco entre turnos no se ofrece")
+    void turnos() {
+        Turno manana = new Turno(LocalTime.of(8, 0), LocalTime.of(10, 0));
+        assertThat(horas(List.of(manana, new Turno(LocalTime.of(10, 0), LocalTime.of(12, 0)))))
+                .containsExactly("08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00");
+        assertThat(horas(List.of(manana, new Turno(LocalTime.of(10, 30), LocalTime.of(12, 0)))))
+                .containsExactly("08:00", "08:30", "09:00", "10:30", "11:00");
+        assertThat(horas(List.of(manana))).containsExactly("08:00", "08:30", "09:00");
+    }
+
+    private static List<String> horas(List<Turno> turnos) {
+        return CalculoFranjas.franjas(DIA, LocalTime.of(8, 0), LocalTime.of(12, 0), 60, turnos, List.of(),
+                DIA.atStartOfDay()).stream().map(t -> t.toLocalTime().toString()).toList();
     }
 }

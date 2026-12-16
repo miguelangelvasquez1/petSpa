@@ -6,7 +6,7 @@ import { abrir, sesionDe, simularApi } from '../../test/utilidades'
 
 const MASCOTA = {
   id: 5, clienteId: 2, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null,
-  vacunacionVence: null, desparasitacionVence: null, notas: null, tieneFoto: false, tieneCarnet: false,
+  desparasitacionVence: null, temperamento: null, notas: null, tieneFoto: false,
   agresiva: false, noAdmitir: false,
 }
 const OBSERVACION = { id: 7, citaId: 40, texto: 'Se asusta con el secador', autor: 'Ana', fecha: '2027-01-18T10:00:00-05:00' }
@@ -25,7 +25,7 @@ const HISTORIAL = {
 describe('HU-10, HU-18 y HU-19: ficha de la mascota para el personal', () => {
   beforeEach(() => guardarSesion(sesionDe('GROOMER')))
 
-  it('muestra «Carnet sin registrar», el historial con observaciones y marca una alerta', async () => {
+  it('muestra el historial con observaciones y marca una alerta', async () => {
     let alertas: unknown
     let observacion: unknown
     simularApi({
@@ -42,7 +42,6 @@ describe('HU-10, HU-18 y HU-19: ficha de la mascota para el personal', () => {
     })
     const persona = userEvent.setup()
     abrir('/mascotas/5')
-    expect(await screen.findByText('Carnet sin registrar.')).toBeInTheDocument()
     const servicios = await screen.findByRole('list', { name: 'Servicios anteriores' })
     expect(within(servicios).getByText('Se asusta con el secador')).toBeInTheDocument()
     expect(screen.getByText(/Marcó «Agresiva» · Ana/)).toBeInTheDocument()
@@ -56,12 +55,12 @@ describe('HU-10, HU-18 y HU-19: ficha de la mascota para el personal', () => {
     expect(observacion).toEqual({ texto: 'Prefiere bozal suave' })
   })
 
-  it('el cliente no ve alertas internas ni historial (Ley 1581) y sí ve el carnet vencido', async () => {
+  it('el cliente no ve alertas internas ni historial (Ley 1581)', async () => {
     guardarSesion(sesionDe('CLIENTE'))
     const { agresiva: _a, noAdmitir: _n, ...deCliente } = MASCOTA
-    simularApi({ 'GET /mascotas/5': { cuerpo: { ...deCliente, vacunacionVence: '2020-03-01' } } })
+    simularApi({ 'GET /mascotas/5': { cuerpo: { ...deCliente } } })
     abrir('/mascotas/5')
-    expect(await screen.findByText(/La vacunación está vencida desde el 1 de mar/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Max' })).toBeInTheDocument()
     expect(screen.queryByText('Alertas internas')).not.toBeInTheDocument()
     expect(screen.queryByText('Historial y observaciones')).not.toBeInTheDocument()
   })

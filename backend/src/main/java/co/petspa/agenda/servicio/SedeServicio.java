@@ -1,5 +1,6 @@
 package co.petspa.agenda.servicio;
 
+import co.petspa.agenda.dominio.AsignacionTrabajador;
 import co.petspa.agenda.dominio.Sede;
 import co.petspa.agenda.repositorio.AsignacionRepositorio;
 import co.petspa.agenda.repositorio.SedeRepositorio;
@@ -50,17 +51,26 @@ public class SedeServicio {
     }
 
     /**
-     * Reemplaza el horario de la semana. No se puede quitar un día en que la sede tiene trabajadores asignados:
-     * primero hay que moverlos, para que la matriz de asignaciones nunca apunte a una sede cerrada.
+     * Reemplaza el horario de la semana. No se puede quitar un día en que la sede tiene trabajadores asignados ni
+     * dejar un tramo por fuera del horario: primero hay que moverlos, para que la matriz nunca apunte a horas cerradas.
      */
     @Transactional
     public Sede definirHorarios(Long id, Map<DayOfWeek, Sede.Franja> semana) {
         Sede sede = buscar(id);
         for (DayOfWeek dia : DayOfWeek.values()) {
-            if (sede.atiende(dia) && !semana.containsKey(dia)
-                    && asignaciones.existeEnSede(id, (short) dia.getValue())) {
+            if (!sede.atiende(dia)) {
+                continue;
+            }
+            List<AsignacionTrabajador> tramos = asignaciones.enSede(id, (short) dia.getValue());
+            Sede.Franja franja = semana.get(dia);
+            if (franja == null && !tramos.isEmpty()) {
                 throw new ErrorNegocio(CodigoError.SEDE_NO_ATIENDE, "Hay trabajadores asignados a " + sede.getNombre()
                         + " el " + Dias.nombre(dia) + ". Cámbialos de sede o déjalos en descanso antes de cerrar ese día.");
+            }
+            if (franja != null && tramos.stream().anyMatch(t -> t.getHoraInicio() != null
+                    && (t.getHoraInicio().isBefore(franja.apertura()) || t.getHoraFin().isAfter(franja.cierre())))) {
+                throw new ErrorNegocio(CodigoError.SEDE_NO_ATIENDE, "El " + Dias.nombre(dia) + " hay tramos de trabajadores"
+                        + " en " + sede.getNombre() + " que quedarían fuera del horario. Ajústalos primero.");
             }
         }
         sede.definirHorarios(semana);

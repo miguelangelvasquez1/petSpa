@@ -46,6 +46,12 @@ class AgendaControlador {
         return agenda.buscar(q, fecha == null ? hoy() : fecha).stream().map(f -> CitaPersonal.de(f, zona)).toList();
     }
 
+    /** Citas que se quedaron sin trabajadores suficientes, por ejemplo tras registrar una ausencia. */
+    @GetMapping("/api/v1/citas/sin-cupo")
+    List<CitaPersonal> sinCupo(@RequestParam LocalDate desde, @RequestParam LocalDate hasta) {
+        return agenda.sinCupo(desde, hasta).stream().map(f -> CitaPersonal.de(f, zona)).toList();
+    }
+
     /** HU-13: sin {@code sedeId}, todas las sedes. */
     @GetMapping("/api/v1/citas/pendientes-recoger")
     List<PendienteRecoger> pendientesDeRecoger(@RequestParam(required = false) Long sedeId) {

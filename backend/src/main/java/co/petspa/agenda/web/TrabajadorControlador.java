@@ -60,6 +60,6 @@ class TrabajadorControlador {
 
     @PutMapping("/api/v1/groomers/{id}/asignaciones")
     List<AsignacionRespuesta> definirSemana(@PathVariable Long id, @Valid @RequestBody SemanaPeticion p) {
-        return trabajadores.definirSemana(id, p.sedePorDia()).stream().map(AsignacionRespuesta::de).toList();
+        return trabajadores.definirSemana(id, p.tramos()).stream().map(AsignacionRespuesta::de).toList();
     }
 }

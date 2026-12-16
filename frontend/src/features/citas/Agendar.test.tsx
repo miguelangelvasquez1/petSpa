@@ -7,7 +7,7 @@ import { abrir, sesionDe, simularApi } from '../../test/utilidades'
 // Valores ficticios: precios, duraciones y horarios reales están pendientes de definir por el negocio.
 const MAX = {
   id: 5, clienteId: 2, nombre: 'Max', raza: 'Poodle', tamano: 'PEQUENO', fechaNacimiento: null,
-  vacunacionVence: null, desparasitacionVence: null, notas: null, tieneFoto: false, tieneCarnet: false,
+  desparasitacionVence: null, temperamento: null, notas: null, tieneFoto: false,
 }
 const BANO = {
   id: 3, nombre: 'Baño', descripcion: null, activo: true,
@@ -36,7 +36,7 @@ async function hastaConfirmar(persona: ReturnType<typeof userEvent.setup>, indic
   await persona.click(await screen.findByRole('button', { name: /18 de ene/ }))
   await persona.click(await screen.findByRole('button', { name: /8:00/ }))
   await persona.click(screen.getByRole('button', { name: 'Continuar' }))
-  if (indicaciones) await persona.type(screen.getByLabelText(/qué quieres que le hagamos/i), indicaciones)
+  if (indicaciones) await persona.type(screen.getByLabelText(/detalle extra/i), indicaciones)
 }
 
 describe('HU-5 y HU-16: agendar una cita', () => {

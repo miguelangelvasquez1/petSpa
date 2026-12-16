@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   BellRing, CalendarClock, CircleCheck, CircleDashed, CircleX, Clock, FilePen, Hourglass, KeyRound, MessageCircle,
-  MessageSquareText, RefreshCw, Save, Settings2, Syringe, TriangleAlert,
+  MessageSquareText, RefreshCw, Save, Settings2, TriangleAlert,
 } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
@@ -84,7 +84,6 @@ const GRUPOS: { titulo: string; icono: LucideIcon; claves: string[] }[] = [
   { titulo: 'Agenda en línea', icono: CalendarClock, claves: ['ANTICIPACION_MINIMA_MIN', 'DIAS_VISIBLES'] },
   { titulo: 'Llegada y recogida', icono: Clock, claves: ['TOLERANCIA_LLEGADA_MIN', 'PLAZO_RECOGIDA_MIN'] },
   { titulo: 'Cancelación y recordatorios', icono: BellRing, claves: ['ANTICIPACION_CANCELAR_H', 'ANTICIPACION_RECORDATORIO_H'] },
-  { titulo: 'Carnet de vacunación', icono: Syringe, claves: ['CARNET_BLOQUEA_AGENDA'] },
 ]
 
 function Parametros() {

@@ -1,8 +1,11 @@
 package co.petspa.citas.servicio;
 
+import co.petspa.agenda.dominio.AsignacionTrabajador;
 import co.petspa.agenda.dominio.Groomer;
+import co.petspa.agenda.dominio.Turno;
 import co.petspa.agenda.repositorio.AsignacionRepositorio;
 import co.petspa.agenda.repositorio.GroomerRepositorio;
+import co.petspa.agenda.servicio.CapacidadServicio;
 import co.petspa.citas.dominio.Cita;
 import co.petspa.citas.dominio.EstadoCita;
 import co.petspa.citas.dominio.TransicionInvalida;
@@ -17,8 +20,10 @@ import co.petspa.configuracion.dominio.ClaveParametro;
 import co.petspa.configuracion.servicio.Parametros;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,18 +46,20 @@ public class AgendaServicio {
     private final ClienteRepositorio clientes;
     private final GroomerRepositorio groomers;
     private final AsignacionRepositorio asignaciones;
+    private final CapacidadServicio capacidad;
     private final Parametros parametros;
     private final AvisosDeCita avisos;
     private final ApplicationEventPublisher eventos;
     private final ZoneId zona;
 
     AgendaServicio(CitaRepositorio citas, ClienteRepositorio clientes, GroomerRepositorio groomers,
-            AsignacionRepositorio asignaciones, Parametros parametros, AvisosDeCita avisos,
+            AsignacionRepositorio asignaciones, CapacidadServicio capacidad, Parametros parametros, AvisosDeCita avisos,
             ApplicationEventPublisher eventos, @Value("${petspa.zona-horaria}") ZoneId zona) {
         this.citas = citas;
         this.clientes = clientes;
         this.groomers = groomers;
         this.asignaciones = asignaciones;
+        this.capacidad = capacidad;
         this.parametros = parametros;
         this.avisos = avisos;
         this.eventos = eventos;
@@ -95,6 +102,39 @@ public class AgendaServicio {
     public Fila ficha(Long id) {
         Cita cita = citas.findDetalleById(id).orElseThrow(() -> ErrorNegocio.noEncontrado("la cita"));
         return filas(List.of(cita)).getFirst();
+    }
+
+    /**
+     * Citas confirmadas que aún no empiezan y para las que ya no alcanzan los trabajadores de su sede (por una
+     * ausencia o un cambio de tramos). Se listan todas las del tramo lleno: el personal decide cuál mover.
+     */
+    @Transactional(readOnly = true)
+    public List<Fila> sinCupo(LocalDate desde, LocalDate hasta) {
+        if (hasta.isBefore(desde) || hasta.isAfter(desde.plusYears(1))) {
+            throw new ErrorNegocio(CodigoError.VALIDACION, "El rango de fechas debe ser de máximo un año.");
+        }
+        List<Cita> delRango = citas.entre(desde.atStartOfDay(zona).toOffsetDateTime(),
+                hasta.plusDays(1).atStartOfDay(zona).toOffsetDateTime(), null).stream()
+                .filter(c -> !EstadoCita.LIBERAN_CUPO.contains(c.getEstado())).toList();
+        record SedeDia(Long sede, LocalDate fecha) {
+        }
+        Map<SedeDia, List<Cita>> porSedeDia = delRango.stream()
+                .collect(Collectors.groupingBy(c -> new SedeDia(c.getSede().getId(), local(c.getInicio()).toLocalDate())));
+        OffsetDateTime ahora = OffsetDateTime.now(zona);
+        List<Cita> afectadas = porSedeDia.entrySet().stream().flatMap(e -> {
+            List<Turno> turnos = capacidad.jornada(e.getKey().sede(), e.getKey().fecha())
+                    .map(CapacidadServicio.Jornada::turnos).orElse(List.of());
+            List<CalculoFranjas.Ocupacion> ocupadas = e.getValue().stream()
+                    .map(c -> new CalculoFranjas.Ocupacion(local(c.getInicio()), local(c.getFin()))).toList();
+            return e.getValue().stream()
+                    .filter(c -> c.getEstado() == EstadoCita.CONFIRMADA && c.getInicio().isAfter(ahora))
+                    .filter(c -> !CalculoFranjas.cabe(local(c.getInicio()), local(c.getFin()), turnos, ocupadas, 0));
+        }).sorted(Comparator.comparing(Cita::getInicio)).toList();
+        return filas(afectadas);
+    }
+
+    private LocalDateTime local(OffsetDateTime momento) {
+        return momento.atZoneSameInstant(zona).toLocalDateTime();
     }
 
     /**
@@ -158,10 +198,20 @@ public class AgendaServicio {
                 groomerId != null ? "Ese trabajador no existe o está inactivo." : "Indica qué trabajador la atiende."));
     }
 
+    /** Si trabaja en varias sedes ese día: la del tramo en curso o el siguiente (hoy), o la del primero (otra fecha). */
     private Optional<Long> sedeDelTrabajador(UsuarioActual usuario, LocalDate fecha) {
-        return groomers.findByUsuarioId(usuario.id())
-                .flatMap(g -> asignaciones.delDia(g.getId(), (short) fecha.getDayOfWeek().getValue()))
-                .map(a -> a.getSede().getId());
+        return groomers.findByUsuarioId(usuario.id()).flatMap(g -> {
+            List<AsignacionTrabajador> tramos = asignaciones.delDia(g.getId(), (short) fecha.getDayOfWeek().getValue())
+                    .stream().sorted(Comparator.comparing(AsignacionTrabajador::getHoraInicio,
+                            Comparator.nullsFirst(Comparator.naturalOrder()))).toList();
+            LocalDateTime ahora = LocalDateTime.now(zona);
+            boolean hoy = fecha.equals(ahora.toLocalDate());
+            return tramos.stream()
+                    .filter(t -> !hoy || t.getHoraFin() == null || t.getHoraFin().isAfter(ahora.toLocalTime()))
+                    .findFirst()
+                    .or(() -> tramos.isEmpty() ? Optional.empty() : Optional.of(tramos.getLast()))
+                    .map(a -> a.getSede().getId());
+        });
     }
 
     private List<Fila> filas(List<Cita> lista) {

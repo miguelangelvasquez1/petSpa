@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { LucideIcon } from 'lucide-react'
 import {
   BellRing, Cake, CalendarClock, CalendarDays, CircleCheckBig, CircleX, ClipboardCheck, Clock, ExternalLink, Hash, History,
-  LogIn, Mail, MessageCircle, MessageSquareText, NotebookPen, Phone, Pill, RotateCw, Ruler, Scissors, ShieldAlert, Syringe,
-  Timer, UserRound, UserX,
+  LogIn, Mail, MessageCircle, MessageSquareText, NotebookPen, Phone, Pill, RotateCw, Ruler, Scissors, ShieldAlert,
+  Smile, Timer, UserRound, UserX,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
@@ -14,9 +14,8 @@ import {
   Aviso, Boton, BotonEnlace, CampoLargo, Cargando, Chip, DatoFicha, Encabezado, EstadoCita, FalloCarga, IconoCaja, Seleccion, Tarjeta,
   TituloSeccion,
 } from '../../components/ui'
-import { diaDe, edad, fecha, horaDe, hoy, pesos, telefonoLegible, textoTamano } from '../../lib/formato'
+import { diaDe, edad, fecha, horaDe, hoy, infoTemperamento, pesos, telefonoLegible, textoTamano } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
-import { AlertaCarnet } from '../mascotas/carnet'
 import { NuevaObservacion } from '../mascotas/NuevaObservacion'
 import { Avatar } from '../mascotas/resumen'
 import { Alertas } from './AgendaDia'
@@ -72,9 +71,8 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
   const [avisandoRetraso, setAvisandoRetraso] = useState(false)
   const enviando = (estado: Estado) => cambiar.isPending && cambiar.variables === estado
   // Alertas internas o de la cita: con alguna activa, la franja de alertas se tiñe de error (como en la ficha de la mascota).
-  const hayAlertas = m.noAdmitir || m.agresiva || c.cliente.propietarioComplicado || m.vacunacionVencida
-    || m.desparasitacionVencida || Boolean(c.llegadaTarde) || c.avisosFallidos.length > 0
-  const vence = (iso: string | null, vencida: boolean) => (iso ? `${vencida ? 'Venció' : 'Vence'} el ${fecha(iso)}` : 'Sin dato')
+  const hayAlertas = m.noAdmitir || m.agresiva || c.cliente.propietarioComplicado
+    || Boolean(c.llegadaTarde) || c.avisosFallidos.length > 0
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-4">
@@ -85,7 +83,6 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
         <Aviso tono="alerta">Llegó después de la tolerancia de llegada. Puedes recibirla de todos modos o reprogramar la cita.</Aviso>
       )}
       {m.noAdmitir && <Aviso tono="error">Esta mascota está marcada como «no admitir».</Aviso>}
-      <AlertaCarnet vacunacionVence={m.vacunacionVence} desparasitacionVence={m.desparasitacionVence} alDia={c.inicio.slice(0, 10)} />
 
       {/* Cabecera de la mascota: foto, dueño, alertas y datos para recibirla. */}
       <Tarjeta relleno={false} className="grid overflow-hidden">
@@ -115,13 +112,11 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
           <DatoFicha icono={Cake} nombre="Edad" claseValor={m.fechaNacimiento ? '' : 'text-tinta-suave'}>
             {m.fechaNacimiento ? edad(m.fechaNacimiento) : 'Sin dato'}
           </DatoFicha>
-          <DatoFicha icono={Syringe} nombre="Vacuna"
-            claseValor={m.vacunacionVencida ? 'font-semibold text-error-700' : m.vacunacionVence ? '' : 'text-tinta-suave'}>
-            {vence(m.vacunacionVence, m.vacunacionVencida)}
+          <DatoFicha icono={Pill} nombre="Desparasitación" claseValor={m.desparasitacionVence ? '' : 'text-tinta-suave'}>
+            {m.desparasitacionVence ? `Vence el ${fecha(m.desparasitacionVence)}` : 'Sin dato'}
           </DatoFicha>
-          <DatoFicha icono={Pill} nombre="Desparasitación"
-            claseValor={m.desparasitacionVencida ? 'font-semibold text-error-700' : m.desparasitacionVence ? '' : 'text-tinta-suave'}>
-            {vence(m.desparasitacionVence, m.desparasitacionVencida)}
+          <DatoFicha icono={Smile} nombre="Temperamento" claseValor={m.temperamento ? '' : 'text-tinta-suave'}>
+            {m.temperamento ? `${infoTemperamento(m.temperamento).emoji} ${infoTemperamento(m.temperamento).texto}` : 'Sin definir'}
           </DatoFicha>
           <DatoFicha icono={NotebookPen} nombre="Notas del dueño" className="sm:col-span-2"
             claseValor={`whitespace-pre-line ${m.notas ? '' : 'text-tinta-suave'}`}>
@@ -176,7 +171,7 @@ function Ficha({ cita: c }: { cita: CitaPersonal }) {
             {siguiente?.estado === 'EN_ATENCION' && esAdmin && (
               <div className="sm:max-w-xs">
                 <Seleccion etiqueta="¿Quién la atiende?" value={quienAtiende} onChange={(e) => setQuienAtiende(e.target.value)}>
-                  <option value="">Yo</option>
+                  <option value=''>Yo</option>
                   {trabajadores.data?.filter((t) => t.activo).map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
                 </Seleccion>
               </div>
@@ -274,7 +269,7 @@ function Avisos({ citaId }: { citaId: number }) {
                   <span className="min-w-0 flex-1 font-semibold">{TIPOS_AVISO[n.tipo]} · {n.canal === 'EMAIL' ? 'Correo' : 'WhatsApp'}</span>
                   <Chip tono={fallida ? 'error' : n.estado === 'CANCELADA' ? 'neutro' : 'exito'}>{ESTADOS_AVISO[n.estado]}</Chip>
                 </div>
-                {n.estado === 'PROGRAMADA' && <p className="text-tinta-suave">Sale el {diaDe(n.programadaPara)} a las {horaDe(n.programadaPara)}</p>}
+                {n.estado === 'PROGRAMADA' && <p className='text-tinta-suave'>Sale el {diaDe(n.programadaPara)} a las {horaDe(n.programadaPara)}</p>}
                 {n.error && <p className="text-error-700">{n.error}</p>}
                 {fallida && n.canal !== 'EMAIL' && (
                   <div className="mt-1 flex flex-wrap gap-2">

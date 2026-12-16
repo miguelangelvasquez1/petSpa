@@ -104,7 +104,7 @@ public class DisponibilidadServicio {
     @Transactional(readOnly = true)
     public List<LocalDateTime> franjas(Long sedeId, LocalDate fecha, int duracionMin, LocalDateTime noAntesDe,
             Long excluirCitaId) {
-        return capacidad.jornada(sedeId, fecha).filter(j -> j.capacidad() > 0).map(j -> {
+        return capacidad.jornada(sedeId, fecha).filter(j -> !j.turnos().isEmpty()).map(j -> {
             var desde = fecha.atStartOfDay(zona).toOffsetDateTime();
             List<CalculoFranjas.Ocupacion> ocupadas = citas.ocupando(sedeId, desde, desde.plusDays(1),
                     EstadoCita.LIBERAN_CUPO).stream()
@@ -113,7 +113,7 @@ public class DisponibilidadServicio {
                             c.getFin().atZoneSameInstant(zona).toLocalDateTime()))
                     .toList();
             return CalculoFranjas.franjas(fecha, j.horario().getHoraApertura(), j.horario().getHoraCierre(),
-                    duracionMin, j.capacidad(), ocupadas, noAntesDe);
+                    duracionMin, j.turnos(), ocupadas, noAntesDe);
         }).orElse(List.of());
     }
 

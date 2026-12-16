@@ -9,8 +9,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 
-/** Día completo en que un trabajador no viene. Baja en 1 la capacidad de su sede esa fecha. Sin motivo (Ley 1581). */
+/**
+ * Fechas en que un trabajador no viene. Sin horas son días completos; con horas, ese tramo de cada día del rango.
+ * Deja de contar en la capacidad de la sede donde esté a esas horas. Sin motivo (Ley 1581).
+ */
 @Entity
 public class Ausencia extends EntidadAuditable {
 
@@ -20,14 +25,30 @@ public class Ausencia extends EntidadAuditable {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "groomer_id")
     private Groomer groomer;
-    private LocalDate fecha;
+    private LocalDate fechaDesde;
+    private LocalDate fechaHasta;
+    private LocalTime horaInicio;
+    private LocalTime horaFin;
 
     protected Ausencia() {
     }
 
-    public Ausencia(Groomer groomer, LocalDate fecha) {
+    public Ausencia(Groomer groomer, LocalDate desde, LocalDate hasta, LocalTime horaInicio, LocalTime horaFin) {
         this.groomer = groomer;
-        this.fecha = fecha;
+        this.fechaDesde = desde;
+        this.fechaHasta = hasta;
+        this.horaInicio = horaInicio;
+        this.horaFin = horaFin;
+    }
+
+    /** Si las horas dadas (nulas = todo el día) se cruzan con las de esta ausencia. */
+    public boolean cruzaHoras(LocalTime desde, LocalTime hasta) {
+        return horaInicio == null || desde == null || (desde.isBefore(horaFin) && hasta.isAfter(horaInicio));
+    }
+
+    /** Lo que queda de un turno de ese trabajador en un día cubierto por la ausencia. */
+    public List<Turno> recortar(Turno turno) {
+        return horaInicio == null ? List.of() : turno.menos(horaInicio, horaFin);
     }
 
     public Long getId() {
@@ -38,7 +59,19 @@ public class Ausencia extends EntidadAuditable {
         return groomer;
     }
 
-    public LocalDate getFecha() {
-        return fecha;
+    public LocalDate getFechaDesde() {
+        return fechaDesde;
+    }
+
+    public LocalDate getFechaHasta() {
+        return fechaHasta;
+    }
+
+    public LocalTime getHoraInicio() {
+        return horaInicio;
+    }
+
+    public LocalTime getHoraFin() {
+        return horaFin;
     }
 }
