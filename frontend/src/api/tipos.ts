@@ -1,6 +1,6 @@
 // Tipos del contrato de la API. Deben coincidir con los DTO del backend (ver /v3/api-docs).
 export type Rol = 'CLIENTE' | 'GROOMER' | 'ADMIN'
-export type Tamano = 'PEQUENO' | 'MEDIANO' | 'GRANDE'
+export type Tamano = 'MINI' | 'PEQUENO' | 'MEDIANO' | 'GRANDE' | 'GIGANTE'
 export type Temperamento = 'TRANQUILO' | 'JUGUETON' | 'TIMIDO' | 'REACTIVO'
 
 export interface Usuario {

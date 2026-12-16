@@ -1,6 +1,9 @@
 /** Nombre de la peluquería. Se fija con VITE_NOMBRE_NEGOCIO al construir (en render.yaml o frontend/.env). */
 export const NOMBRE_NEGOCIO: string = import.meta.env.VITE_NOMBRE_NEGOCIO?.trim() || 'PetSpa'
 
+/** Correo de soporte, contacto y solicitudes sobre datos personales. */
+export const CORREO_CONTACTO = 'agropecuariasanmartindeporres@gmail.com'
+
 /** Datos del responsable para la política de datos. Vacíos = «pendiente» y el borrador sigue visible. */
 export const RESPONSABLE = {
   razonSocial: import.meta.env.VITE_RAZON_SOCIAL?.trim() ?? '',

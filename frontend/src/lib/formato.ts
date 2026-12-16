@@ -1,10 +1,25 @@
 import type { DiaSemana, Tamano, Temperamento } from '../api/tipos'
 
-export const TAMANOS: { valor: Tamano; texto: string }[] = [
-  { valor: 'PEQUENO', texto: 'Pequeño' },
-  { valor: 'MEDIANO', texto: 'Mediano' },
-  { valor: 'GRANDE', texto: 'Grande' },
+/**
+ * Tamaños por peso (V11). `alturaCm`: altura típica a la cruz (hombros), para la silueta junto a una persona de 1,70 m.
+ * `referencia`: hasta dónde le llega a esa persona. Manda el peso; la altura es solo una guía.
+ */
+export const TAMANOS: { valor: Tamano; texto: string; peso: string; referencia: string; alturaCm: number }[] = [
+  { valor: 'MINI', texto: 'Mini / Toy', peso: 'Menos de 5 kg', referencia: 'Hasta el tobillo o un poco más', alturaCm: 22 },
+  { valor: 'PEQUENO', texto: 'Pequeño', peso: '5 a 10 kg', referencia: 'A media pantorrilla', alturaCm: 33 },
+  { valor: 'MEDIANO', texto: 'Mediano', peso: '11 a 25 kg', referencia: 'Hasta la rodilla', alturaCm: 48 },
+  { valor: 'GRANDE', texto: 'Grande', peso: '26 a 40 kg', referencia: 'Por encima de la rodilla', alturaCm: 62 },
+  { valor: 'GIGANTE', texto: 'Gigante', peso: 'Más de 40 kg', referencia: 'Entre el muslo y la cadera', alturaCm: 76 },
 ]
+
+/** Tamaño que corresponde a un peso en kg. */
+export function tamanoPorPeso(kg: number): Tamano {
+  if (kg < 5) return 'MINI'
+  if (kg <= 10) return 'PEQUENO'
+  if (kg <= 25) return 'MEDIANO'
+  if (kg <= 40) return 'GRANDE'
+  return 'GIGANTE'
+}
 
 export const textoTamano = (tamano: Tamano) => TAMANOS.find((t) => t.valor === tamano)!.texto
 
@@ -22,10 +37,15 @@ const formatoFecha = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: '
 /** Las fechas sin hora se formatean en UTC para que no se corran un día. */
 export const fecha = (iso: string) => formatoFecha.format(new Date(`${iso}T00:00:00Z`))
 
-export function edad(nacimiento: string, fechaHoy = hoy()): string {
+/** Meses cumplidos entre una fecha AAAA-MM-DD y hoy. */
+export function mesesDesde(nacimiento: string, fechaHoy = hoy()): number {
   const [a1, m1, d1] = nacimiento.split('-').map(Number)
   const [a2, m2, d2] = fechaHoy.split('-').map(Number)
-  const meses = (a2 - a1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0)
+  return (a2 - a1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0)
+}
+
+export function edad(nacimiento: string, fechaHoy = hoy()): string {
+  const meses = mesesDesde(nacimiento, fechaHoy)
   if (meses < 1) return 'Menos de 1 mes'
   if (meses < 12) return meses === 1 ? '1 mes' : `${meses} meses`
   const anios = Math.floor(meses / 12)

@@ -40,12 +40,14 @@ public class EnvioCorreo {
     private final JavaMailSender correo;
     private final String remitente;
     private final String negocio;
+    private final String contacto;
 
     EnvioCorreo(JavaMailSender correo, @Value("${petspa.correo.remitente}") String remitente,
-            @Value("${petspa.negocio.nombre}") String negocio) {
+            @Value("${petspa.negocio.nombre}") String negocio, @Value("${petspa.negocio.correo-contacto}") String contacto) {
         this.correo = correo;
         this.remitente = remitente;
         this.negocio = negocio;
+        this.contacto = contacto;
     }
 
     public void enviar(String para, String asunto, Contenido contenido) {
@@ -70,7 +72,11 @@ public class EnvioCorreo {
         if (c.nota() != null) {
             t.append(c.nota()).append("\n\n");
         }
-        return t.append("—\n").append(negocio).append("\n").toString();
+        t.append("—\n").append(negocio).append("\n");
+        if (!contacto.isBlank()) {
+            t.append("¿Dudas? Escríbenos a ").append(contacto).append("\n");
+        }
+        return t.toString();
     }
 
     private String html(Contenido c) {
@@ -104,13 +110,21 @@ public class EnvioCorreo {
                       %9$s%10$s%11$s
                     </td></tr>
                     <tr><td style="padding:16px 28px;border-top:1px solid %2$s;font-family:%6$s;font-size:12px;color:%12$s;">
-                      Este correo es automático, no respondas a esta dirección.<br>%5$s
+                      Este correo es automático, no respondas a esta dirección.%13$s<br>%5$s
                     </td></tr>
                   </table>
                 </td></tr></table>
                 </body></html>
                 """.formatted(COLOR_FONDO, COLOR_BORDE, COLOR_MARCA, FUENTE_TITULO, escapar(negocio), FUENTE_TEXTO,
-                COLOR_TINTA, escapar(c.titulo()), parrafos, boton, nota, COLOR_TINTA_SUAVE);
+                COLOR_TINTA, escapar(c.titulo()), parrafos, boton, nota, COLOR_TINTA_SUAVE, contactoHtml());
+    }
+
+    private String contactoHtml() {
+        if (contacto.isBlank()) {
+            return "";
+        }
+        String correoContacto = escapar(contacto);
+        return "<br>¿Dudas? Escríbenos a <a href=\"mailto:%s\" style=\"color:%s;\">%s</a>".formatted(correoContacto, COLOR_MARCA, correoContacto);
     }
 
     private static String escapar(String texto) {

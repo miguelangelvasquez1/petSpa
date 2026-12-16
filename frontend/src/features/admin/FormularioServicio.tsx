@@ -23,7 +23,7 @@ const tarifa = z.object({
 const esquema = z.object({
   nombre: campos.textoObligatorio('Escribe el nombre', 80),
   descripcion: campos.textoOpcional(300),
-  tarifas: z.object({ PEQUENO: tarifa, MEDIANO: tarifa, GRANDE: tarifa }),
+  tarifas: z.object({ MINI: tarifa, PEQUENO: tarifa, MEDIANO: tarifa, GRANDE: tarifa, GIGANTE: tarifa }),
 })
 
 export function FormularioServicio() {
@@ -51,7 +51,7 @@ function Formulario({ servicio }: { servicio?: Servicio }) {
     defaultValues: {
       nombre: servicio?.nombre ?? '',
       descripcion: servicio?.descripcion ?? '',
-      tarifas: { PEQUENO: inicial('PEQUENO'), MEDIANO: inicial('MEDIANO'), GRANDE: inicial('GRANDE') },
+      tarifas: Object.fromEntries(TAMANOS.map((t) => [t.valor, inicial(t.valor)])) as Record<Tamano, ReturnType<typeof inicial>>,
     },
   })
   const guardar = useMutation({
@@ -84,9 +84,9 @@ function Formulario({ servicio }: { servicio?: Servicio }) {
             <Tag aria-hidden="true" className="size-5 text-primario-600" />Tarifas por tamaño
           </h2>
           <p className="text-sm text-tinta-suave">Si aún no defines la tarifa de un tamaño, déjala vacía: quedará como pendiente.</p>
-          {TAMANOS.map(({ valor: tamano, texto }) => (
+          {TAMANOS.map(({ valor: tamano, texto, peso }) => (
             <fieldset key={tamano} className="grid grid-cols-2 items-start gap-3 rounded-control border border-borde bg-fondo p-3">
-              <legend className="rounded-pildora bg-superficie px-2 text-sm font-semibold text-tinta">{texto}</legend>
+              <legend className="rounded-pildora bg-superficie px-2 text-sm font-semibold text-tinta">{texto} <span className="font-normal text-tinta-suave">· {peso}</span></legend>
               <Campo etiqueta="Duración (min)" inputMode="numeric" error={errors.tarifas?.[tamano]?.duracion?.message} {...register(`tarifas.${tamano}.duracion`)} />
               <Campo etiqueta="Precio (COP)" inputMode="numeric" error={errors.tarifas?.[tamano]?.valor?.message} {...register(`tarifas.${tamano}.valor`)} />
             </fieldset>

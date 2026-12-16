@@ -3,7 +3,7 @@ import {
   CalendarClock, CalendarDays, CalendarX, ClipboardList, Hash, Hourglass, MapPin, Pencil, Save, Scissors, StickyNote, X,
 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Cita } from '../../api/tipos'
@@ -137,6 +137,7 @@ function CambiarCita({ cita }: { cita: Cita }) {
       {fueraDePlazo || horas === null ? (
         <Aviso tono={fueraDePlazo ? 'alerta' : 'info'}>
           {fueraDePlazo ? `Faltan menos de ${horas} horas para la cita. ` : ''}Escríbenos por WhatsApp para cambiarla o cancelarla.
+          {' '}<Link className="font-semibold underline underline-offset-2" to="/ayuda">Ver datos de contacto</Link>
         </Aviso>
       ) : (
         <>

@@ -30,8 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class DisponibilidadServicio {
 
-    private static final String[] TAMANOS = {"pequeño", "mediano", "grande"};
-
     private final CapacidadServicio capacidad;
     private final CitaRepositorio citas;
     private final CatalogoServicio catalogo;
@@ -62,7 +60,7 @@ public class DisponibilidadServicio {
             return servicio.tarifa(tamano).map(t -> new Cita.Linea(servicio, t.getDuracionMin(), t.getValor()))
                     .orElseThrow(() -> new ErrorNegocio(CodigoError.PARAMETRO_PENDIENTE, "El servicio \""
                             + servicio.getNombre() + "\" aún no tiene precio para mascotas de tamaño "
-                            + TAMANOS[tamano.ordinal()] + ". Elige otro o escríbenos por WhatsApp."));
+                            + tamano.texto() + ". Elige otro o escríbenos por WhatsApp."));
         }).toList();
         return new Cotizacion(lineas);
     }

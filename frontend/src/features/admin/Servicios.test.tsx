@@ -36,7 +36,7 @@ describe('HU-3: catálogo de servicios', () => {
     const persona = userEvent.setup()
     abrir('/admin/servicios/nuevo')
     await persona.type(screen.getByLabelText(/nombre/i), 'Baño + corte')
-    const pequeno = within(screen.getByRole('group', { name: 'Pequeño' }))
+    const pequeno = within(screen.getByRole('group', { name: /^Pequeño ·/ }))
     expect(pequeno.getByLabelText(/duración/i)).toHaveValue('')
     await persona.type(pequeno.getByLabelText(/duración/i), '11')
     await persona.click(screen.getByRole('button', { name: 'Guardar' }))

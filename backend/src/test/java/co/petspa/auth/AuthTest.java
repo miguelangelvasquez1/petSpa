@@ -45,7 +45,7 @@ class AuthTest extends PruebaIntegracion {
                 select c.autoriza_datos_en, c.version_politica, u.rol, u.password_hash from cliente c
                 join usuario u on u.id = c.usuario_id where u.email = ?""", cuenta.email());
         assertThat(cliente.get("autoriza_datos_en")).isNotNull();
-        assertThat(cliente.get("version_politica")).isEqualTo("0.1");
+        assertThat(cliente.get("version_politica")).isEqualTo("0.2");
         assertThat(cliente.get("rol")).isEqualTo("CLIENTE");
         assertThat((String) cliente.get("password_hash")).startsWith("$2").doesNotContain(PASSWORD);
 

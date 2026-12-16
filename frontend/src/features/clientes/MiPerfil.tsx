@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Mail, Save, UserRound } from 'lucide-react'
+import { CircleHelp, FileText, LifeBuoy, Mail, Save, ShieldCheck, UserRound } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { Perfil } from '../../api/tipos'
-import { Aviso, Boton, Campo, Cargando, Casilla, Encabezado, FalloCarga, Tarjeta } from '../../components/ui'
+import { Aviso, Boton, Campo, Cargando, Casilla, Encabezado, Enlace, FalloCarga, Tarjeta, TituloSeccion } from '../../components/ui'
 import { telefonoLegible } from '../../lib/formato'
 import { useSesion } from '../../lib/sesion'
 import { campos } from '../../lib/validacion'
@@ -24,6 +24,12 @@ export function MiPerfil() {
     <div className="mx-auto w-full max-w-xl">
       <Encabezado titulo="Mi perfil" />
       {error ? <FalloCarga mensaje={mensajeDe(error)} reintentar={refetch} /> : data ? <Formulario perfil={data} /> : <Cargando />}
+      <Tarjeta className="mt-4 grid justify-items-start gap-1">
+        <TituloSeccion icono={LifeBuoy}>Ayuda y privacidad</TituloSeccion>
+        <Enlace to="/ayuda" icono={CircleHelp}>Ayuda y contacto</Enlace>
+        <Enlace to="/terminos" icono={FileText}>Términos y condiciones</Enlace>
+        <Enlace to="/politica-de-datos" icono={ShieldCheck}>Política de datos y tus derechos</Enlace>
+      </Tarjeta>
     </div>
   )
 }

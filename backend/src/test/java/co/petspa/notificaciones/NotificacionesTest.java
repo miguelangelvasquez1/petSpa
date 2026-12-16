@@ -236,6 +236,8 @@ class NotificacionesTest extends EscenarioCitas {
                 .andExpect(jsonPath("$.plazoRecogidaMin").isEmpty());
         parametro("PLAZO_RECOGIDA_MIN", 30);
         enviar(get("/api/v1/condiciones"), cliente.token()).andExpect(jsonPath("$.plazoRecogidaMin").value(30));
+        // Pública: la consulta la página de términos y condiciones sin sesión.
+        enviar(get("/api/v1/condiciones"), null).andExpect(status().isOk()).andExpect(jsonPath("$.plazoRecogidaMin").value(30));
     }
 
     /** La cola es compartida con otras pruebas: se ejecuta hasta que no quede nada vencido. */

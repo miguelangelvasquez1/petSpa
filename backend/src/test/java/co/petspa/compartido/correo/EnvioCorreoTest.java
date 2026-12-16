@@ -22,7 +22,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 class EnvioCorreoTest {
 
     private final JavaMailSender sender = mock(JavaMailSender.class);
-    private final EnvioCorreo envio = new EnvioCorreo(sender, "no-responder@petspa.test", "Peluquería <Canina>");
+    private final EnvioCorreo envio = new EnvioCorreo(sender, "no-responder@petspa.test", "Peluquería <Canina>", "soporte@petspa.test");
 
     private MimeMessage enviar(Contenido contenido) throws Exception {
         when(sender.createMimeMessage()).thenReturn(new MimeMessage(Session.getInstance(new Properties())));
@@ -65,6 +65,10 @@ class EnvioCorreoTest {
 
         String texto = parte(m, "text/plain");
         assertThat(texto).contains("Cambiar mi contraseña:\nhttps://app.test/restablecer?token=abc_123");
+
+        // Correo de contacto al pie, en las dos versiones.
+        assertThat(html).contains("href=\"mailto:soporte@petspa.test\"");
+        assertThat(texto).contains("¿Dudas? Escríbenos a soporte@petspa.test");
     }
 
     @Test
@@ -74,6 +78,6 @@ class EnvioCorreoTest {
 
         String html = parte(m, "text/html");
         assertThat(html).doesNotContain("<script>").contains("&lt;script&gt;").contains("Peluquería &lt;Canina&gt;");
-        assertThat(html).doesNotContain("href=");
+        assertThat(html).doesNotContain("Si el botón no funciona");
     }
 }

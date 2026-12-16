@@ -45,7 +45,7 @@ function Fila({ servicio: s }: { servicio: Servicio }) {
           {s.descripcion && <p className="mt-1 text-sm text-tinta-suave">{s.descripcion}</p>}
         </div>
       </div>
-      <dl className="grid grid-cols-3 gap-2 text-sm">
+      <dl className="grid grid-cols-2 gap-2 text-sm min-[400px]:grid-cols-3">
         {s.tarifas.map((t) => (
           <div key={t.tamano} className="grid content-start gap-1 rounded-control border border-borde bg-fondo px-2 py-2 sm:px-3">
             <dt className="text-xs font-semibold tracking-wide text-tinta-suave uppercase">{textoTamano(t.tamano)}</dt>

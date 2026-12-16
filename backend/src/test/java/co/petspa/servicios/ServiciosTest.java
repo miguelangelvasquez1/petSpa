@@ -43,15 +43,15 @@ class ServiciosTest extends PruebaIntegracion {
         String token = tokenAdmin();
         long id = crearYDevolverId(RUTA, token, cuerpo(nombre, PEQUENO, GRANDE));
         enviar(put(RUTA + "/" + id), token, cuerpo(nombre, PEQUENO, GRANDE)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.tarifas", hasSize(3)))
-                .andExpect(jsonPath("$.tarifas[1].tamano").value("MEDIANO"))
-                .andExpect(jsonPath("$.tarifas[1].duracionMin").isEmpty())
-                .andExpect(jsonPath("$.tarifas[1].valor").isEmpty());
+                .andExpect(jsonPath("$.tarifas", hasSize(5)))
+                .andExpect(jsonPath("$.tarifas[2].tamano").value("MEDIANO"))
+                .andExpect(jsonPath("$.tarifas[2].duracionMin").isEmpty())
+                .andExpect(jsonPath("$.tarifas[2].valor").isEmpty());
         enviar(put(RUTA + "/" + id), token, cuerpo(nombre, PEQUENO.replace("11", "44"), MEDIANO))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.tarifas[0].duracionMin").value(44))
-                .andExpect(jsonPath("$.tarifas[1].duracionMin").value(22))
-                .andExpect(jsonPath("$.tarifas[2].duracionMin").isEmpty());
+                .andExpect(jsonPath("$.tarifas[1].duracionMin").value(44))
+                .andExpect(jsonPath("$.tarifas[2].duracionMin").value(22))
+                .andExpect(jsonPath("$.tarifas[3].duracionMin").isEmpty());
     }
 
     @Test

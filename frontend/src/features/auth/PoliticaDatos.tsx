@@ -2,11 +2,12 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, Database, Scale, Target } from 'lucide-react'
 import { Marca } from '../../components/Marca'
+import { PieLegal } from '../../components/PieLegal'
 import { Aviso, IconoCaja, Tarjeta } from '../../components/ui'
-import { NOMBRE_NEGOCIO, RESPONSABLE } from '../../config'
+import { CORREO_CONTACTO, NOMBRE_NEGOCIO, RESPONSABLE } from '../../config'
 
 // Al cambiar este texto, subir también `petspa.politica-datos.version` en el backend: se guarda con cada autorización.
-const VERSION = '0.1'
+const VERSION = '0.2'
 
 const completo = Object.values(RESPONSABLE).every(Boolean)
 const dato = (valor: string) => valor || <strong>pendiente</strong>
@@ -48,6 +49,7 @@ export function PoliticaDatos() {
               <li>NIT: {dato(RESPONSABLE.nit)}</li>
               <li>Dirección: {dato(RESPONSABLE.direccion)}</li>
               <li>Canal de atención: {dato(RESPONSABLE.canalAtencion)}</li>
+              <li className="break-all">Correo: <a className="underline underline-offset-2" href={`mailto:${CORREO_CONTACTO}`}>{CORREO_CONTACTO}</a></li>
             </ul>
           </Seccion>
           <Seccion titulo="Qué datos guardamos" icono={Database}>
@@ -68,8 +70,13 @@ export function PoliticaDatos() {
               Puedes conocer, actualizar y corregir tus datos, pedir prueba de tu autorización, saber cómo los hemos usado,
               revocar la autorización o pedir que los eliminemos, y presentar quejas ante la Superintendencia de Industria y Comercio.
             </p>
+            <p>
+              Para ejercerlos, escribe a <span className="break-all">{CORREO_CONTACTO}</span>. Respondemos las consultas en máximo 10 días
+              hábiles y los reclamos en máximo 15 días hábiles. A la Superintendencia puedes acudir después de haber hecho la solicitud ante nosotros.
+            </p>
           </Seccion>
         </Tarjeta>
+        <PieLegal />
       </main>
     </div>
   )

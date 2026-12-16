@@ -56,12 +56,13 @@ springdoc:
 petspa:
   negocio:
     nombre: ${NOMBRE_NEGOCIO:PetSpa}   # nombre de la peluquería en correos y avisos
+    correo-contacto: ${CORREO_CONTACTO:agropecuariasanmartindeporres@gmail.com}   # soporte y datos personales; va al pie de los correos
   zona-horaria: America/Bogota
   frontend-url: ${FRONTEND_URL:http://localhost:5173}   # para los enlaces de los correos
   correo:
     remitente: ${MAIL_FROM:no-responder@petspa.local}
   politica-datos:
-    version: "0.1"             # se guarda con cada autorización; subirla al cambiar el texto de la política
+    version: "0.2"             # se guarda con cada autorización; subirla al cambiar el texto de la política
   admin-inicial:               # crea el primer ADMIN si no existe ninguno
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}

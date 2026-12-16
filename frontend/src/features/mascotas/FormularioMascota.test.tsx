@@ -18,7 +18,7 @@ describe('HU-2: registrar mis mascotas', () => {
     abrir('/mascotas/nueva')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(await screen.findByText('Escribe el nombre')).toBeInTheDocument()
-    expect(screen.getByText('Escribe la raza')).toBeInTheDocument()
+    expect(screen.getByText('Elige la raza')).toBeInTheDocument()
     expect(screen.getByText('Elige el tamaño')).toBeInTheDocument()
     expect(red).not.toHaveBeenCalled()
   })
@@ -32,13 +32,64 @@ describe('HU-2: registrar mis mascotas', () => {
     const persona = userEvent.setup()
     abrir('/mascotas/nueva')
     await persona.type(screen.getByLabelText(/^nombre/i), 'Max')
-    await persona.type(screen.getByLabelText(/raza/i), 'French poodle')
-    await persona.selectOptions(screen.getByLabelText(/tamaño/i), 'PEQUENO')
+    await persona.selectOptions(screen.getByLabelText(/^raza/i), 'Poodle miniatura')
+    await persona.click(screen.getByRole('radio', { name: /pequeño/i }))
     await persona.upload(screen.getByLabelText(/foto de la mascota/i), new File(['x'], 'foto.jpg', { type: 'image/jpeg' }))
     await persona.click(screen.getByRole('button', { name: 'Guardar' }))
 
     expect(await screen.findByRole('heading', { name: 'Max' })).toBeInTheDocument()
     expect(screen.getByText(/no pudimos guardar la foto de la mascota/i)).toBeInTheDocument()
     expect(red.mock.calls.filter(([, o]) => o.method === 'POST')).toHaveLength(1)
+  })
+
+  it('recomienda el tamaño según la raza y advierte si el elegido no coincide', async () => {
+    simularApi({})
+    const persona = userEvent.setup()
+    abrir('/mascotas/nueva')
+    expect(screen.getByText(/no recibimos gatos ni mascotas bravas/i)).toBeInTheDocument()
+    await persona.selectOptions(screen.getByLabelText(/^raza/i), 'Labrador retriever')
+    expect(screen.getByText(/suele pesar entre 25 y 36 kg: tamaño mediano o grande/i)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /grande.*recomendado/i })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^mini.*/i }).closest('label')).not.toHaveTextContent('Recomendado')
+
+    await persona.click(screen.getByRole('radio', { name: /^mini/i }))
+    expect(screen.getByText(/elegiste mini \/ toy, pero esta raza suele ser mediano o grande/i)).toBeInTheDocument()
+    await persona.click(screen.getByRole('radio', { name: /^grande/i }))
+    expect(screen.queryByText(/elegiste/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/se cobra la tarifa del tamaño que corresponde/i)).toBeInTheDocument()
+  })
+
+  it('a un cachorro le pide elegir por su peso de hoy, sin marcar recomendados', async () => {
+    simularApi({})
+    const persona = userEvent.setup()
+    abrir('/mascotas/nueva')
+    await persona.selectOptions(screen.getByLabelText(/^raza/i), 'Labrador retriever')
+    const hace4Meses = new Date(Date.now() - 125 * 86_400_000).toISOString().slice(0, 10)
+    await persona.type(screen.getByLabelText(/fecha de nacimiento/i), hace4Meses)
+    expect(await screen.findByText(/todavía está creciendo/i)).toBeInTheDocument()
+    expect(screen.queryByText('Recomendado')).not.toBeInTheDocument()
+  })
+
+  it('con «Otra raza» pide escribirla y la envía como texto', async () => {
+    let enviado: unknown
+    simularApi({
+      'POST /mascotas': (cuerpo) => {
+        enviado = cuerpo
+        return { estado: 201, cuerpo: { ...MAX, raza: 'Pastor de Brie' } }
+      },
+      'GET /mascotas/7': { cuerpo: { ...MAX, raza: 'Pastor de Brie' } },
+    })
+    const persona = userEvent.setup()
+    abrir('/mascotas/nueva')
+    await persona.type(screen.getByLabelText(/^nombre/i), 'Max')
+    await persona.selectOptions(screen.getByLabelText(/^raza/i), '__otra__')
+    await persona.click(screen.getByRole('radio', { name: /^grande/i }))
+    await persona.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByText('Escribe la raza')).toBeInTheDocument()
+    await persona.type(screen.getByLabelText(/cuál raza/i), 'Pastor de Brie')
+    await persona.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByRole('heading', { name: 'Max' })).toBeInTheDocument()
+    expect(enviado).toMatchObject({ raza: 'Pastor de Brie', tamano: 'GRANDE' })
+    expect(enviado).not.toHaveProperty('razaOtra')
   })
 })

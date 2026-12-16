@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, ChartColumn, ClipboardList, House, LogOut, MapPin, PawPrint, Scissors, Settings, User, Users } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { CalendarDays, ChartColumn, CircleHelp, ClipboardList, House, LogOut, MapPin, PawPrint, Scissors, Settings, User, Users } from 'lucide-react'
+import { Link, NavLink, Outlet } from 'react-router'
 import type { Rol } from '../api/tipos'
 import { Marca } from '../components/Marca'
 import { NOMBRE_NEGOCIO } from '../config'
@@ -72,6 +72,14 @@ export function Estructura() {
                 {rol}
               </span>
             </p>
+            <Link
+              to="/ayuda"
+              aria-label="Ayuda y contacto"
+              title="Ayuda y contacto"
+              className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control text-tinta-suave transition-colors hover:bg-superficie hover:text-primario-700 ${FOCO}`}
+            >
+              <CircleHelp aria-hidden="true" className="size-5" />
+            </Link>
             <button
               type="button"
               onClick={() => guardarSesion(null)}

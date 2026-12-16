@@ -18,6 +18,7 @@ const esquema = z.object({
   email: campos.email,
   password: campos.password,
   aceptaPolitica: z.literal(true, 'Debes aceptar la política para crear tu cuenta'),
+  aceptaTerminos: z.literal(true, 'Debes aceptar los términos para crear tu cuenta'),
   aceptaWhatsapp: z.boolean(),
 })
 
@@ -27,13 +28,16 @@ export function Registro() {
     // Las dos autorizaciones empiezan sin marcar: deben ser una decisión expresa de la persona (Ley 1581).
     defaultValues: { nombre: '', telefono: '', email: '', password: '', aceptaWhatsapp: false },
   })
-  const aceptaPolitica = useWatch({ control, name: 'aceptaPolitica' })
+  const [aceptaPolitica, aceptaTerminos] = useWatch({ control, name: ['aceptaPolitica', 'aceptaTerminos'] })
   const registrar = useMutation({ mutationFn: api.registrar, onSuccess: guardarSesion })
   const correoRepetido = registrar.error instanceof ErrorApi && registrar.error.codigo === 'CORREO_YA_REGISTRADO'
 
   return (
     <MarcoAuth titulo="Crear cuenta">
-      <form noValidate className="grid gap-4" onSubmit={handleSubmit((datos) => registrar.mutate(datos))}>
+      <form noValidate className="grid gap-4" onSubmit={handleSubmit((d) => registrar.mutate({
+        nombre: d.nombre, telefono: d.telefono, email: d.email, password: d.password,
+        aceptaPolitica: d.aceptaPolitica, aceptaWhatsapp: d.aceptaWhatsapp, // los términos no se envían: solo los acepta aquí
+      }))}>
         {registrar.isError && (
           <Aviso tono="error">
             {mensajeDe(registrar.error)}
@@ -52,9 +56,14 @@ export function Registro() {
             <Link className="font-semibold text-primario-700 underline underline-offset-2 hover:text-primario-800" to="/politica-de-datos"
               target="_blank">política de tratamiento de datos</Link>
           </Casilla>
+          <Casilla {...register('aceptaTerminos')}>
+            Acepto los{' '}
+            <Link className="font-semibold text-primario-700 underline underline-offset-2 hover:text-primario-800" to="/terminos"
+              target="_blank">términos y condiciones del servicio</Link>
+          </Casilla>
           <Casilla {...register('aceptaWhatsapp')}>Acepto recibir avisos por WhatsApp (opcional)</Casilla>
         </div>
-        <Boton type="submit" icono={UserPlus} className="w-full" disabled={!aceptaPolitica} cargando={registrar.isPending}>
+        <Boton type="submit" icono={UserPlus} className="w-full" disabled={!aceptaPolitica || !aceptaTerminos} cargando={registrar.isPending}>
           {registrar.isPending ? 'Creando cuenta…' : 'Crear cuenta'}
         </Boton>
       </form>

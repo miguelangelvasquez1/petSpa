@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Hourglass, MapPin, PawPrint, Scissors, StickyNote } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api/endpoints'
 import { ErrorApi, mensajeDe } from '../../api/http'
 import type { CanalCita, Mascota, Sede, Servicio } from '../../api/tipos'
@@ -346,6 +346,10 @@ function Puntualidad() {
     <Aviso tono="info">
       <p className="font-semibold">Puntualidad</p>
       <ul className="mt-1 list-disc pl-5">{condiciones.map((c) => <li key={String(c)}>{c}</li>)}</ul>
+      <p className="mt-2">
+        El precio corresponde al tamaño registrado de la mascota. Si al recibirla no coincide, se cobra la tarifa del tamaño real.{' '}
+        <Link className="font-semibold underline underline-offset-2" to="/terminos" target="_blank">Ver términos y condiciones</Link>
+      </p>
     </Aviso>
   )
 }

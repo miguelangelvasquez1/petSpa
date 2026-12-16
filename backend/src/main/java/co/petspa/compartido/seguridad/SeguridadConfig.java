@@ -43,6 +43,7 @@ class SeguridadConfig {
                                 API + "/auth/recuperar", API + "/auth/restablecer")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, API + "/servicios").permitAll()
+                        .requestMatchers(HttpMethod.GET, API + "/condiciones").permitAll() // la usa la página pública de términos
                         .requestMatchers(API + "/servicios/**").hasRole(admin)
                         .requestMatchers(API + "/clientes/yo").hasRole(cliente)
                         .requestMatchers(API + "/clientes/**").hasAnyRole(groomer, admin)

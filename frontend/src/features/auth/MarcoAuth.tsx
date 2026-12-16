@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import logo from '../../assets/logo.png'
+import { PieLegal } from '../../components/PieLegal'
 import { Tarjeta } from '../../components/ui'
 import { NOMBRE_NEGOCIO } from '../../config'
 
@@ -46,6 +47,7 @@ export function MarcoAuth({ titulo, children }: { titulo: string; children: Reac
           <h1 className="mb-5 font-titulo text-2xl font-extrabold text-secundario-950">{titulo}</h1>
           {children}
         </Tarjeta>
+        <PieLegal />
       </main>
     </div>
   )

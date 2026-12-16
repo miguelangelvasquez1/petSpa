@@ -22,7 +22,8 @@ No existe Recepcionista. Un `ADMIN` puede tener perfil de groomer.
 ## 3. Reglas del negocio
 
 - El cliente elige **sede**, ve solo los días en que esa sede atiende y tiene capacidad, y elige la hora. **No elige trabajador.**
-- **Servicio:** es uno solo con todo incluido. Duración y precio dependen del **tamaño** de la mascota (`PEQUENO`, `MEDIANO`, `GRANDE`), no de la raza.
+- **Servicio:** es uno solo con todo incluido. Duración y precio dependen del **tamaño** de la mascota por peso (V11): `MINI` (< 5 kg), `PEQUENO` (5-10), `MEDIANO` (11-25), `GRANDE` (26-40) y `GIGANTE` (> 40); no de la raza.
+  La raza se elige de una lista (`frontend/src/features/mascotas/razas.ts`, con el peso típico de un adulto) o se escribe en «Otra raza»; la lista solo recomienda el tamaño.
   El catálogo conserva `servicio` y `tarifa_servicio` (una tarifa por servicio y tamaño).
 - **Capacidad(sede, fecha)** = trabajadores que están en la sede a cada hora según sus tramos del día de la semana,
   sin contar los ausentes en esa fecha. Es el número de mascotas que se atienden a la vez. Un trabajador puede tener varios tramos el mismo día

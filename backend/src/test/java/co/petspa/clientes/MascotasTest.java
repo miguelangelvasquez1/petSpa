@@ -53,9 +53,19 @@ class MascotasTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un tamaño que no existe responde 400")
     void tamanoInvalido() throws Exception {
-        enviar(post(RUTA), registrarCliente().token(), MAX.replace("PEQUENO", "GIGANTE"))
+        enviar(post(RUTA), registrarCliente().token(), MAX.replace("PEQUENO", "ENORME"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("VALIDACION"));
+    }
+
+    @Test
+    @DisplayName("Acepta los tamaños MINI y GIGANTE (V11)")
+    void tamanosNuevos() throws Exception {
+        String token = registrarCliente().token();
+        for (String tamano : new String[] {"MINI", "GIGANTE"}) {
+            enviar(post(RUTA), token, MAX.replace("PEQUENO", tamano)).andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.tamano").value(tamano));
+        }
     }
 
     @Test

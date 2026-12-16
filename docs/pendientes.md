@@ -6,7 +6,7 @@ Al cerrar un pendiente, bórralo de aquí.
 
 ## Estado
 
-- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V10 están escritas: **no editar las ya aplicadas**, los cambios van en V11. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V11 están escritas: **no editar las ya aplicadas**, los cambios van en V12. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
 
@@ -46,6 +46,14 @@ Valores iniciales (migración V5, 14/12/2026, editables en Configuración): reco
 | Duración y precio del tamaño mediano; lista de precios | `tarifa_servicio` | No se cotiza ni se agenda ese tamaño |
 | Horario y días de cada sede | `horario_sede` | La sede no ofrece franjas |
 | Multas por recogida tardía | sin diseño | Decisión tomada; no hay valor ni mecánica |
+
+## Ayuda, términos y tamaños (16/12/2026)
+
+- Páginas públicas `/ayuda` y `/terminos`. Correo de contacto: `CORREO_CONTACTO` en `frontend/src/config.ts` (pantallas) y `petspa.negocio.correo-contacto` (variable `CORREO_CONTACTO`, pie de los correos). La política de datos va en la versión 0.2.
+- **Términos v0.1: los redactó Claude; el dueño debe revisarlos.** Los plazos salen de `GET /condiciones` (ahora pública). Reglas nuevas: solo perros, sin gatos ni mascotas bravas; si el tamaño no coincide se cobra la tarifa del tamaño real; pulgas, garrapatas o nudos severos se consultan antes de seguir; no se responde por condiciones previas no informadas.
+- La aceptación de los términos en el registro es obligatoria pero **no se guarda** (la de la política sí, con su versión). Si se quiere prueba de aceptación, hace falta una migración.
+- **Cobro por tamaño real:** el sistema no recalcula el valor de una cita ya agendada. Hoy el personal corrige el tamaño en la ficha de la mascota y cobra la diferencia aparte.
+- **V11 (cinco tamaños):** las mascotas y tarifas existentes conservan su tamaño; `MINI` y `GIGANTE` empiezan sin tarifa (precio por confirmar: el ADMIN las define en Servicios). Revisar las mascotas ya registradas: un «pequeño» antiguo puede ser ahora «mini», y un «grande», «gigante».
 
 ## Decisiones del Sprint 4 que el dueño debe confirmar
 

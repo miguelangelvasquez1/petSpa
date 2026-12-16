@@ -8,6 +8,8 @@ import { Reportes } from './features/admin/Reportes'
 import { Sedes } from './features/admin/Sedes'
 import { AgendaDia } from './features/agenda/AgendaDia'
 import { FichaRecepcion } from './features/agenda/FichaRecepcion'
+import { Ayuda } from './features/ayuda/Ayuda'
+import { Terminos } from './features/ayuda/Terminos'
 import { Ingresar } from './features/auth/Ingresar'
 import { PoliticaDatos } from './features/auth/PoliticaDatos'
 import { Recuperar } from './features/auth/Recuperar'
@@ -43,6 +45,8 @@ export default function App() {
         <Route path="/recuperar" element={<Recuperar />} />
       </Route>
       <Route path="/restablecer" element={<Restablecer />} />
+      <Route path="/ayuda" element={<Ayuda />} />
+      <Route path="/terminos" element={<Terminos />} />
       <Route path="/politica-de-datos" element={<PoliticaDatos />} />
 
       <Route element={<Protegida roles={['CLIENTE', 'GROOMER', 'ADMIN']} />}>
