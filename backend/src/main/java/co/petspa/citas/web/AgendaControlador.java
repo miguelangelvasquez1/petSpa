@@ -32,18 +32,25 @@ class AgendaControlador {
         this.zona = zona;
     }
 
-    /** Sin {@code fecha}: hoy. Sin {@code sedeId}: la sede donde trabaja quien consulta ese día (o todas). */
+    /**
+     * Sin {@code fecha}: hoy. Sin {@code hasta}: solo ese día. Sin {@code sedeId} y para un día: la sede donde trabaja
+     * quien consulta (o todas); para varios días: todas.
+     */
     @GetMapping("/api/v1/agenda")
     AgendaRespuesta delDia(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) LocalDate fecha,
-            @RequestParam(required = false) Long sedeId) {
-        AgendaServicio.Agenda a = agenda.agenda(UsuarioActual.de(jwt), fecha == null ? hoy() : fecha, sedeId);
+            @RequestParam(required = false) LocalDate hasta, @RequestParam(required = false) Long sedeId) {
+        LocalDate desde = fecha == null ? hoy() : fecha;
+        AgendaServicio.Agenda a = agenda.agenda(UsuarioActual.de(jwt), desde, hasta == null ? desde : hasta, sedeId);
         return new AgendaRespuesta(a.fecha(), a.sedeId(), a.citas().stream().map(f -> CitaPersonal.de(f, zona))
                 .toList());
     }
 
     @GetMapping("/api/v1/citas/buscar")
-    List<CitaPersonal> buscar(@RequestParam String q, @RequestParam(required = false) LocalDate fecha) {
-        return agenda.buscar(q, fecha == null ? hoy() : fecha).stream().map(f -> CitaPersonal.de(f, zona)).toList();
+    List<CitaPersonal> buscar(@RequestParam String q, @RequestParam(required = false) LocalDate fecha,
+            @RequestParam(required = false) LocalDate hasta) {
+        LocalDate desde = fecha == null ? hoy() : fecha;
+        return agenda.buscar(q, desde, hasta == null ? desde : hasta).stream()
+                .map(f -> CitaPersonal.de(f, zona)).toList();
     }
 
     /** Citas que se quedaron sin trabajadores suficientes, por ejemplo tras registrar una ausencia. */

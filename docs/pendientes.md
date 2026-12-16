@@ -6,7 +6,7 @@ Al cerrar un pendiente, bórralo de aquí.
 
 ## Estado
 
-- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V9 están escritas: **no editar las ya aplicadas**, los cambios van en V10.
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V10 están escritas: **no editar las ya aplicadas**, los cambios van en V11. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
 

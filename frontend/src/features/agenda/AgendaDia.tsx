@@ -13,30 +13,35 @@ import {
   Aviso, Campo, Cargando, Encabezado, EstadoCita, EstadoVacio, FalloCarga, Seleccion, Tarjeta, TarjetaEnlace,
 } from '../../components/ui'
 import { diaCorto, horaDe, hoy, infoTemperamento, textoTamano } from '../../lib/formato'
+import { FiltroPeriodo } from './FiltroPeriodo'
 import { PendientesRecoger } from './PendientesRecoger'
 
 /**
- * HU-8: citas del día ordenadas por hora, con los datos y alertas de cada mascota. HU-17: búsqueda por código,
+ * HU-8: citas de un día o de un rango de fechas ordenadas por hora, con los datos y alertas de cada mascota. HU-17: búsqueda por código,
  * mascota, propietario o celular. HU-12: alerta si un aviso de WhatsApp no salió. HU-13: pendientes de recoger.
  * Diseño (V-25, W5): filtros en una barra, una tarjeta por cita con la hora en su columna y la tarjeta completa como
  * enlace a la ficha de recepción (la acción principal de cada cita). Ancho completo, según la convención de V-13.
  */
 export function AgendaDia() {
   const [parametros, setParametros] = useSearchParams()
-  const fecha = parametros.get('fecha') ?? hoy()
+  const desde = parametros.get('fecha') ?? hoy()
+  const fin = parametros.get('hasta')
+  const hasta = fin && fin > desde ? fin : desde
+  const unDia = desde === hasta
+  const periodo = unDia ? diaCorto(desde) : `${diaCorto(desde)} al ${diaCorto(hasta)}`
   const sedeElegida = parametros.get('sede')
   const [busqueda, setBusqueda] = useState('')
   const termino = busqueda.trim()
 
   const sedes = useQuery({ queryKey: ['sedes', 'activas'], queryFn: () => api.sedes() })
   const agenda = useQuery({
-    queryKey: ['agenda', fecha, sedeElegida],
-    queryFn: () => api.agenda(fecha, sedeElegida ? Number(sedeElegida) : undefined),
+    queryKey: ['agenda', desde, hasta, sedeElegida],
+    queryFn: () => api.agenda(desde, sedeElegida ? Number(sedeElegida) : undefined, hasta),
     refetchInterval: 60_000,
   })
   const resultados = useQuery({
-    queryKey: ['agenda', 'buscar', fecha, termino],
-    queryFn: () => api.buscarCitas(termino, fecha),
+    queryKey: ['agenda', 'buscar', desde, hasta, termino],
+    queryFn: () => api.buscarCitas(termino, desde, hasta),
     enabled: termino.length >= 2,
   })
   const cambiar = (clave: string, valor: string | null) => {
@@ -45,19 +50,26 @@ export function AgendaDia() {
     else nuevos.delete(clave)
     setParametros(nuevos, { replace: true })
   }
+  const cambiarPeriodo = (nuevoDesde: string, nuevoHasta: string) => {
+    const nuevos = new URLSearchParams(parametros)
+    nuevos.set('fecha', nuevoDesde)
+    if (nuevoHasta !== nuevoDesde) nuevos.set('hasta', nuevoHasta)
+    else nuevos.delete('hasta')
+    setParametros(nuevos, { replace: true })
+  }
   // Sin sede elegida, la API usa la sede donde trabaja quien consulta (o todas): se refleja en el selector.
   const sedeMostrada = sedeElegida ?? (agenda.data?.sedeId ? String(agenda.data.sedeId) : '')
 
   return (
     <>
-      <Encabezado titulo="Agenda del día" />
-      <Tarjeta className="mb-5 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[11rem_minmax(0,14rem)_minmax(0,1fr)]">
-        <Campo etiqueta="Fecha" type="date" value={fecha} onChange={(e) => cambiar('fecha', e.target.value || null)} />
+      <Encabezado titulo={unDia ? 'Agenda del día' : 'Agenda'} />
+      <Tarjeta className="mb-5 grid items-start gap-3 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,19rem)_minmax(0,13rem)_minmax(0,1fr)]">
+        <FiltroPeriodo desde={desde} hasta={hasta} onCambio={cambiarPeriodo} />
         <Seleccion etiqueta="Sede" value={sedeMostrada} onChange={(e) => cambiar('sede', e.target.value || null)}>
           <option value="">Todas las sedes</option>
           {sedes.data?.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
         </Seleccion>
-        <div className="sm:col-span-2 lg:col-span-1">
+        <div className="lg:col-span-1">
           <Campo etiqueta="Buscar cita" type="search" icono={Search} value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
             ayuda="Código de la cita, nombre de la mascota o del propietario, o celular." />
         </div>
@@ -65,26 +77,39 @@ export function AgendaDia() {
 
       {termino.length >= 2 ? (
         <section aria-label="Resultados de la búsqueda" className="grid gap-3">
-          <h2 className="font-titulo text-lg font-bold text-tinta">Resultados del {diaCorto(fecha)}</h2>
+          <h2 className="font-titulo text-lg font-bold text-tinta">Resultados del {periodo}</h2>
           {resultados.error ? <Aviso tono="error">{mensajeDe(resultados.error)}</Aviso>
             : !resultados.data ? <Cargando />
-              : resultados.data.length === 0 ? <EstadoVacio icono={SearchX} titulo="No hay citas que coincidan ese día." />
-                : resultados.data.map((c) => <FilaCita key={c.id} cita={c} />)}
+              : resultados.data.length === 0 ? <EstadoVacio icono={SearchX} titulo={unDia ? 'No hay citas que coincidan ese día.' : 'No hay citas que coincidan en esas fechas.'} />
+                : unDia ? resultados.data.map((c) => <FilaCita key={c.id} cita={c} />)
+                  : <PorDia citas={resultados.data} />}
         </section>
       ) : agenda.error ? <FalloCarga mensaje={mensajeDe(agenda.error)} reintentar={agenda.refetch} />
         : !agenda.data ? <Cargando />
           : (
             <>
               <PendientesRecoger sedeId={agenda.data.sedeId ?? undefined} />
-              <section aria-label="Citas del día" className="grid gap-3">
+              <section aria-label={unDia ? 'Citas del día' : 'Citas del periodo'} className="grid gap-3">
                 {agenda.data.citas.length === 0
-                  ? <EstadoVacio icono={CalendarX} titulo="No hay citas este día." />
-                  : agenda.data.citas.map((c) => <FilaCita key={c.id} cita={c} />)}
+                  ? <EstadoVacio icono={CalendarX} titulo={unDia ? 'No hay citas este día.' : 'No hay citas en estas fechas.'} />
+                  : unDia ? agenda.data.citas.map((c) => <FilaCita key={c.id} cita={c} />)
+                    : <PorDia citas={agenda.data.citas} />}
               </section>
             </>
           )}
     </>
   )
+}
+
+/** En un rango, las citas van agrupadas bajo el título de su día. */
+function PorDia({ citas }: { citas: CitaPersonal[] }) {
+  const dias = [...new Set(citas.map((c) => c.inicio.slice(0, 10)))]
+  return dias.map((dia) => (
+    <div key={dia} className="grid gap-3">
+      <h2 className="mt-2 font-titulo text-lg font-bold text-tinta">{diaCorto(dia)}</h2>
+      {citas.filter((c) => c.inicio.startsWith(dia)).map((c) => <FilaCita key={c.id} cita={c} />)}
+    </div>
+  ))
 }
 
 /*

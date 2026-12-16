@@ -103,7 +103,7 @@ class NotificacionesTest extends EscenarioCitas {
 
         ejecutarCron();
         assertThat(estado(id, "MASCOTA_LISTA")).isEqualTo("ENVIADA");
-        assertThat(texto(id, "MASCOTA_LISTA")).contains("30 minutos");
+        assertThat(texto(id, "MASCOTA_LISTA")).contains("recógela puntualmente");
 
         transicion(id, "ENTREGADA");
         assertThat(estado(id, "SEGUNDO_AVISO")).isEqualTo("CANCELADA");

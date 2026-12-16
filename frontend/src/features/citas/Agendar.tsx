@@ -322,24 +322,26 @@ function Resumen({ e }: { e: Eleccion }) {
         <Dato icono={StickyNote} titulo="Indicaciones"><span className="whitespace-pre-line">{e.indicaciones.trim() || 'Sin indicaciones'}</span></Dato>
       </dl>
       <dl className="flex items-baseline justify-between gap-3 border-t border-primario-200 bg-primario-50 px-4 py-4">
-        <dt className="font-semibold text-primario-800">Total</dt>
+        <dt className="font-semibold text-primario-800">
+          Total
+          <span className="block text-sm font-normal">Pagas en el local al recoger a tu mascota</span>
+        </dt>
         <dd className="font-titulo text-2xl font-extrabold text-primario-800 tabular-nums">{pesos(total)}</dd>
       </dl>
     </Tarjeta>
   )
 }
 
-/** REQ-25: condiciones de puntualidad vigentes. Las que el negocio aún no define no se muestran. */
+/** REQ-25: recordatorios de puntualidad. El plazo para cancelar solo se muestra si el negocio ya lo definió. */
 function Puntualidad() {
   const { data } = useQuery({ queryKey: ['condiciones'], queryFn: api.condiciones })
   if (!data) return null
-  const { toleranciaLlegadaMin: tolerancia, plazoRecogidaMin: plazo, anticipacionCancelarH: cancelar } = data
+  const { anticipacionCancelarH: cancelar } = data
   const condiciones = [
-    tolerancia != null && `Puedes llegar hasta ${tolerancia} min después de la hora.`,
-    plazo != null && `Cuando te avisemos que está lista, tienes ${plazo} min para recogerla.`,
+    'Recuerda llegar a la hora elegida.',
+    'Cuando te avisemos que está lista, recógela puntualmente.',
     cancelar != null && `Puedes reprogramar o cancelar hasta ${cancelar} horas antes.`,
   ].filter(Boolean)
-  if (condiciones.length === 0) return null
   return (
     <Aviso tono="info">
       <p className="font-semibold">Puntualidad</p>

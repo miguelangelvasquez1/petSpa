@@ -95,13 +95,18 @@ export const api = {
   cancelar: (id: number, motivo: string | null) => http.post<Cita>(`/citas/${id}/cancelar`, { motivo }),
   condiciones: () => http.get<Condiciones>('/condiciones'),
 
-  /** Sin `sedeId`: la sede donde trabaja quien consulta ese día (o todas). */
-  agenda: (fecha: string, sedeId?: number) => {
+  /** Sin `sedeId`: la sede donde trabaja quien consulta (o todas). `hasta` solo si se piden varios días. */
+  agenda: (fecha: string, sedeId?: number, hasta = fecha) => {
     const q = new URLSearchParams({ fecha })
+    if (hasta !== fecha) q.set('hasta', hasta)
     if (sedeId) q.set('sedeId', String(sedeId))
     return http.get<AgendaDia>(`/agenda?${q}`)
   },
-  buscarCitas: (q: string, fecha: string) => http.get<CitaPersonal[]>(`/citas/buscar?${new URLSearchParams({ q, fecha })}`),
+  buscarCitas: (q: string, fecha: string, hasta = fecha) => {
+    const parametros = new URLSearchParams({ q, fecha })
+    if (hasta !== fecha) parametros.set('hasta', hasta)
+    return http.get<CitaPersonal[]>(`/citas/buscar?${parametros}`)
+  },
   ficha: (id: number) => http.get<CitaPersonal>(`/citas/${id}/ficha`),
   /** `groomerId` solo al pasar a EN_ATENCION; sin él, la atiende quien hace el cambio. */
   cambiarEstado: (id: number, estado: EstadoCita, groomerId?: number) =>

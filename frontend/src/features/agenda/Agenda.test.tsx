@@ -66,3 +66,25 @@ describe('HU-8, HU-12 y HU-17: agenda del día y ficha de recepción', () => {
     expect(await screen.findByRole('link', { name: 'Abrir WhatsApp' })).toHaveAttribute('href', 'https://wa.me/573001234567?text=Hola')
   })
 })
+
+describe('HU-8: filtro de periodo de la agenda', () => {
+  beforeEach(() => guardarSesion(sesionDe('GROOMER')))
+
+  it('pide un rango de fechas y agrupa las citas por día', async () => {
+    const otra = { ...CITA, id: 41, inicio: '2027-01-19T08:00:00-05:00', mascota: { ...CITA.mascota, id: 6, nombre: 'Luna' } }
+    simularApi({
+      'GET /sedes': { cuerpo: [] },
+      [`GET /agenda?fecha=${DIA}&hasta=2027-01-19`]: { cuerpo: { fecha: DIA, sedeId: null, citas: [CITA, otra] } },
+      'GET /citas/pendientes-recoger': { cuerpo: [] },
+    })
+    abrir(`/agenda?fecha=${DIA}&hasta=2027-01-19`)
+    const lista = await screen.findByRole('region', { name: 'Citas del periodo' })
+    expect(within(lista).getAllByRole('heading')).toHaveLength(2)
+    expect(within(lista).getByText('Luna')).toBeInTheDocument()
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Filtro: Rango' }))
+    for (const nombre of ['Hoy', 'Mañana', 'Esta semana', 'Próxima semana']) {
+      expect(screen.getByRole('button', { name: nombre })).toBeInTheDocument()
+    }
+  })
+})

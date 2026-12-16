@@ -66,6 +66,8 @@ public class AgendaServicio {
         this.zona = zona;
     }
 
+    private static final int MAX_DIAS_AGENDA = 62;
+
     /** {@code llegadaTarde}: null si la tolerancia de llegada aún no está definida. */
     public record Fila(Cita cita, Cliente cliente, List<AvisoFallido> avisosFallidos, Boolean llegadaTarde) {
     }
@@ -74,27 +76,28 @@ public class AgendaServicio {
     }
 
     /**
-     * Sin {@code sedeId}, el trabajador ve la sede donde está asignado ese día; si no tiene asignación (o es un
-     * administrador sin perfil de trabajador), ve todas las sedes.
+     * Citas de {@code fecha} a {@code hasta}, ambas incluidas. Sin {@code sedeId} y para un solo día, el trabajador ve
+     * la sede donde está asignado; si no tiene asignación (o es un administrador sin perfil de trabajador), o si pide
+     * varios días, ve todas las sedes.
      */
     @Transactional(readOnly = true)
-    public Agenda agenda(UsuarioActual usuario, LocalDate fecha, Long sedeId) {
-        Long sede = sedeId != null ? sedeId : sedeDelTrabajador(usuario, fecha).orElse(null);
-        OffsetDateTime desde = fecha.atStartOfDay(zona).toOffsetDateTime();
-        return new Agenda(fecha, sede, filas(citas.entre(desde, desde.plusDays(1), sede)));
+    public Agenda agenda(UsuarioActual usuario, LocalDate fecha, LocalDate hasta, Long sedeId) {
+        validarRango(fecha, hasta);
+        Long sede = sedeId != null || !hasta.equals(fecha) ? sedeId : sedeDelTrabajador(usuario, fecha).orElse(null);
+        return new Agenda(fecha, sede, filas(citas.entre(inicioDe(fecha), inicioDe(hasta.plusDays(1)), sede)));
     }
 
-    /** HU-17: por código de la cita, nombre de la mascota o del propietario, o celular. Solo citas de la fecha. */
+    /** HU-17: por código de la cita, nombre de la mascota o del propietario, o celular. Solo citas del rango. */
     @Transactional(readOnly = true)
-    public List<Fila> buscar(String q, LocalDate fecha) {
+    public List<Fila> buscar(String q, LocalDate fecha, LocalDate hasta) {
+        validarRango(fecha, hasta);
         String limpio = q == null ? "" : q.strip();
         if (limpio.length() < 2) {
             throw new ErrorNegocio(CodigoError.VALIDACION, "Escribe al menos 2 caracteres para buscar.");
         }
         String digitos = limpio.replaceAll("[\\s()+-]", "");
         String telefono = digitos.matches("\\d{3,}") ? "%" + digitos + "%" : "";
-        OffsetDateTime desde = fecha.atStartOfDay(zona).toOffsetDateTime();
-        return filas(citas.buscar(desde, desde.plusDays(1), limpio.toUpperCase(Locale.ROOT),
+        return filas(citas.buscar(inicioDe(fecha), inicioDe(hasta.plusDays(1)), limpio.toUpperCase(Locale.ROOT),
                 "%" + escapar(limpio.toLowerCase(Locale.ROOT)) + "%", telefono));
     }
 
@@ -131,6 +134,17 @@ public class AgendaServicio {
                     .filter(c -> !CalculoFranjas.cabe(local(c.getInicio()), local(c.getFin()), turnos, ocupadas, 0));
         }).sorted(Comparator.comparing(Cita::getInicio)).toList();
         return filas(afectadas);
+    }
+
+    private void validarRango(LocalDate desde, LocalDate hasta) {
+        if (hasta.isBefore(desde) || hasta.isAfter(desde.plusDays(MAX_DIAS_AGENDA - 1))) {
+            throw new ErrorNegocio(CodigoError.VALIDACION,
+                    "El rango de fechas debe ser de máximo " + MAX_DIAS_AGENDA + " días.");
+        }
+    }
+
+    private OffsetDateTime inicioDe(LocalDate fecha) {
+        return fecha.atStartOfDay(zona).toOffsetDateTime();
     }
 
     private LocalDateTime local(OffsetDateTime momento) {

@@ -14,6 +14,10 @@ export const pesos = (valor: number) => formatoPesos.format(valor)
 /** Fecha de hoy en la zona del negocio, como AAAA-MM-DD. */
 export const hoy = (ahora = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(ahora)
 
+/** Suma días a una fecha AAAA-MM-DD. */
+export const sumarDias = (iso: string, dias: number) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10)
+
 const formatoFecha = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 /** Las fechas sin hora se formatean en UTC para que no se corran un día. */
 export const fecha = (iso: string) => formatoFecha.format(new Date(`${iso}T00:00:00Z`))
