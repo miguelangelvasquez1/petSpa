@@ -132,6 +132,19 @@ export interface Asignacion {
 
 export type TramoDia = Omit<Asignacion, 'groomerId'>
 
+/** Un tramo en una sede con quienes lo trabajan. */
+export interface Bloque {
+  sedeId: number
+  horaInicio: string | null
+  horaFin: string | null
+  groomerIds: number[]
+}
+
+export interface DatosDias {
+  diasSemana: DiaSemana[]
+  tramos: Bloque[]
+}
+
 /** Sin horas son días completos; con horas, ese tramo de cada día del rango. */
 export interface Ausencia {
   id: number

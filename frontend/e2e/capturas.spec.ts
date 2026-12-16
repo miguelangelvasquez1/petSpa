@@ -110,6 +110,10 @@ const ADMIN: Pantalla[] = [
   { nombre: 'servicio-editar', ruta: '/admin/servicios/1' },
   { nombre: 'servicio-nuevo', ruta: '/admin/servicios/nuevo' },
   { nombre: 'sedes', ruta: '/admin/sedes' },
+  {
+    nombre: 'sedes-editar-dia', ruta: '/admin/sedes',
+    pasos: async (page) => { await page.getByRole('button', { name: 'Editar sábado' }).click() },
+  },
   { nombre: 'sede-editar', ruta: '/admin/sedes/1' },
   { nombre: 'sede-nueva', ruta: '/admin/sedes/nueva' },
   { nombre: 'configuracion', ruta: '/admin/configuracion' },

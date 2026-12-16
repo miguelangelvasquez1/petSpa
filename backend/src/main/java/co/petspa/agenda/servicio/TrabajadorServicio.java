@@ -12,10 +12,12 @@ import co.petspa.compartido.errores.CodigoError;
 import co.petspa.compartido.errores.ErrorNegocio;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,25 +77,65 @@ public class TrabajadorServicio {
         Groomer groomer = buscar(groomerId);
         tramos.stream().collect(Collectors.groupingBy(Tramo::dia)).forEach(TrabajadorServicio::exigirSinCruce);
         Map<Long, Sede> cache = new HashMap<>();
-        List<AsignacionTrabajador> nuevas = tramos.stream().map(t -> {
-            Sede sede = cache.computeIfAbsent(t.sedeId(), sedes::buscar);
-            HorarioSede horario = sede.horario(t.dia()).filter(h -> sede.isActiva()).orElseThrow(() -> new ErrorNegocio(
-                    CodigoError.SEDE_NO_ATIENDE, sede.getNombre() + " no atiende el " + Dias.nombre(t.dia())
-                            + ". Elige otra sede o déjalo en descanso."));
-            if (t.horaInicio() != null && (t.horaInicio().isBefore(horario.getHoraApertura())
-                    || t.horaFin().isAfter(horario.getHoraCierre()))) {
-                throw new ErrorNegocio(CodigoError.SEDE_NO_ATIENDE, "El " + Dias.nombre(t.dia()) + " " + sede.getNombre()
-                        + " atiende de " + horario.getHoraApertura() + " a " + horario.getHoraCierre()
-                        + ". Ajusta las horas del tramo.");
-            }
-            return new AsignacionTrabajador(groomer, t.dia(), sede, t.horaInicio(), t.horaFin());
-        }).toList();
+        List<AsignacionTrabajador> nuevas = tramos.stream().map(t -> nueva(groomer, t, cache)).toList();
         asignaciones.deleteAll(asignaciones.findByGroomerId(groomerId));
         return asignaciones.saveAllAndFlush(nuevas);
     }
 
+    public record Bloque(Long sedeId, LocalTime horaInicio, LocalTime horaFin, Set<Long> groomerIds) {
+    }
+
+    /**
+     * Reemplaza esos días para todos los trabajadores activos: cada bloque se repite en cada día para quienes lo
+     * trabajan. Todo o nada; quien no aparezca, descansa.
+     */
+    @Transactional
+    public List<AsignacionTrabajador> definirDias(Set<DayOfWeek> dias, List<Bloque> bloques) {
+        Map<Long, Groomer> personas = new HashMap<>();
+        bloques.forEach(b -> b.groomerIds().forEach(id -> personas.computeIfAbsent(id, this::buscarActivo)));
+        Map<Long, Sede> cache = new HashMap<>();
+        List<AsignacionTrabajador> nuevas = new ArrayList<>();
+        for (DayOfWeek dia : dias.stream().sorted().toList()) {
+            personas.forEach((id, groomer) -> {
+                List<Tramo> suyos = bloques.stream().filter(b -> b.groomerIds().contains(id))
+                        .map(b -> new Tramo(dia, b.sedeId(), b.horaInicio(), b.horaFin())).toList();
+                try {
+                    exigirSinCruce(dia, suyos);
+                } catch (ErrorNegocio e) {
+                    throw new ErrorNegocio(CodigoError.VALIDACION, groomer.getNombre() + ": " + e.getMessage());
+                }
+                suyos.forEach(t -> nuevas.add(nueva(groomer, t, cache)));
+            });
+        }
+        asignaciones.deleteAll(asignaciones.deActivos(dias.stream().map(d -> (short) d.getValue()).toList()));
+        return asignaciones.saveAllAndFlush(nuevas);
+    }
+
+    private Groomer buscarActivo(Long id) {
+        Groomer groomer = buscar(id);
+        if (!groomer.isActivo()) {
+            throw new ErrorNegocio(CodigoError.VALIDACION, groomer.getNombre() + " está inactivo.");
+        }
+        return groomer;
+    }
+
+    /** El tramo, comprobando que la sede atienda ese día y a esas horas. */
+    private AsignacionTrabajador nueva(Groomer groomer, Tramo t, Map<Long, Sede> cache) {
+        Sede sede = cache.computeIfAbsent(t.sedeId(), sedes::buscar);
+        HorarioSede horario = sede.horario(t.dia()).filter(h -> sede.isActiva()).orElseThrow(() -> new ErrorNegocio(
+                CodigoError.SEDE_NO_ATIENDE, sede.getNombre() + " no atiende el " + Dias.nombre(t.dia())
+                        + ". Elige otra sede o quita ese día."));
+        if (t.horaInicio() != null && (t.horaInicio().isBefore(horario.getHoraApertura())
+                || t.horaFin().isAfter(horario.getHoraCierre()))) {
+            throw new ErrorNegocio(CodigoError.SEDE_NO_ATIENDE, "El " + Dias.nombre(t.dia()) + " " + sede.getNombre()
+                    + " atiende de " + horario.getHoraApertura() + " a " + horario.getHoraCierre()
+                    + ". Ajusta las horas del tramo.");
+        }
+        return new AsignacionTrabajador(groomer, t.dia(), sede, t.horaInicio(), t.horaFin());
+    }
+
     private static void exigirSinCruce(DayOfWeek dia, List<Tramo> delDia) {
-        if (delDia.size() == 1) {
+        if (delDia.size() <= 1) {
             return;
         }
         if (delDia.stream().anyMatch(t -> t.horaInicio() == null)) {

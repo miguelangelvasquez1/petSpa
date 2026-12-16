@@ -124,6 +124,41 @@ class SedesYTrabajadoresTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("Se arma un día por tramos: los dos en una sede en la mañana y en la otra en la tarde, repetido en otro día")
+    void diaPorTramos() throws Exception {
+        long sedeA = crearSedeConHorario();
+        long sedeB = crearSedeConHorario();
+        long ana = crearTrabajador("Ana");
+        long luis = crearTrabajador("Luis");
+        String ambos = "[%d, %d]".formatted(ana, luis);
+        String bloque = "{\"sedeId\": %d, \"horaInicio\": \"%s\", \"horaFin\": \"%s\", \"groomerIds\": %s}";
+        definirDias("[1, 2]", bloque.formatted(sedeA, "09:00", "10:00", ambos) + ","
+                + bloque.formatted(sedeB, "10:00", "12:00", ambos)).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(8)));
+        for (LocalDate fecha : new LocalDate[] {LUNES, MARTES}) {
+            assertThat(capacidad.jornada(sedeA, fecha).orElseThrow().capacidad(LocalTime.of(9, 0), LocalTime.of(10, 0)))
+                    .isEqualTo(2);
+            assertThat(capacidad.jornada(sedeB, fecha).orElseThrow().capacidad(LocalTime.of(10, 0), LocalTime.of(12, 0)))
+                    .isEqualTo(2);
+        }
+
+        // Si un día falla (la sede abre el martes a las 9) no se guarda ninguno.
+        definirDias("[1, 2]", bloque.formatted(sedeA, "08:00", "12:00", ambos)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("SEDE_NO_ATIENDE"));
+        definirDias("[1]", bloque.formatted(sedeA, "09:00", "11:00", "[%d]".formatted(ana)) + ","
+                + bloque.formatted(sedeB, "10:00", "12:00", ambos)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("VALIDACION"));
+        definirDias("[1]", bloque.formatted(sedeA, "09:00", "11:00", "[]")).andExpect(status().isBadRequest());
+        enviar(get("/api/v1/asignaciones"), admin)
+                .andExpect(jsonPath("$[?(@.groomerId == %d)]".formatted(ana), hasSize(4)));
+
+        // Sin tramos, ese día descansan; el otro no cambia.
+        definirDias("[1]", "").andExpect(status().isOk());
+        enviar(get("/api/v1/asignaciones"), admin)
+                .andExpect(jsonPath("$[?(@.groomerId == %d)]".formatted(ana), hasSize(2)));
+    }
+
+    @Test
     @DisplayName("No se asigna a una sede el día que no atiende, ni se cierra un día con trabajadores asignados")
     void soloDiasDeAtencion() throws Exception {
         long sede = crearSedeConHorario();
@@ -246,6 +281,7 @@ class SedesYTrabajadoresTest extends PruebaIntegracion {
         enviar(put("/api/v1/groomers/1/asignaciones"), groomer, "{\"dias\": []}").andExpect(status().isForbidden());
         enviar(post("/api/v1/ausencias"), groomer, "{}").andExpect(status().isForbidden());
         enviar(get("/api/v1/asignaciones"), groomer).andExpect(status().isForbidden());
+        enviar(put("/api/v1/asignaciones"), groomer, "{}").andExpect(status().isForbidden());
         enviar(get("/api/v1/groomers"), cliente).andExpect(status().isForbidden());
         enviar(get("/api/v1/ausencias"), cliente).andExpect(status().isForbidden());
         enviar(get("/api/v1/sedes?incluirInactivas=true"), cliente).andExpect(status().isForbidden());
@@ -292,6 +328,10 @@ class SedesYTrabajadoresTest extends PruebaIntegracion {
     private long crearTrabajador(String nombre) throws Exception {
         return crearYDevolverId("/api/v1/groomers", admin, "{\"nombre\": \"%s\", \"email\": \"%s\", \"passwordInicial\": \"%s\"}"
                 .formatted(nombre, emailNuevo(), PASSWORD));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions definirDias(String dias, String tramos) throws Exception {
+        return enviar(put("/api/v1/asignaciones"), admin, "{\"diasSemana\": %s, \"tramos\": [%s]}".formatted(dias, tramos));
     }
 
     private org.springframework.test.web.servlet.ResultActions asignar(long groomer, String dias) throws Exception {

@@ -1,6 +1,7 @@
 package co.petspa.agenda.repositorio;
 
 import co.petspa.agenda.dominio.AsignacionTrabajador;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -12,6 +13,10 @@ public interface AsignacionRepositorio extends JpaRepository<AsignacionTrabajado
     List<AsignacionTrabajador> findTodas();
 
     List<AsignacionTrabajador> findByGroomerId(Long groomerId);
+
+    /** Los tramos de esos días de los trabajadores activos (los de un inactivo se conservan). */
+    @Query("select a from AsignacionTrabajador a where a.diaSemana in :dias and a.groomer.activo = true")
+    List<AsignacionTrabajador> deActivos(@Param("dias") Collection<Short> dias);
 
     @Query("select a from AsignacionTrabajador a join fetch a.sede where a.groomer.id = :groomerId and a.diaSemana = :dia")
     List<AsignacionTrabajador> delDia(@Param("groomerId") Long groomerId, @Param("dia") short dia);

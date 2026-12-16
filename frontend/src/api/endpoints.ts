@@ -2,7 +2,7 @@ import { http } from './http'
 import type {
   AgendaDia, Asignacion, Ausencia, Cita, CitaPersonal, Cliente, Condiciones, DatosCita, Disponibilidad, DatosCliente, DatosMascota,
   DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
-  Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador, TramoDia, DatosAusencia,
+  Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador, TramoDia, DatosAusencia, DatosDias,
   CandidatoAviso, Historial, Observacion, PendienteRecoger, Reporte, TipoAvisoAgendados,
 } from './tipos'
 
@@ -64,6 +64,8 @@ export const api = {
   crearTrabajador: (datos: DatosTrabajador) => http.post<Trabajador>('/groomers', datos),
   cambiarEstadoTrabajador: (id: number, activo: boolean) => http.patch<Trabajador>(`/groomers/${id}/estado`, { activo }),
   asignaciones: () => http.get<Asignacion[]>('/asignaciones'),
+  /** Reemplaza esos días para todos los trabajadores activos (todo o nada). */
+  guardarDias: (datos: DatosDias) => http.put<Asignacion[]>('/asignaciones', datos),
   /** Un elemento por tramo; los días que no vengan quedan de descanso. */
   guardarSemana: (groomerId: number, dias: TramoDia[]) =>
     http.put<Asignacion[]>(`/groomers/${groomerId}/asignaciones`, { dias }),

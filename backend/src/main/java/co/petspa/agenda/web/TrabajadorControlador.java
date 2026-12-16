@@ -3,6 +3,7 @@ package co.petspa.agenda.web;
 import co.petspa.agenda.dominio.Groomer;
 import co.petspa.agenda.servicio.TrabajadorServicio;
 import co.petspa.agenda.web.AgendaDto.AsignacionRespuesta;
+import co.petspa.agenda.web.AgendaDto.DiasPeticion;
 import co.petspa.agenda.web.AgendaDto.EstadoPeticion;
 import co.petspa.agenda.web.AgendaDto.GroomerPeticion;
 import co.petspa.agenda.web.AgendaDto.GroomerRespuesta;
@@ -56,6 +57,11 @@ class TrabajadorControlador {
     @GetMapping("/api/v1/asignaciones")
     List<AsignacionRespuesta> asignaciones() {
         return trabajadores.asignaciones().stream().map(AsignacionRespuesta::de).toList();
+    }
+
+    @PutMapping("/api/v1/asignaciones")
+    List<AsignacionRespuesta> definirDias(@Valid @RequestBody DiasPeticion p) {
+        return trabajadores.definirDias(p.dias(), p.bloques()).stream().map(AsignacionRespuesta::de).toList();
     }
 
     @PutMapping("/api/v1/groomers/{id}/asignaciones")

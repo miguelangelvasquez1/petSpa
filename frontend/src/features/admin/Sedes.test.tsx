@@ -11,66 +11,72 @@ const CENTRO = {
 }
 const NORTE = { id: 2, nombre: 'Sede Norte', direccion: 'Calle 2', activa: true, horarios: [] }
 const ANA = { id: 7, nombre: 'Ana', email: 'ana@example.com', esAdmin: false, activo: true }
+const LUIS = { ...ANA, id: 8, nombre: 'Luis', email: 'luis@example.com' }
 
 describe('HU-4: sedes y asignación de trabajadores', () => {
   beforeEach(() => guardarSesion(sesionDe('ADMIN')))
 
-  it('marca el horario pendiente y asigna una sede desde la matriz, solo con las sedes que atienden ese día', async () => {
+  it('marca el horario pendiente y arma un tramo con varios trabajadores, solo en las sedes que atienden ese día', async () => {
     let enviado: unknown
     simularApi({
       'GET /sedes?incluirInactivas=true': { cuerpo: [CENTRO, NORTE] },
-      'GET /groomers': { cuerpo: [ANA] },
+      'GET /groomers': { cuerpo: [ANA, LUIS] },
       'GET /asignaciones': { cuerpo: [] },
       'GET /ausencias': { cuerpo: [] },
-      'PUT /groomers/7/asignaciones': (cuerpo) => {
-        enviado = cuerpo
-        return { cuerpo: [{ groomerId: 7, diaSemana: 1, sedeId: 1, horaInicio: null, horaFin: null }] }
-      },
-    })
-    const persona = userEvent.setup()
-    abrir('/admin/sedes')
-    expect(await screen.findByText('Horario pendiente')).toBeInTheDocument()
-
-    const celda = screen.getByRole('combobox', { name: 'Ana, lunes' })
-    expect(within(celda).getAllByRole('option').map((o) => o.textContent)).toEqual(['Descansa', 'Sede Centro'])
-    expect(screen.queryByRole('combobox', { name: 'Ana, martes' })).not.toBeInTheDocument()
-    await persona.selectOptions(celda, 'Sede Centro')
-    expect(enviado).toEqual({ dias: [{ diaSemana: 1, sedeId: 1, horaInicio: null, horaFin: null }] })
-  })
-
-  it('reparte un día en dos sedes: mañana en una y tarde en otra', async () => {
-    let enviado: unknown
-    const norte = { ...NORTE, horarios: [{ diaSemana: 1, horaApertura: '13:00:00', horaCierre: '18:00:00' }] }
-    simularApi({
-      'GET /sedes?incluirInactivas=true': { cuerpo: [CENTRO, norte] },
-      'GET /groomers': { cuerpo: [ANA] },
-      'GET /asignaciones': { cuerpo: [] },
-      'GET /ausencias': { cuerpo: [] },
-      'PUT /groomers/7/asignaciones': (cuerpo) => {
+      'PUT /asignaciones': (cuerpo) => {
         enviado = cuerpo
         return { cuerpo: [] }
       },
     })
     const persona = userEvent.setup()
     abrir('/admin/sedes')
-    await persona.click(await screen.findByRole('button', { name: 'Por horas: Ana, lunes' }))
-    const editor = within(screen.getByRole('form', { name: 'Ana, lunes' }))
+    expect(await screen.findByText('Horario pendiente')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar martes' })).not.toBeInTheDocument()
+
+    await persona.click(screen.getByRole('button', { name: 'Editar lunes' }))
+    const editor = within(screen.getByRole('form', { name: 'Tramos del lunes' }))
+    expect(within(editor.getByLabelText('Sede')).getAllByRole('option').map((o) => o.textContent))
+      .toEqual(['Elige…', 'Sede Centro'])
     await persona.selectOptions(editor.getByLabelText('Sede'), 'Sede Centro')
+    await persona.click(editor.getByRole('button', { name: 'Guardar' }))
+    expect(editor.getByText(/Marca quién trabaja/)).toBeInTheDocument()
+    await persona.click(editor.getByRole('button', { name: 'Ana' }))
+    await persona.click(editor.getByRole('button', { name: 'Luis' }))
+    await persona.click(editor.getByRole('button', { name: 'Guardar' }))
+    expect(enviado).toEqual({ diasSemana: [1], tramos: [{ sedeId: 1, horaInicio: null, horaFin: null, groomerIds: [7, 8] }] })
+  })
+
+  it('mueve al equipo de sede en la tarde y lo repite en otro día', async () => {
+    let enviado: unknown
+    const centro = { ...CENTRO, horarios: [...CENTRO.horarios, { ...CENTRO.horarios[0], diaSemana: 2 }] }
+    const norte = { ...NORTE, horarios: [{ diaSemana: 1, horaApertura: '13:00:00', horaCierre: '18:00:00' }] }
+    const manana = { diaSemana: 1, sedeId: 1, horaInicio: '08:00:00', horaFin: '12:00:00' }
+    simularApi({
+      'GET /sedes?incluirInactivas=true': { cuerpo: [centro, norte] },
+      'GET /groomers': { cuerpo: [ANA, LUIS] },
+      'GET /asignaciones': { cuerpo: [{ groomerId: 7, ...manana }, { groomerId: 8, ...manana }] },
+      'GET /ausencias': { cuerpo: [] },
+      'PUT /asignaciones': (cuerpo) => {
+        enviado = cuerpo
+        return { cuerpo: [] }
+      },
+    })
+    const persona = userEvent.setup()
+    abrir('/admin/sedes')
+    await persona.click(await screen.findByRole('button', { name: 'Editar lunes' }))
+    expect(within(screen.getByRole('row', { name: /^Lunes/ })).getByText('Ana, Luis')).toBeInTheDocument()
+    const editor = within(screen.getByRole('form', { name: 'Tramos del lunes' }))
     await persona.click(editor.getByRole('button', { name: 'Añadir tramo' }))
     await persona.selectOptions(editor.getAllByLabelText('Sede')[1], 'Sede Norte')
-    await persona.click(editor.getByRole('button', { name: 'Guardar tramos' }))
+    await persona.type(editor.getAllByLabelText('Desde')[1], '13:00')
+    await persona.click(editor.getByRole('button', { name: 'Guardar' }))
     expect(editor.getByText(/Escribe las dos horas/)).toBeInTheDocument()
-
-    const desde = editor.getAllByLabelText('Desde')
-    const hasta = editor.getAllByLabelText('Hasta')
-    await persona.type(desde[0], '08:00')
-    await persona.type(hasta[0], '12:00')
-    await persona.type(desde[1], '13:00')
-    await persona.type(hasta[1], '18:00')
-    await persona.click(editor.getByRole('button', { name: 'Guardar tramos' }))
-    expect(enviado).toEqual({ dias: [
-      { diaSemana: 1, sedeId: 1, horaInicio: '08:00', horaFin: '12:00' },
-      { diaSemana: 1, sedeId: 2, horaInicio: '13:00', horaFin: '18:00' },
+    await persona.type(editor.getAllByLabelText('Hasta')[1], '18:00')
+    await persona.click(editor.getByRole('button', { name: 'Martes' }))
+    await persona.click(editor.getByRole('button', { name: 'Guardar' }))
+    expect(enviado).toEqual({ diasSemana: [1, 2], tramos: [
+      { sedeId: 1, horaInicio: '08:00', horaFin: '12:00', groomerIds: [7, 8] },
+      { sedeId: 2, horaInicio: '13:00', horaFin: '18:00', groomerIds: [7, 8] },
     ] })
   })
 

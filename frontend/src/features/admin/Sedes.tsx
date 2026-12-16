@@ -6,13 +6,13 @@ import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, CalendarOff, Clock, Info, MapPin, Pencil, Plus, Power, Store, Trash2, UserPlus, Users } from 'lucide-react'
+import { CalendarOff, Clock, Info, MapPin, Pencil, Plus, Power, Store, Trash2, UserPlus, Users } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
-import type { Asignacion, DiaSemana, Sede, TramoDia, Trabajador } from '../../api/tipos'
-import { Aviso, Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, EstadoVacio, FalloCarga, Seleccion, Tabla, Tarjeta } from '../../components/ui'
+import type { Sede, Trabajador } from '../../api/tipos'
+import { Aviso, Boton, BotonEnlace, Campo, Cargando, Chip, Encabezado, EstadoVacio, FalloCarga, Seleccion, Tarjeta } from '../../components/ui'
 import { DIAS, fecha, hoy, hora, horaDe } from '../../lib/formato'
-import { presentes } from './capacidad'
+import { AsignacionSemanal } from './AsignacionSemanal'
 import { campos } from '../../lib/validacion'
 
 /** HU-4: sedes con su horario, trabajadores, en qué sede está cada uno cada día y ausencias. */
@@ -34,12 +34,11 @@ export function Sedes() {
             <div className="grid gap-8">
               <ListaSedes sedes={sedes.data} />
               <Trabajadores trabajadores={trabajadores.data} />
-              <Matriz sedes={sedes.data} trabajadores={trabajadores.data} asignaciones={asignaciones.data} />
+              <AsignacionSemanal sedes={sedes.data} trabajadores={trabajadores.data} asignaciones={asignaciones.data} />
               <Ausencias trabajadores={trabajadores.data} />
               <p className="flex items-start gap-2 rounded-control border border-borde bg-superficie px-4 py-3 text-sm text-tinta-suave">
                 <Info aria-hidden="true" className="mt-px size-5 shrink-0 text-info-600" />
-                <span>Un trabajador puede repartir el día entre sedes y solo va a las que atienden ese día. La agenda en línea
-                ofrece tantas citas a la vez como trabajadores haya en la sede a esa hora.</span>
+                <span>La agenda en línea ofrece tantas citas a la vez como trabajadores haya en la sede a esa hora.</span>
               </p>
             </div>
           )}
@@ -201,210 +200,6 @@ function NuevoTrabajador({ cerrar }: { cerrar: () => void }) {
         {crear.isError && <Aviso tono="error">{mensajeDe(crear.error)}</Aviso>}
         <div className="flex flex-wrap gap-2">
           <Boton type="submit" icono={UserPlus} cargando={crear.isPending}>{crear.isPending ? 'Guardando…' : 'Guardar trabajador'}</Boton>
-          <Boton variante="fantasma" onClick={cerrar}>Cancelar</Boton>
-        </div>
-      </form>
-    </Tarjeta>
-  )
-}
-
-/** Tramos de un trabajador en un día, en orden. */
-const tramosDe = (asignaciones: Asignacion[], groomerId: number, dia: DiaSemana) =>
-  asignaciones.filter((a) => a.groomerId === groomerId && a.diaSemana === dia)
-    .sort((a, b) => (a.horaInicio ?? '').localeCompare(b.horaInicio ?? ''))
-
-/**
- * Matriz día × trabajador. Cada celda elige la sede para todo el día (o "Descansa") y se guarda al cambiar; con
- * «Por horas» se reparte el día en tramos, por ejemplo mañana en una sede y tarde en otra.
- */
-function Matriz({ sedes, trabajadores, asignaciones }: { sedes: Sede[]; trabajadores: Trabajador[]; asignaciones: Asignacion[] }) {
-  const consultas = useQueryClient()
-  const activas = sedes.filter((s) => s.activa)
-  const activos = trabajadores.filter((t) => t.activo)
-  const dias = DIAS.filter((d) => activas.some((s) => s.horarios.some((h) => h.diaSemana === d.valor)))
-  const [editando, setEditando] = useState<{ groomerId: number; dia: DiaSemana } | null>(null)
-  const guardar = useMutation({
-    mutationFn: ({ groomerId, dia, tramos }: { groomerId: number; dia: DiaSemana; tramos: Omit<TramoDia, 'diaSemana'>[] }) => {
-      const resto = asignaciones.filter((a) => a.groomerId === groomerId && a.diaSemana !== dia)
-        .map(({ diaSemana, sedeId, horaInicio, horaFin }) => ({ diaSemana, sedeId, horaInicio, horaFin }))
-      return api.guardarSemana(groomerId, [...resto, ...tramos.map((t) => ({ diaSemana: dia, ...t }))])
-    },
-    onSuccess: () => setEditando(null),
-    onSettled: () => consultas.invalidateQueries({ queryKey: ['asignaciones'] }),
-  })
-  const abrirEditor = (groomerId: number, dia: DiaSemana) => { guardar.reset(); setEditando({ groomerId, dia }) }
-
-  if (activos.length === 0 || dias.length === 0) {
-    return (
-      <Seccion titulo="Asignación semanal" icono={CalendarDays}>
-        <Tarjeta className="flex items-start gap-2 text-sm text-tinta-suave">
-          <Info aria-hidden="true" className="mt-px size-5 shrink-0 text-info-600" />
-          <span>Para asignar, necesitas al menos una sede activa con horario y un trabajador activo.</span>
-        </Tarjeta>
-      </Seccion>
-    )
-  }
-  const enEdicion = editando && activos.find((t) => t.id === editando.groomerId)
-  return (
-    <Seccion titulo="Asignación semanal" icono={CalendarDays}>
-      {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
-      {editando && enEdicion && (
-        <EditorTramos
-          key={`${editando.groomerId}-${editando.dia}`}
-          titulo={`${enEdicion.nombre}, ${DIAS[editando.dia - 1].largo.toLowerCase()}`}
-          sedes={activas} dia={editando.dia}
-          actuales={tramosDe(asignaciones, editando.groomerId, editando.dia)}
-          guardando={guardar.isPending}
-          guardar={(tramos) => guardar.mutate({ ...editando, tramos })}
-          cerrar={() => setEditando(null)}
-        />
-      )}
-      <Tabla>
-        <thead>
-          <tr>
-            <th scope="col" className="sticky left-0 z-10">Día</th>
-            {activos.map((t) => <th key={t.id} scope="col" className="min-w-40 normal-case! tracking-normal!">{t.nombre}</th>)}
-            <th scope="col" className="min-w-36">Mascotas a la vez</th>
-          </tr>
-        </thead>
-        <tbody>
-          {dias.map(({ valor: dia, largo }) => {
-            const abiertas = activas.filter((s) => s.horarios.some((h) => h.diaSemana === dia))
-            return (
-              <tr key={dia}>
-                <th scope="row" className="sticky left-0 z-10 bg-superficie text-left font-semibold">{largo}</th>
-                {activos.map((t) => {
-                  const tramos = tramosDe(asignaciones, t.id, dia)
-                  const porHoras = tramos.length > 1 || tramos.some((a) => a.horaInicio)
-                  const sedeId = tramos[0]?.sedeId
-                  const celda = `${t.nombre}, ${largo.toLowerCase()}`
-                  return (
-                    <td key={t.id}>
-                      {porHoras ? (
-                        <ul className="mb-1 grid gap-1 rounded-control border border-primario-200 bg-primario-50 px-2 py-2 text-sm">
-                          {tramos.map((a) => (
-                            <li key={`${a.sedeId}-${a.horaInicio}`}>
-                              <span className="block font-medium text-tinta">{sedes.find((s) => s.id === a.sedeId)?.nombre}</span>
-                              <span className="block text-tinta-suave tabular-nums">{hora(a.horaInicio!)}–{hora(a.horaFin!)}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <select
-                          aria-label={celda}
-                          className={`min-h-11 w-full cursor-pointer rounded-control border px-2 py-2 text-sm transition-colors outline-none
-                            hover:border-primario-300 focus:border-primario-600 focus:outline-2 focus:outline-primario-600
-                            disabled:cursor-not-allowed disabled:opacity-60
-                            ${sedeId ? 'border-primario-200 bg-primario-50 font-medium text-tinta' : 'border-borde bg-superficie text-tinta-suave'}`}
-                          value={sedeId ?? ''}
-                          disabled={guardar.isPending}
-                          onChange={(e) => guardar.mutate({
-                            groomerId: t.id, dia,
-                            tramos: e.target.value ? [{ sedeId: Number(e.target.value), horaInicio: null, horaFin: null }] : [],
-                          })}
-                        >
-                          <option value="">Descansa</option>
-                          {abiertas.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-                        </select>
-                      )}
-                      <button
-                        type="button" aria-label={`Por horas: ${celda}`} onClick={() => abrirEditor(t.id, dia)}
-                        className="min-h-9 cursor-pointer text-sm font-semibold text-primario-700 hover:underline
-                          focus-visible:outline-2 focus-visible:outline-primario-600"
-                      >
-                        {porHoras ? 'Editar horas' : 'Por horas'}
-                      </button>
-                    </td>
-                  )
-                })}
-                <td className="tabular-nums">
-                  <ul className="grid gap-1">
-                    {abiertas.map((s) => {
-                      const { minimo, maximo } = presentes(s, dia,
-                        asignaciones.filter((a) => activos.some((t) => t.id === a.groomerId)))
-                      return (
-                        <li key={s.id} className="flex items-center justify-between gap-2 whitespace-nowrap">
-                          <span className="text-tinta-suave">{s.nombre}:</span>
-                          <span className={`min-w-7 rounded-pildora border px-2 text-center text-xs font-semibold ${minimo === 0
-                            ? 'border-error-200 bg-error-100 text-error-800' : 'border-exito-200 bg-exito-100 text-exito-800'}`}>
-                            {minimo === maximo ? minimo : `${minimo}–${maximo}`}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </Tabla>
-    </Seccion>
-  )
-}
-
-interface FilaTramo { id: number; sedeId: string; desde: string; hasta: string }
-
-/** Los tramos de un trabajador en un día. No propone horas: las escribe quien administra. */
-function EditorTramos({ titulo, sedes, dia, actuales, guardando, guardar, cerrar }: {
-  titulo: string; sedes: Sede[]; dia: DiaSemana; actuales: Asignacion[]; guardando: boolean
-  guardar: (tramos: Omit<TramoDia, 'diaSemana'>[]) => void; cerrar: () => void
-}) {
-  const abiertas = sedes.flatMap((s) => {
-    const horario = s.horarios.find((h) => h.diaSemana === dia)
-    return horario ? [{ ...s, horario }] : []
-  })
-  const [filas, setFilas] = useState<FilaTramo[]>(() => actuales.length === 0
-    ? [{ id: 0, sedeId: '', desde: '', hasta: '' }]
-    : actuales.map((a, id) => ({
-      id, sedeId: String(a.sedeId), desde: a.horaInicio ? hora(a.horaInicio) : '', hasta: a.horaFin ? hora(a.horaFin) : '',
-    })))
-  const [error, setError] = useState('')
-  const cambiar = (id: number, cambio: Partial<FilaTramo>) => {
-    setError('')
-    setFilas(filas.map((f) => (f.id === id ? { ...f, ...cambio } : f)))
-  }
-  const enviar = () => {
-    if (filas.some((f) => !f.sedeId)) return setError('Elige la sede de cada tramo.')
-    // Con un solo tramo se pueden dejar las horas en blanco: es todo el horario de la sede.
-    const todoElDia = filas.length === 1 && !filas[0].desde && !filas[0].hasta
-    if (!todoElDia && filas.some((f) => !f.desde || !f.hasta || f.desde >= f.hasta)) {
-      return setError('Escribe las dos horas de cada tramo, con el fin después del inicio.')
-    }
-    guardar(filas.map((f) => ({ sedeId: Number(f.sedeId), horaInicio: f.desde || null, horaFin: f.hasta || null })))
-  }
-
-  return (
-    <Tarjeta className="max-w-3xl border-primario-200">
-      <form noValidate aria-label={titulo} className="grid gap-3" onSubmit={(e) => { e.preventDefault(); enviar() }}>
-        <h3 className="font-bold text-tinta">{titulo}</h3>
-        <p className="text-sm text-tinta-suave">
-          {abiertas.map((s) => `${s.nombre} atiende de ${hora(s.horario.horaApertura)} a ${hora(s.horario.horaCierre)}`).join('; ')}.
-          {' '}Sin tramos, descansa.
-        </p>
-        {filas.map((f, i) => (
-          <fieldset key={f.id} className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_1fr_auto]">
-            <legend className="sr-only">Tramo {i + 1}</legend>
-            <Seleccion etiqueta="Sede" autoFocus={i === 0} value={f.sedeId} onChange={(e) => cambiar(f.id, { sedeId: e.target.value })}>
-              <option value="">Elige…</option>
-              {abiertas.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
-            </Seleccion>
-            <Campo etiqueta="Desde" type="time" value={f.desde} onChange={(e) => cambiar(f.id, { desde: e.target.value })} />
-            <Campo etiqueta="Hasta" type="time" value={f.hasta} onChange={(e) => cambiar(f.id, { hasta: e.target.value })} />
-            <Boton variante="fantasma" icono={Trash2} onClick={() => { setError(''); setFilas(filas.filter((x) => x.id !== f.id)) }}>
-              Quitar
-            </Boton>
-          </fieldset>
-        ))}
-        <div>
-          <Boton variante="secundario" icono={Plus}
-            onClick={() => setFilas([...filas, { id: Math.max(-1, ...filas.map((f) => f.id)) + 1, sedeId: '', desde: '', hasta: '' }])}>
-            Añadir tramo
-          </Boton>
-        </div>
-        {error && <Aviso tono="error">{error}</Aviso>}
-        <div className="flex flex-wrap gap-2 border-t border-borde pt-3">
-          <Boton type="submit" cargando={guardando}>Guardar tramos</Boton>
           <Boton variante="fantasma" onClick={cerrar}>Cancelar</Boton>
         </div>
       </form>

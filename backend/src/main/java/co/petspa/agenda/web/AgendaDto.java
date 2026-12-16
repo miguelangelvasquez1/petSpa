@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.DayOfWeek;
@@ -20,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Cuerpos de petición y respuesta del módulo agenda. Días de la semana: 1 = lunes … 7 = domingo. */
@@ -123,6 +125,33 @@ public final class AgendaDto {
         List<TrabajadorServicio.Tramo> tramos() {
             return dias.stream().map(d -> new TrabajadorServicio.Tramo(DayOfWeek.of(d.diaSemana()), d.sedeId(),
                     d.horaInicio(), d.horaFin())).toList();
+        }
+    }
+
+    /** Los mismos tramos para cada uno de {@code diasSemana}; reemplaza lo que haya esos días. Sin tramos, descansan. */
+    public record DiasPeticion(
+            @NotEmpty(message = "Elige el día") List<@NotNull(message = MSG_DIA) @Min(value = 1, message = MSG_DIA)
+            @Max(value = 7, message = MSG_DIA) Integer> diasSemana,
+            @NotNull(message = "Faltan los tramos") List<@NotNull(message = "Tramo vacío") @Valid BloquePeticion> tramos) {
+
+        Set<DayOfWeek> dias() {
+            return diasSemana.stream().map(DayOfWeek::of).collect(Collectors.toSet());
+        }
+
+        List<TrabajadorServicio.Bloque> bloques() {
+            return tramos.stream().map(t -> new TrabajadorServicio.Bloque(t.sedeId(), t.horaInicio(), t.horaFin(),
+                    Set.copyOf(t.groomerIds()))).toList();
+        }
+    }
+
+    /** Un tramo en una sede con quienes lo trabajan. Sin horas, es todo el horario de la sede. */
+    public record BloquePeticion(
+            @NotNull(message = "Elige la sede") Long sedeId, LocalTime horaInicio, LocalTime horaFin,
+            @NotEmpty(message = "Elige quién trabaja en el tramo") List<@NotNull(message = "Trabajador vacío") Long> groomerIds) {
+
+        @AssertTrue(message = "Escribe las dos horas, con el fin después del inicio")
+        boolean isHorasEnOrden() {
+            return horaInicio == null ? horaFin == null : horaFin != null && horaInicio.isBefore(horaFin);
         }
     }
 
