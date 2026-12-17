@@ -185,11 +185,12 @@ public final class AgendaDto {
     }
 
     public record AusenciaRespuesta(Long id, Long groomerId, String groomerNombre, LocalDate desde, LocalDate hasta,
-            LocalTime horaInicio, LocalTime horaFin) {
+            LocalTime horaInicio, LocalTime horaFin, boolean retraso) {
 
         static AusenciaRespuesta de(Ausencia a) {
             return new AusenciaRespuesta(a.getId(), a.getGroomer().getId(), a.getGroomer().getNombre(),
-                    a.getFechaDesde(), a.getFechaHasta(), a.getHoraInicio(), a.getHoraFin());
+                    a.getFechaDesde(), a.getFechaHasta(), a.getHoraInicio(), a.getHoraFin(),
+                    a.isEsRetraso());
         }
     }
 }

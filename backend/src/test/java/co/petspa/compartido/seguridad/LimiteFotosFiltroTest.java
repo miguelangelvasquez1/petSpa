@@ -32,6 +32,7 @@ class LimiteFotosFiltroTest extends PruebaIntegracion {
         assertThat(estado(filtro, "PUT", "/api/v1/mascotas/1/foto", "7", "CLIENTE")).isEqualTo(200);
         assertThat(estado(filtro, "PUT", "/api/v1/mascotas/2/foto", "7", "CLIENTE")).isEqualTo(200);
         assertThat(estado(filtro, "PUT", "/api/v1/mascotas/1/foto", "7", "CLIENTE")).isEqualTo(429);
+        assertThat(estado(filtro, "PUT", "/api/v1/mascotas/1/fot%6f", "7", "CLIENTE")).isEqualTo(429);
         assertThat(estado(filtro, "PUT", "/api/v1/mascotas/1/foto", "8", "CLIENTE")).isEqualTo(200);
         assertThat(estado(filtro, "PUT", "/api/v1/mascotas/1", "7", "CLIENTE")).isEqualTo(200);
     }

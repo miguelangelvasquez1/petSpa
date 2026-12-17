@@ -67,7 +67,9 @@ petspa:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
   limite-intentos:
-    por-minuto: 5              # por IP, en login y recuperación de contraseña
+    por-minuto: 5              # por IP y ruta: login, registro, recuperar y restablecer
+    por-hora: 30               # por IP y ruta
+    fallos-por-cuenta-hora: 60 # contraseñas erradas por correo, desde cualquier IP
     cabecera-ip: ${CABECERA_IP:}   # cabecera con la IP real si hay un proxy delante
   limite-uso:                  # por usuario autenticado, sobre las fotos de las mascotas
     subidas-por-hora: 10

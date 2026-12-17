@@ -257,6 +257,21 @@ class SedesYTrabajadoresTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("Al desactivar a un trabajador se cierra su sesión, y no revive al reactivarlo")
+    void desactivarCierraLaSesion() throws Exception {
+        String email = emailNuevo();
+        long ana = crearYDevolverId("/api/v1/groomers", admin,
+                "{\"nombre\": \"Ana\", \"email\": \"%s\", \"passwordInicial\": \"%s\"}".formatted(email, PASSWORD));
+        String token = iniciarSesion(email, PASSWORD);
+        enviar(get("/api/v1/agenda"), token).andExpect(status().isOk());
+
+        enviar(patch("/api/v1/groomers/" + ana + "/estado"), admin, "{\"activo\": false}").andExpect(status().isOk());
+        enviar(get("/api/v1/agenda"), token).andExpect(status().isUnauthorized());
+        enviar(patch("/api/v1/groomers/" + ana + "/estado"), admin, "{\"activo\": true}").andExpect(status().isOk());
+        enviar(get("/api/v1/agenda"), token).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     @DisplayName("Un administrador puede tener perfil de trabajador; un correo de cliente no")
     void perfilDeTrabajador() throws Exception {
         enviar(post("/api/v1/groomers"), admin, "{\"nombre\": \"Cliente\", \"email\": \"%s\"}"

@@ -41,7 +41,8 @@ public class Notificacion extends EntidadAuditable {
     private short intentos;
     private String texto;
     private String error;
-    /** HU-14: la cita que liberó la franja (ADELANTAR_CITA) o la que se retrasa (RETRASO). */
+    /** HU-14: la cita que liberó la franja (ADELANTAR_CITA) o la que se retrasa (RETRASO); nula si el
+     * retraso es de un trabajador («Voy tarde»). */
     private Long citaOrigenId;
     /** HU-14: solo RETRASO. */
     private Short retrasoMin;

@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: petspa
       TZ: America/Bogota
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - petspa-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -21,8 +21,8 @@ services:
     image: axllent/mailpit:latest
     container_name: petspa-mailpit
     ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # Bandeja web: http://localhost:8025
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # Bandeja web: http://localhost:8025
 
 volumes:
   petspa-pgdata:

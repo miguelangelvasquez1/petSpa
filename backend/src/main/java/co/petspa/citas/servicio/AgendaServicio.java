@@ -239,7 +239,8 @@ public class AgendaServicio {
         return lista.stream().map(c -> new Fila(c, porId.get(c.getMascota().getClienteId()),
                 fallidos.getOrDefault(c.getId(), List.of()),
                 tolerancia.map(t -> c.getEstado() == EstadoCita.CONFIRMADA
-                        && ahora.isAfter(c.getInicio().plusMinutes(t))).orElse(null)))
+                        && ahora.isAfter(c.getInicio().plusMinutes(
+                                t + (c.getRetrasoMin() == null ? 0 : c.getRetrasoMin())))).orElse(null)))
                 .toList();
     }
 

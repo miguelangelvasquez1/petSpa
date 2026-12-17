@@ -29,6 +29,8 @@ public class Ausencia extends EntidadAuditable {
     private LocalDate fechaHasta;
     private LocalTime horaInicio;
     private LocalTime horaFin;
+    /** Llega tarde a su turno: {@code horaFin} es la hora estimada de llegada. */
+    private boolean esRetraso;
 
     protected Ausencia() {
     }
@@ -39,6 +41,13 @@ public class Ausencia extends EntidadAuditable {
         this.fechaHasta = hasta;
         this.horaInicio = horaInicio;
         this.horaFin = horaFin;
+    }
+
+    /** El trabajador llega a las {@code llegada} a un turno que empezaba a las {@code inicioTurno}. */
+    public static Ausencia retraso(Groomer groomer, LocalDate fecha, LocalTime inicioTurno, LocalTime llegada) {
+        Ausencia a = new Ausencia(groomer, fecha, fecha, inicioTurno, llegada);
+        a.esRetraso = true;
+        return a;
     }
 
     /** Si las horas dadas (nulas = todo el día) se cruzan con las de esta ausencia. */
@@ -73,5 +82,9 @@ public class Ausencia extends EntidadAuditable {
 
     public LocalTime getHoraFin() {
         return horaFin;
+    }
+
+    public boolean isEsRetraso() {
+        return esRetraso;
     }
 }

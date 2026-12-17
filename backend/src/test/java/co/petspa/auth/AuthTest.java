@@ -8,6 +8,7 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -158,6 +159,66 @@ class AuthTest extends PruebaIntegracion {
         enviar(post("/api/v1/auth/recuperar"), null, "{\"email\": \"%s\"}".formatted(cuenta.email()))
                 .andExpect(status().isNoContent());
         verify(correo, timeout(5000).times(2)).send(any(MimeMessage.class));
+    }
+
+    @Test
+    @DisplayName("Cambiar la contraseña cierra las sesiones que estaban abiertas")
+    void cambiarPasswordCierraSesiones() throws Exception {
+        Cuenta cuenta = registrarCliente();
+        enviar(post("/api/v1/auth/restablecer"), null, "{\"token\": \"%s\", \"nuevaPassword\": \"clave-nueva-1\"}"
+                .formatted(pedirToken(cuenta.email()))).andExpect(status().isNoContent());
+        enviar(get("/api/v1/mascotas"), cuenta.token()).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("NO_AUTENTICADO"));
+        enviar(get("/api/v1/mascotas"), iniciarSesion(cuenta.email(), "clave-nueva-1")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Un token deja de servir si la cuenta se desactiva o cambia de rol")
+    void tokenDeCuentaCambiada() throws Exception {
+        Cuenta inactiva = registrarCliente();
+        bd.update("update usuario set activo = false where email = ?", inactiva.email());
+        enviar(get("/api/v1/mascotas"), inactiva.token()).andExpect(status().isUnauthorized());
+
+        Cuenta otroRol = registrarCliente();
+        bd.update("update usuario set rol = 'GROOMER' where email = ?", otroRol.email());
+        enviar(get("/api/v1/mascotas"), otroRol.token()).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Las contraseñas muy comunes o repetitivas responden 400")
+    void passwordFacil() throws Exception {
+        for (String facil : new String[] {"12345678", "Password123", "aaaaaaaaaa", "Contraseña123"}) {
+            String email = emailNuevo();
+            enviar(post(REGISTRO), null, cuerpoRegistro(email, telefonoNuevo(), true).replace(PASSWORD, facil))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.codigo").value("VALIDACION"));
+            assertThat(cuantos(email)).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName("Tras muchas contraseñas erradas la cuenta se frena, exista o no, y recuperar la contraseña la libera")
+    void limitePorCuenta() throws Exception {
+        Cuenta cuenta = registrarCliente();
+        for (String email : new String[] {cuenta.email(), emailNuevo()}) {
+            String cuerpo = "{\"email\": \"%s\", \"password\": \"errada-99\"}".formatted(email);
+            for (int i = 0; i < FALLOS_POR_CUENTA; i++) {
+                enviar(post(LOGIN), null, cuerpo).andExpect(status().isUnauthorized());
+            }
+            enviar(post(LOGIN), null, cuerpo).andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.codigo").value("DEMASIADOS_INTENTOS"));
+        }
+        enviar(post("/api/v1/auth/restablecer"), null, "{\"token\": \"%s\", \"nuevaPassword\": \"clave-nueva-1\"}"
+                .formatted(pedirToken(cuenta.email()))).andExpect(status().isNoContent());
+        iniciarSesion(cuenta.email(), "clave-nueva-1");
+    }
+
+    @Test
+    @DisplayName("Las respuestas de la API llevan las cabeceras de seguridad")
+    void cabeceras() throws Exception {
+        enviar(get("/api/v1/servicios"), null).andExpect(status().isOk())
+                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
+                .andExpect(header().string("Referrer-Policy", "no-referrer"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
     }
 
     private String pedirToken(String email) throws Exception {

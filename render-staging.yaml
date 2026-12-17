@@ -71,6 +71,26 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+    headers:
+      # Solo se ejecuta lo que sirve el propio sitio y solo se habla con la API. Si cambia la URL de la API, cambiarla aquí.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://petspa-api-staging-rw3f.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
     envVars:
       - key: VITE_API_URL
         value: https://petspa-api-staging-rw3f.onrender.com/api/v1

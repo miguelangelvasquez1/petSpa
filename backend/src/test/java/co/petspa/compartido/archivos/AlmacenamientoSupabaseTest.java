@@ -2,8 +2,11 @@ package co.petspa.compartido.archivos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -37,6 +40,25 @@ class AlmacenamientoSupabaseTest {
     @AfterEach
     void detener() {
         servidor.stop(0);
+    }
+
+    @Test
+    @DisplayName("Detecta un bucket público")
+    void detectaBucketPublico() {
+        servidor.createContext("/storage/v1/bucket/abierto", http -> responder(http, "{\"id\":\"abierto\",\"public\":true}"));
+        servidor.createContext("/storage/v1/bucket/privado", http -> responder(http, "{\"id\":\"privado\",\"public\":false}"));
+        String url = "http://localhost:" + servidor.getAddress().getPort();
+
+        assertThat(new AlmacenamientoSupabase(url, "clave", "abierto").esPublico()).isTrue();
+        assertThat(new AlmacenamientoSupabase(url, "clave", "privado").esPublico()).isFalse();
+    }
+
+    private static void responder(HttpExchange http, String json) throws IOException {
+        byte[] cuerpo = json.getBytes(StandardCharsets.UTF_8);
+        http.getResponseHeaders().add("Content-Type", "application/json");
+        http.sendResponseHeaders(200, cuerpo.length);
+        http.getResponseBody().write(cuerpo);
+        http.close();
     }
 
     @Test

@@ -8,9 +8,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
@@ -36,8 +39,15 @@ class JwtConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder() {
-        return NimbusJwtDecoder.withSecretKey(clave).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder jwtDecoder(SesionVigente sesionVigente) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(clave).macAlgorithm(MacAlgorithm.HS256).build();
+        // Primero el vencimiento y después la consulta a la base de datos; la firma siempre se comprueba antes.
+        OAuth2TokenValidator<Jwt> basico = JwtValidators.createDefault();
+        decoder.setJwtValidator(jwt -> {
+            var vencimiento = basico.validate(jwt);
+            return vencimiento.hasErrors() ? vencimiento : sesionVigente.validate(jwt);
+        });
+        return decoder;
     }
 
     @Bean

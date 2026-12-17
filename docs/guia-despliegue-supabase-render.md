@@ -116,7 +116,7 @@ Repite los pasos siguientes en cada workspace, indicando el archivo correspondie
    - Staging: `https://petspa-api-staging-rw3f.onrender.com/swagger-ui.html` (Swagger solo está activo en staging)
 
 Render agrega un sufijo al nombre del servicio (`-34pf`, `-vcww`, `-rw3f`, `-bn23`). Tras crear el Blueprint hay que
-copiar las URL reales a `CORS_ORIGINS`, `FRONTEND_URL` y `VITE_API_URL` (en Render y en el yaml) y volver a desplegar.
+copiar las URL reales a `CORS_ORIGINS`, `FRONTEND_URL` y `VITE_API_URL` (en Render y en el yaml), y la de la API también a `connect-src` en la cabecera Content-Security-Policy del yaml, y volver a desplegar.
 URL vigentes: producción `petspa-api-34pf` y `petspa-web-vcww`; staging `petspa-api-staging-rw3f` y `petspa-web-staging-bn23`.
 
 ### 2.3 Variables que se agregaron en el Sprint 1
@@ -130,7 +130,7 @@ Render **no pide** las variables `sync: false` nuevas cuando el Blueprint ya exi
 | `MAIL_FROM` | Dirección del remitente (*Sender* verificado en Brevo) que aparece en «De:». No es el login SMTP (`MAIL_USERNAME`) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET` | Almacenamiento de fotos de las mascotas (Supabase Storage, no un CDN). Sin ellas las imágenes van al disco de Render y **se pierden en cada despliegue**. En staging son opcionales |
 | `FRONTEND_URL` | Enlaces de los correos (ya tiene valor en `render.yaml`) |
-| `CABECERA_IP` | Cabecera con la IP real del cliente, para el límite de 5 intentos por minuto |
+| `CABECERA_IP` | Cabecera con la IP real del cliente, para los límites de intentos por IP |
 
 ### 2.4 Despliegue continuo
 
@@ -162,7 +162,7 @@ lo guarda 7 días como *artifact*. Mientras los secrets no existan, se omite sin
    | Secret | Valor |
    | --- | --- |
    | `PROD_DB_URL` | `postgresql://postgres.abcdefghijklmnop:CONTRASEÑA@aws-0-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require` (formato URI, **no** JDBC) |
-   | `BACKUP_PASSPHRASE` | frase larga aleatoria; guárdala fuera de GitHub (sin ella no se puede restaurar) |
+   | `BACKUP_PASSPHRASE` | frase larga aleatoria (mínimo 20 caracteres: el repositorio es público y cualquiera puede bajar el respaldo cifrado); guárdala fuera de GitHub (sin ella no se puede restaurar) |
 
    Si la contraseña tiene caracteres especiales (`@`, `:`, `/`, `#`), escríbelos codificados (`%40`, `%3A`…).
 2. **Actions → Respaldo diario BD → Run workflow** para probarlo una vez.
@@ -244,4 +244,5 @@ y registrar las 5 plantillas.
 - [ ] (Sprint 1) Brevo configurado y correo de recuperación recibido
 - [ ] (Sprint 3) cron-job.org cada 5 min con `X-Cron-Token`
 - [ ] (Sprint 3) Número de prueba de Meta enviando a los destinatarios verificados
+- [ ] Data API y registro de Supabase Auth desactivados en los 2 proyectos (no se usan)
 - [ ] Ningún secreto en el repositorio (`git grep -i "sb_secret\|password="` sin resultados)

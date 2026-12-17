@@ -8,6 +8,9 @@ on:
     - cron: '0 8 * * *'   # 08:00 UTC = 03:00 hora Colombia
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -15,10 +18,17 @@ jobs:
       - name: Verificar secrets
         env:
           DB_URL: ${{ secrets.PROD_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           if [ -z "$DB_URL" ]; then
             echo "::notice::PROD_DB_URL no configurado todavía; se omite el respaldo."
             echo "OMITIR=1" >> "$GITHUB_ENV"
+          elif [ -z "$PASSPHRASE" ]; then
+            # El repositorio es público: cualquiera con cuenta de GitHub puede bajar el artifact. Solo lo protege esta clave.
+            echo "::error::Falta BACKUP_PASSPHRASE; no se hace el respaldo."
+            exit 1
+          elif [ "${#PASSPHRASE}" -lt 20 ]; then
+            echo "::warning::BACKUP_PASSPHRASE es corta: usa una frase aleatoria de 20 caracteres o más."
           fi
 
       - name: pg_dump (misma versión mayor que el servidor)
@@ -34,8 +44,8 @@ jobs:
         env:
           PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          gpg --batch --yes --symmetric --cipher-algo AES256 \
-            --passphrase "$PASSPHRASE" -o "petspa-$(date +%F).dump.gpg" petspa.dump
+          printf "%s" "$PASSPHRASE" | gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --pinentry-mode loopback --passphrase-fd 0 -o "petspa-$(date +%F).dump.gpg" petspa.dump
           rm petspa.dump
 
       - uses: actions/upload-artifact@v5

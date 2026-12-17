@@ -29,6 +29,12 @@ export function DetalleCita() {
       <div className="grid gap-4">
         {nueva && <Aviso tono="exito">¡Listo! Tu cita quedó confirmada.</Aviso>}
         {reprogramada && <Aviso tono="exito">Tu cita quedó reprogramada. Te enviaremos la nueva confirmación por WhatsApp.</Aviso>}
+        {!!c.retrasoMin && c.estado === 'CONFIRMADA' && (
+          <Aviso tono="alerta">
+            Vamos con un retraso de unos {c.retrasoMin} minutos: la cita podría empezar hacia las{' '}
+            {horaDe(new Date(new Date(c.inicio).getTime() + c.retrasoMin * 60_000).toISOString())}. Gracias por tu paciencia.
+          </Aviso>
+        )}
         {!cliente && (
           <BotonEnlace variante="secundario" icono={ClipboardList} className="justify-self-start" to={`/agenda/citas/${c.id}`}>
             Abrir ficha de recepción
@@ -128,20 +134,23 @@ function CambiarCita({ cita }: { cita: Cita }) {
       setConfirmando(false)
     },
   })
-  if (cita.estado !== 'CONFIRMADA' || new Date(cita.inicio).getTime() <= ahora) return null
+  // Si el negocio avisó un retraso, no rige el plazo y la cita se puede cambiar hasta que pase ese retraso.
+  const retraso = cita.retrasoMin ?? 0
+  if (cita.estado !== 'CONFIRMADA' || new Date(cita.inicio).getTime() + retraso * 60_000 <= ahora) return null
   const horas = condiciones.data?.anticipacionCancelarH
-  const fueraDePlazo = horas != null && new Date(cita.inicio).getTime() - horas * 3_600_000 < ahora
+  const fueraDePlazo = !retraso && horas != null && new Date(cita.inicio).getTime() - horas * 3_600_000 < ahora
   return (
     <Tarjeta className="grid gap-3">
       <TituloSeccion icono={CalendarClock}>¿Necesitas cambiarla?</TituloSeccion>
-      {fueraDePlazo || horas === null ? (
+      {!retraso && (fueraDePlazo || horas === null) ? (
         <Aviso tono={fueraDePlazo ? 'alerta' : 'info'}>
           {fueraDePlazo ? `Faltan menos de ${horas} horas para la cita. ` : ''}Escríbenos por WhatsApp para cambiarla o cancelarla.
           {' '}<Link className="font-semibold underline underline-offset-2" to="/ayuda">Ver datos de contacto</Link>
         </Aviso>
       ) : (
         <>
-          {horas != null && <Aviso tono="info">Puedes reprogramarla o cancelarla hasta {horas} horas antes.</Aviso>}
+          {retraso ? <Aviso tono="info">Si no puedes esperar, reprográmala o cancélala sin importar el plazo.</Aviso>
+            : horas != null && <Aviso tono="info">Puedes reprogramarla o cancelarla hasta {horas} horas antes.</Aviso>}
           {cancelar.isError && <Aviso tono="error">{mensajeDe(cancelar.error)}</Aviso>}
           {confirmando ? (
             <div className="grid gap-3 rounded-control border border-error-200 bg-error-50 p-3">

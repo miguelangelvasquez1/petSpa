@@ -21,6 +21,8 @@ public class Usuario extends EntidadAuditable {
     @Enumerated(EnumType.STRING)
     private Rol rol;
     private boolean activo = true;
+    /** Va en cada JWT; al subir, los tokens ya emitidos dejan de servir (ver SesionVigente). */
+    private int sesionVersion;
 
     protected Usuario() {
     }
@@ -37,10 +39,14 @@ public class Usuario extends EntidadAuditable {
 
     public void cambiarPassword(String nuevoHash) {
         this.passwordHash = nuevoHash;
+        this.sesionVersion++;
     }
 
-    /** Una cuenta inactiva no puede iniciar sesión. */
+    /** Una cuenta inactiva no puede iniciar sesión, y las sesiones que tenía abiertas no reviven al reactivarla. */
     public void cambiarActivo(boolean activo) {
+        if (this.activo && !activo) {
+            this.sesionVersion++;
+        }
         this.activo = activo;
     }
 
@@ -58,6 +64,10 @@ public class Usuario extends EntidadAuditable {
 
     public Rol getRol() {
         return rol;
+    }
+
+    public int getSesionVersion() {
+        return sesionVersion;
     }
 
     public boolean isActivo() {

@@ -13,6 +13,10 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ContentSecurityPolicyHeaderWriter;
+import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -34,6 +38,12 @@ class SeguridadConfig {
         return http
                 .csrf(csrf -> csrf.disable()) // API stateless con JWT, sin cookies de sesión
                 .cors(Customizer.withDefaults())
+                .headers(h -> h
+                        .referrerPolicy(r -> r.policy(ReferrerPolicy.NO_REFERRER))
+                        // Solo la API: Swagger (staging y local) sí necesita cargar sus scripts.
+                        .addHeaderWriter(new DelegatingRequestMatcherHeaderWriter(
+                                PathPatternRequestMatcher.withDefaults().matcher("/api/**"),
+                                new ContentSecurityPolicyHeaderWriter("default-src 'none'; frame-ancestors 'none'"))))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
@@ -59,7 +69,7 @@ class SeguridadConfig {
                         .requestMatchers(API + "/agenda", API + "/citas/buscar", API + "/citas/*/ficha",
                                 API + "/citas/*/transiciones", API + "/citas/*/notificaciones",
                                 API + "/citas/pendientes-recoger", API + "/citas/sin-cupo", API + "/citas/*/clientes-a-avisar",
-                                API + "/citas/*/avisar-agendados", API + "/mascotas/*/historial",
+                                API + "/citas/*/avisar-agendados", API + "/retrasos/**", API + "/mascotas/*/historial",
                                 API + "/mascotas/*/observaciones", API + "/mascotas/*/alertas",
                                 API + "/notificaciones/**").hasAnyRole(groomer, admin)
                         // Sin JWT: el cron se autentica con X-Cron-Token y Meta firma el webhook (X-Hub-Signature-256)

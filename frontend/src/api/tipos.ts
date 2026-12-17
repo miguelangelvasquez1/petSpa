@@ -154,6 +154,8 @@ export interface Ausencia {
   hasta: string
   horaInicio: string | null
   horaFin: string | null
+  /** Llegada tarde: `horaFin` es la hora estimada de llegada. */
+  retraso?: boolean
 }
 
 export interface DatosAusencia {
@@ -199,6 +201,8 @@ export interface Cita {
   valorTotal: number
   indicaciones: string | null
   servicios: { id: number; nombre: string; descripcion?: string | null; duracionMin: number; valor: number }[]
+  /** Minutos de retraso que el negocio le avisó al cliente; null si va a tiempo. */
+  retrasoMin?: number | null
 }
 
 /** Ficha de recepción y fila de la agenda (HU-8, HU-17). Solo la recibe el personal: lleva alertas internas. */
@@ -338,6 +342,23 @@ export interface CandidatoAviso {
   yaAvisado: boolean
   /** false: el cliente no acepta WhatsApp ni tiene correo; hay que llamarlo. */
   tieneCanal: boolean
+}
+
+/** Turno de hoy que aún no termina. `retrasoId` y `llegada`: el retraso ya registrado, o null. */
+export interface TurnoHoy {
+  groomerId: number
+  groomerNombre: string
+  sedeId: number
+  sedeNombre: string
+  desde: string
+  hasta: string
+  retrasoId: number | null
+  llegada: string | null
+}
+
+/** Cita que se corre si el trabajador llega tarde. `yaAvisado`: ya se le avisaron esos mismos minutos. */
+export interface CitaAfectada extends CandidatoAviso {
+  retrasoMin: number
 }
 
 /** HU-11. Los ingresos son estimados: valor de la cita al reservar, no pagos. */

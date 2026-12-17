@@ -19,7 +19,7 @@ class LimiteIntentosFiltroTest extends PruebaIntegracion {
     @Test
     @DisplayName("El sexto intento en un minuto desde la misma IP responde 429; otra IP no se ve afectada")
     void limitaPorIp() throws Exception {
-        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 5, "X-Ip-Real");
+        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 5, 30, "X-Ip-Real");
         for (int i = 0; i < 5; i++) {
             assertThat(estado(filtro, "/api/v1/auth/login", "10.0.0.1")).isEqualTo(200);
         }
@@ -29,9 +29,31 @@ class LimiteIntentosFiltroTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("Registro y restablecer también se limitan, y escribir la ruta codificada no evita el límite")
+    void rutasCodificadas() throws Exception {
+        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 1, 30, "X-Ip-Real");
+        assertThat(estado(filtro, "/api/v1/auth/login", "10.0.0.1")).isEqualTo(200);
+        assertThat(estado(filtro, "/api/v1/auth/logi%6e", "10.0.0.1")).isEqualTo(429);
+        for (String ruta : new String[] {"registro", "recuperar", "restablecer"}) {
+            assertThat(estado(filtro, "/api/v1/auth/" + ruta, "10.0.0.1")).isEqualTo(200);
+            assertThat(estado(filtro, "/api/v1/auth/" + ruta, "10.0.0.1")).isEqualTo(429);
+        }
+    }
+
+    @Test
+    @DisplayName("Además del límite por minuto hay uno por hora")
+    void limitaPorHora() throws Exception {
+        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 100, 3, "X-Ip-Real");
+        for (int i = 0; i < 3; i++) {
+            assertThat(estado(filtro, "/api/v1/auth/login", "10.0.0.1")).isEqualTo(200);
+        }
+        assertThat(estado(filtro, "/api/v1/auth/login", "10.0.0.1")).isEqualTo(429);
+    }
+
+    @Test
     @DisplayName("Con una lista en la cabecera de IP solo cuenta el último valor, que es el del proxy")
     void ignoraIpsFalsificadas() throws Exception {
-        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 2, "X-Ip-Real");
+        LimiteIntentosFiltro filtro = new LimiteIntentosFiltro(errores, 2, 30, "X-Ip-Real");
         assertThat(estado(filtro, "/api/v1/auth/login", "1.1.1.1, 10.0.0.9")).isEqualTo(200);
         assertThat(estado(filtro, "/api/v1/auth/login", "2.2.2.2, 10.0.0.9")).isEqualTo(200);
         assertThat(estado(filtro, "/api/v1/auth/login", "3.3.3.3, 10.0.0.9")).isEqualTo(429);

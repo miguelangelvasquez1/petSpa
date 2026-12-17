@@ -1,3 +1,9 @@
+import { z } from 'zod'
+
+// Zod compila los esquemas con `new Function`, que la política de seguridad (CSP, en render.yaml) no permite.
+// Va aquí porque main.tsx carga este archivo antes que los esquemas.
+z.config({ jitless: true })
+
 /** Nombre de la peluquería. Se fija con VITE_NOMBRE_NEGOCIO al construir (en render.yaml o frontend/.env). */
 export const NOMBRE_NEGOCIO: string = import.meta.env.VITE_NOMBRE_NEGOCIO?.trim() || 'PetSpa'
 

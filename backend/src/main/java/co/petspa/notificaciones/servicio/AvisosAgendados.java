@@ -1,5 +1,6 @@
 package co.petspa.notificaciones.servicio;
 
+import co.petspa.agenda.servicio.RetrasoServicio;
 import co.petspa.citas.dominio.Cita;
 import co.petspa.citas.dominio.EstadoCita;
 import co.petspa.citas.repositorio.CitaRepositorio;
@@ -39,8 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AvisosAgendados {
 
-    public static final int RETRASO_MINIMO = 5;
-    public static final int RETRASO_MAXIMO = 240;
+    public static final int RETRASO_MINIMO = RetrasoServicio.MINIMO_MIN;
+    public static final int RETRASO_MAXIMO = RetrasoServicio.MAXIMO_MIN;
     private static final Set<TipoPlantilla> TIPOS = Set.of(TipoPlantilla.ADELANTAR_CITA, TipoPlantilla.RETRASO);
 
     private final CitaRepositorio citas;
@@ -106,6 +107,9 @@ public class AvisosAgendados {
             }
             notificaciones.save(Notificacion.aAgendado(id, plantilla, destino.get().canal(), destino.get().valor(),
                     ahora, origenId, tipo == TipoPlantilla.RETRASO ? retrasoMin : null));
+            if (tipo == TipoPlantilla.RETRASO) {
+                cita.avisarRetraso(retrasoMin);
+            }
             programados++;
         }
         return new Resultado(programados, sinCanal);

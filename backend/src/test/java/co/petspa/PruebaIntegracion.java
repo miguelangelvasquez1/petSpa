@@ -26,12 +26,15 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 /** Base de las pruebas de integración: aplicación completa contra PostgreSQL real y JWT emitidos por la API. */
-@SpringBootTest(properties = {"petspa.limite-intentos.por-minuto=10000", "petspa.cron.token=" + PruebaIntegracion.TOKEN_CRON,
+@SpringBootTest(properties = {"petspa.limite-intentos.por-minuto=10000", "petspa.limite-intentos.por-hora=10000",
+        "petspa.limite-intentos.fallos-por-cuenta-hora=" + PruebaIntegracion.FALLOS_POR_CUENTA,
+        "petspa.cron.token=" + PruebaIntegracion.TOKEN_CRON,
         "petspa.whatsapp.app-secret=" + PruebaIntegracion.APP_SECRET, "petspa.whatsapp.verify-token=verificar-pruebas"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public abstract class PruebaIntegracion {
 
+    protected static final int FALLOS_POR_CUENTA = 8;
     protected static final String PASSWORD = "clave-de-prueba";
     public static final String TOKEN_CRON = "token-cron-pruebas";
     public static final String APP_SECRET = "secreto-app-pruebas";

@@ -3,7 +3,7 @@ import type {
   AgendaDia, Asignacion, Ausencia, Cita, CitaPersonal, Cliente, Condiciones, DatosCita, Disponibilidad, DatosCliente, DatosMascota,
   DatosPerfil, DatosSede, DatosServicio, DatosTrabajador, EstadoCanal, EstadoCita, EstadoPlantilla, Horario, Mascota,
   Notificacion, Pagina, Parametro, Perfil, Plantilla, Sede, Servicio, Sesion, TipoPlantilla, Trabajador, TramoDia, DatosAusencia, DatosDias,
-  CandidatoAviso, Historial, Observacion, PendienteRecoger, Reporte, TipoAvisoAgendados,
+  CandidatoAviso, Historial, Observacion, PendienteRecoger, Reporte, TipoAvisoAgendados, TurnoHoy, CitaAfectada,
 } from './tipos'
 
 export interface DatosRegistro {
@@ -143,6 +143,15 @@ export const api = {
     http.get<CandidatoAviso[]>(`/citas/${citaId}/clientes-a-avisar?tipo=${tipo}`),
   avisarAgendados: (citaId: number, tipo: TipoAvisoAgendados, citaIds: number[], retrasoMin?: number) =>
     http.post<{ programados: number; sinCanal: number[] }>(`/citas/${citaId}/avisar-agendados`, { tipo, citaIds, retrasoMin }),
+
+  // «Voy tarde» (solo personal)
+  /** El trabajador recibe sus turnos de hoy; el administrador, los de todos. */
+  turnosDeHoy: () => http.get<TurnoHoy[]>('/retrasos/turnos'),
+  citasAfectadas: (groomerId: number, sedeId: number, llegada: string) =>
+    http.get<CitaAfectada[]>(`/retrasos/afectadas?groomerId=${groomerId}&sedeId=${sedeId}&llegada=${encodeURIComponent(llegada)}`),
+  registrarRetraso: (datos: { groomerId: number; sedeId: number; llegada: string; citaIds: number[] }) =>
+    http.post<{ retrasoId: number; programados: number; sinCanal: number[] }>('/retrasos', datos),
+  quitarRetraso: (id: number) => http.enviar('DELETE', `/retrasos/${id}`),
 
   // HU-11 (ADMIN)
   reporteCitas: (desde: string, hasta: string, sedeId?: number) =>

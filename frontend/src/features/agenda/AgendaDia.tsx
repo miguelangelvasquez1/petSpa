@@ -4,17 +4,19 @@ import { useSearchParams } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 import {
   Ban, CalendarX, ChevronRight, ClipboardList, Clock, MapPin, MessageSquareOff, MessageCircleWarning, Search,
-  SearchX, TriangleAlert, UserRound,
+  SearchX, Timer, TriangleAlert, UserRound,
 } from 'lucide-react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
 import type { CitaPersonal } from '../../api/tipos'
 import {
-  Aviso, Campo, Cargando, Encabezado, EstadoCita, EstadoVacio, FalloCarga, Seleccion, Tarjeta, TarjetaEnlace,
+  Aviso, Boton, Campo, Cargando, Encabezado, EstadoCita, EstadoVacio, FalloCarga, Seleccion, Tarjeta, TarjetaEnlace,
 } from '../../components/ui'
 import { diaCorto, horaDe, hoy, infoTemperamento, textoTamano } from '../../lib/formato'
+import { useSesion } from '../../lib/sesion'
 import { FiltroPeriodo } from './FiltroPeriodo'
 import { PendientesRecoger } from './PendientesRecoger'
+import { VoyTarde } from './VoyTarde'
 
 /**
  * HU-8: citas de un día o de un rango de fechas ordenadas por hora, con los datos y alertas de cada mascota. HU-17: búsqueda por código,
@@ -32,6 +34,8 @@ export function AgendaDia() {
   const sedeElegida = parametros.get('sede')
   const [busqueda, setBusqueda] = useState('')
   const termino = busqueda.trim()
+  const admin = useSesion()!.usuario.rol === 'ADMIN'
+  const [avisandoRetraso, setAvisandoRetraso] = useState(false)
 
   const sedes = useQuery({ queryKey: ['sedes', 'activas'], queryFn: () => api.sedes() })
   const agenda = useQuery({
@@ -62,7 +66,14 @@ export function AgendaDia() {
 
   return (
     <>
-      <Encabezado titulo={unDia ? 'Agenda del día' : 'Agenda'} />
+      <Encabezado titulo={unDia ? 'Agenda del día' : 'Agenda'}>
+        {!avisandoRetraso && (
+          <Boton variante="secundario" icono={Timer} onClick={() => setAvisandoRetraso(true)}>
+            {admin ? 'Trabajador con retraso' : 'Voy tarde'}
+          </Boton>
+        )}
+      </Encabezado>
+      {avisandoRetraso && <VoyTarde admin={admin} cerrar={() => setAvisandoRetraso(false)} />}
       <Tarjeta className="mb-5 grid items-start gap-3 sm:grid-cols-[auto_minmax(0,1fr)] lg:grid-cols-[auto_minmax(0,19rem)_minmax(0,13rem)_minmax(0,1fr)]">
         <FiltroPeriodo desde={desde} hasta={hasta} onCambio={cambiarPeriodo} />
         <Seleccion etiqueta="Sede" value={sedeMostrada} onChange={(e) => cambiar('sede', e.target.value || null)}>
@@ -177,6 +188,7 @@ export function Alertas({ cita: c }: { cita: CitaPersonal }) {
   if (c.mascota.agresiva) alertas.push(['Agresiva', 'error', TriangleAlert])
   if (c.cliente.propietarioComplicado) alertas.push(['Propietario complicado', 'alerta', MessageCircleWarning])
   if (c.llegadaTarde) alertas.push(['Llega tarde', 'alerta', Clock])
+  if (c.retrasoMin && c.estado === 'CONFIRMADA') alertas.push([`Retraso avisado: ${c.retrasoMin} min`, 'alerta', Timer])
   if (c.avisosFallidos.length > 0) alertas.push(['WhatsApp sin enviar', 'error', MessageSquareOff])
   if (alertas.length === 0) return null
   return (

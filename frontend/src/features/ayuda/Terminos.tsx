@@ -83,7 +83,7 @@ export function Terminos() {
               <li>Llega a la hora de la cita. La tolerancia de llegada es de {valor(c?.toleranciaLlegadaMin, 'minutos', 'la que indique el negocio')}.
                 Si llegas después, podemos recibirla si aún hay espacio o reprogramar la cita.</li>
               <li>Puedes reprogramar o cancelar desde la aplicación hasta {valor(c?.anticipacionCancelarH, 'horas', 'el plazo que indique el negocio')}{' '}
-                antes de la cita. Después de ese plazo, contáctanos.</li>
+                antes de la cita. Después de ese plazo, contáctanos. Si te avisamos que vamos con retraso, ese plazo no aplica para esa cita.</li>
               <li>Si no llegas y no cancelaste, la cita queda registrada como inasistencia.</li>
             </Lista>
           </Seccion>

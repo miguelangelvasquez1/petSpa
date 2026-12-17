@@ -6,7 +6,7 @@ Al cerrar un pendiente, bórralo de aquí.
 
 ## Estado
 
-- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V11 están escritas: **no editar las ya aplicadas**, los cambios van en V12. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V14 están escritas: **no editar las ya aplicadas**, los cambios van en V15. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
 
@@ -32,8 +32,32 @@ Al cerrar un pendiente, bórralo de aquí.
 - **Plantillas en Meta (REQ-27):** desde Configuración, el ADMIN revisa el texto y registra en Meta las plantillas en `BORRADOR`.
   Con `CLOUD_API` solo salen las que están `VIGENTE`.
   - `RETRASO` es nueva (V4) y su texto es un borrador. Variables: {{1}} mascota, {{2}} sede, {{3}} hora de la cita y {{4}} minutos de retraso.
+    La V14 le agrega las opciones del cliente (reprogramar o cancelar sin el plazo), solo si seguía en `BORRADOR` con el texto original. Si ya estaba en Meta, cambiar el texto a mano y registrarla de nuevo.
   - En `ADELANTAR_CITA`, {{4}} es ahora la hora de la franja que quedó libre, no la de la cita del destinatario.
 - La V4 se aplica sola al desplegar (Flyway).
+
+## Seguridad (revisión del 17/12/2026)
+
+Qué hay, para no deshacerlo sin querer:
+
+- **Sesiones revocables (V13):** el JWT lleva `ver` = `usuario.sesion_version` y `SesionVigente` comprueba en cada petición que la cuenta siga activa, con el mismo rol y versión.
+  Cambiar la contraseña o desactivar la cuenta cierra las sesiones al instante. Al desplegar la V13 todos deben ingresar otra vez, una sola vez.
+- **Límites:** por IP y ruta (5/min y 30/h) en login, registro, recuperar y restablecer; 60 contraseñas erradas por hora y por correo (`LimiteCuenta`). Viven en memoria: se reinician con la API.
+  Los filtros comparan la ruta con `PathPatternRequestMatcher`, nunca con `getRequestURI()`, que llega sin decodificar y permitía evitar el límite con `%xx`.
+- **Contraseñas:** se rechazan las muy comunes y las repetitivas (`CifradorPassword`).
+- **Base de datos:** RLS en todas las tablas sin políticas, y la V13 quita a `anon`, `authenticated` y `service_role` todos los permisos sobre `public`. Las tablas nuevas deben activar RLS en su migración.
+- **Storage:** al arrancar se comprueba que el bucket sea privado (`VerificacionBucket`; buscar «Bucket de las fotos» en el log).
+- **Frontend:** CSP y demás cabeceras en `render.yaml` y `render-staging.yaml`. **Si cambia la URL de la API hay que cambiarla también en `connect-src`** o el sitio no podrá llamarla.
+- **`/v3/api-docs` y Swagger** solo responden con `SWAGGER_ENABLED=true` (staging).
+- **El repositorio es público:** también lo son los artifacts del respaldo; solo los protege `BACKUP_PASSPHRASE`. La contraseña de `scripts/datos-prueba/sembrar.sql` es conocida: cambiarla antes de sembrar en staging.
+
+Por hacer a mano en los paneles:
+
+- [ ] GitHub: confirmar que `BACKUP_PASSPHRASE` es aleatoria y de 20 caracteres o más; activar Dependabot alerts y Secret scanning; verificación en dos pasos en GitHub, Render, Supabase y Brevo.
+- [ ] Supabase (ambos proyectos): desactivar la Data API y el registro de usuarios de Supabase Auth (no se usan).
+- [ ] Supabase staging no tiene ningún bucket: crear `petspa-privado` (guía, 1.4) si se van a probar fotos allí.
+- [ ] Render producción: borrar `ADMIN_EMAIL` y `ADMIN_PASSWORD` si el administrador ya existe. Confirmar que las cabeceras nuevas se aplicaron al sincronizar el Blueprint.
+- [ ] Decidir si el registro debe verificar el correo. Hoy cualquiera puede registrarse con un correo ajeno.
 
 ## Valores del negocio sin definir (no inventarlos: preguntar)
 
@@ -63,7 +87,7 @@ Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [context
 2. Reporte (HU-11): los «ingresos estimados» son la suma de `valor_total` de las citas `ENTREGADA`, no pagos (no hay módulo de pagos).
    «Por realizar» son las citas `CONFIRMADA`, `RECIBIDA`, `EN_ATENCION` y `LISTA_PARA_RECOGER`.
 3. El aviso de retraso (HU-14) admite de 5 a 240 minutos. Es una validación técnica, no un valor del negocio.
-4. Los avisos de HU-14 salen con el cron (hasta 5 min de espera), no en el acto.
+4. Los avisos de HU-14 salen con el cron (hasta 5 min de espera), no en el acto. Los de «Voy tarde» sí salen en el acto (`EnvioInmediato`).
 5. El historial (HU-10) no muestra las citas aún `CONFIRMADA`, y las observaciones de una cita solo se aceptan si su atención ya empezó.
 
 ## Notas para trabajar en este repo
@@ -77,6 +101,7 @@ Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [context
   pequeña, con la cita en `DIA` (hoy + 3). Los parámetros pendientes vuelven a NULL después de cada prueba.
 - **Pruebas del frontend:** `simularApi` hace fallar la prueba ante cualquier petición no simulada. Si una pantalla agrega una consulta,
   hay que agregarla en sus pruebas (por ejemplo `GET /citas/pendientes-recoger` en `Agenda.test.tsx`). Las fechas se formatean como «1 de mar de 2020».
+- **`RetrasoTrabajadorTest` usa la hora real** (la función solo aplica a hoy): entre las 20:00 y la 01:00 se omite.
 - **Endpoints nuevos solo para el personal:** agregarlos al `requestMatchers(...).hasAnyRole(groomer, admin)` de `SeguridadConfig`.
   `/mascotas/**` y `/citas/**` están abiertos a cualquier usuario con sesión, así que sin esa línea los vería el cliente.
 - **Notion:** al terminar una HU se pasa a «En pruebas». En su caso de prueba se ponen Resultado «Pasó», Fecha de ejecución, Ambiente «Local»

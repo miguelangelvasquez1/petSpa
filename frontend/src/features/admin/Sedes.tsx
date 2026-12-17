@@ -289,6 +289,7 @@ function Ausencias({ trabajadores }: { trabajadores: Trabajador[] }) {
                         <span className="block text-sm text-tinta-suave tabular-nums">
                           {a.desde === a.hasta ? fecha(a.desde) : `${fecha(a.desde)} al ${fecha(a.hasta)}`}
                           {a.horaInicio && a.horaFin ? ` · ${hora(a.horaInicio)}–${hora(a.horaFin)}` : ' · todo el día'}
+                          {a.retraso && ' · llega tarde'}
                         </span>
                       </p>
                       <Boton variante="peligro" icono={Trash2} disabled={eliminar.isPending} onClick={() => eliminar.mutate(a.id)}>Quitar</Boton>

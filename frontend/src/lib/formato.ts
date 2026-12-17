@@ -75,6 +75,10 @@ export const DIAS: { valor: DiaSemana; corto: string; largo: string }[] = [
 export const hora = (texto: string) => texto.slice(0, 5)
 
 const ZONA = 'America/Bogota'
+const formatoReloj = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: ZONA })
+/** La hora del negocio dentro de unos minutos, como HH:MM y redondeada hacia arriba a 5 min. */
+export const horaActualMas = (minutos: number, ahora = Date.now()) =>
+  formatoReloj.format(new Date(Math.ceil((ahora + minutos * 60_000) / 300_000) * 300_000))
 const formatoHora = new Intl.DateTimeFormat('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: ZONA })
 const formatoDia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: ZONA })
 const formatoDiaCorto = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })

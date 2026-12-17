@@ -145,11 +145,13 @@ public class ReservaServicio {
 
     /** Fuera de plazo el cliente debe escribir por WhatsApp (422 FUERA_DE_PLAZO_CANCELACION). */
     private void exigirPlazo(UsuarioActual usuario, Cita cita) {
-        if (!usuario.esCliente()) {
+        OffsetDateTime ahora = OffsetDateTime.now(disponibilidad.zona());
+        // Si el retraso es del negocio, el cliente puede cambiarla o cancelarla sin el plazo.
+        if (!usuario.esCliente() || cita.esperaPorRetraso(ahora)) {
             return;
         }
         int horas = parametros.enteroRequerido(ClaveParametro.ANTICIPACION_CANCELAR_H);
-        if (OffsetDateTime.now(disponibilidad.zona()).isAfter(cita.getInicio().minusHours(horas))) {
+        if (ahora.isAfter(cita.getInicio().minusHours(horas))) {
             throw new ErrorNegocio(CodigoError.FUERA_DE_PLAZO_CANCELACION, "Faltan menos de " + horas
                     + " horas para la cita: escríbenos por WhatsApp para cambiarla o cancelarla.");
         }

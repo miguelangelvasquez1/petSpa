@@ -20,7 +20,10 @@ spring:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
 
+# La descripción de la API tampoco se publica: revela todas las rutas y generarla es costoso.
 springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
   swagger-ui:
     enabled: ${SWAGGER_ENABLED:false}
 

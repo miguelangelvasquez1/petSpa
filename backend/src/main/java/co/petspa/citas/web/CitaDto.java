@@ -84,7 +84,8 @@ public final class CitaDto {
             MascotaFicha mascota, SedeCita sede, GroomerCita groomer, OffsetDateTime inicio, OffsetDateTime fin,
             OffsetDateTime horaEstimadaRecogida, OffsetDateTime horaLlegada, OffsetDateTime horaLista,
             OffsetDateTime horaEntrega, BigDecimal valorTotal, String indicaciones, String motivoCancelacion,
-            List<ServicioCita> servicios, Boolean llegadaTarde, List<AvisoFallido> avisosFallidos) {
+            List<ServicioCita> servicios, Boolean llegadaTarde, List<AvisoFallido> avisosFallidos,
+            Integer retrasoMin) {
 
         static CitaPersonal de(AgendaServicio.Fila f, ZoneId zona) {
             Cita c = f.cita();
@@ -97,7 +98,8 @@ public final class CitaDto {
                     c.getInicio(), c.getFin(), c.getHoraEstimadaRecogida(), c.getHoraLlegada(), c.getHoraLista(),
                     c.getHoraEntrega(), c.getValorTotal().setScale(2), c.getIndicaciones(), c.getMotivoCancelacion(),
                     c.getServicios().stream().map(ServicioCita::de).toList(), f.llegadaTarde(),
-                    f.avisosFallidos().stream().map(a -> new AvisoFallido(a.id(), a.tipo(), a.error())).toList());
+                    f.avisosFallidos().stream().map(a -> new AvisoFallido(a.id(), a.tipo(), a.error())).toList(),
+                    c.getRetrasoMin());
         }
     }
 
@@ -135,14 +137,15 @@ public final class CitaDto {
 
     public record CitaRespuesta(Long id, String codigo, EstadoCita estado, CanalCita canal, MascotaCita mascota,
             SedeCita sede, OffsetDateTime inicio, OffsetDateTime fin, OffsetDateTime horaEstimadaRecogida,
-            BigDecimal valorTotal, String indicaciones, List<ServicioCita> servicios) {
+            BigDecimal valorTotal, String indicaciones, List<ServicioCita> servicios, Integer retrasoMin) {
 
         static CitaRespuesta de(Cita c) {
             return new CitaRespuesta(c.getId(), c.getCodigo(), c.getEstado(), c.getCanal(),
                     new MascotaCita(c.getMascota().getId(), c.getMascota().getNombre()),
                     new SedeCita(c.getSede().getId(), c.getSede().getNombre(), c.getSede().getDireccion()),
                     c.getInicio(), c.getFin(), c.getHoraEstimadaRecogida(), c.getValorTotal().setScale(2),
-                    c.getIndicaciones(), c.getServicios().stream().map(ServicioCita::de).toList());
+                    c.getIndicaciones(), c.getServicios().stream().map(ServicioCita::de).toList(),
+                    c.getRetrasoMin());
         }
     }
 }

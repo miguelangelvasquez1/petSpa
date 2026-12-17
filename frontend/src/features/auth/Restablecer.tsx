@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { KeyRound, MailPlus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router'
 import { z } from 'zod'
@@ -16,7 +17,12 @@ const esquema = z.object({ password: campos.password, repetida: z.string() })
   .refine((d) => d.password === d.repetida, { path: ['repetida'], message: 'Las contraseñas no coinciden' })
 
 export function Restablecer() {
-  const token = useSearchParams()[0].get('token')
+  const [parametros, cambiarParametros] = useSearchParams()
+  // El token se guarda en memoria y se quita de la dirección, para que no quede en el historial ni en una captura.
+  const [token] = useState(() => parametros.get('token'))
+  useEffect(() => {
+    if (parametros.has('token')) cambiarParametros({}, { replace: true })
+  }, [parametros, cambiarParametros])
   const navegar = useNavigate()
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(esquema), defaultValues: { password: '', repetida: '' },

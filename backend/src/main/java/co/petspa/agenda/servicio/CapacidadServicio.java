@@ -43,14 +43,19 @@ public class CapacidadServicio {
     /** Vacío si la sede no existe, está inactiva o no atiende ese día. */
     @Transactional(readOnly = true)
     public Optional<Jornada> jornada(Long sedeId, LocalDate fecha) {
+        return jornada(sedeId, fecha, ausencias.buscar(fecha, fecha));
+    }
+
+    /** La jornada como sería con esas ausencias, sin importar las registradas. */
+    @Transactional(readOnly = true)
+    public Optional<Jornada> jornada(Long sedeId, LocalDate fecha, List<Ausencia> ausenciasDelDia) {
         return sedes.findConHorariosById(sedeId).filter(Sede::isActiva)
                 .flatMap(sede -> sede.horario(fecha.getDayOfWeek()))
-                .map(h -> new Jornada(h, turnos(sedeId, fecha, h)));
+                .map(h -> new Jornada(h, turnos(sedeId, fecha, h, ausenciasDelDia)));
     }
 
     /** Tramos asignados a la sede ese día, menos lo que cada trabajador falte esa fecha. */
-    private List<Turno> turnos(Long sedeId, LocalDate fecha, HorarioSede horario) {
-        List<Ausencia> delDia = ausencias.buscar(fecha, fecha);
+    private List<Turno> turnos(Long sedeId, LocalDate fecha, HorarioSede horario, List<Ausencia> delDia) {
         return asignaciones.activas(sedeId, (short) fecha.getDayOfWeek().getValue()).stream().flatMap(a -> {
             List<Turno> turnos = List.of(a.getHoraInicio() == null
                     ? new Turno(horario.getHoraApertura(), horario.getHoraCierre())

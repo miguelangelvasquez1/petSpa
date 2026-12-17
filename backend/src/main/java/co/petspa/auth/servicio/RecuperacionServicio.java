@@ -33,13 +33,15 @@ public class RecuperacionServicio {
     private final UsuarioRepositorio usuarios;
     private final TokenRecuperacionRepositorio tokens;
     private final CifradorPassword cifrador;
+    private final LimiteCuenta limite;
     private final ApplicationEventPublisher eventos;
 
     RecuperacionServicio(UsuarioRepositorio usuarios, TokenRecuperacionRepositorio tokens, CifradorPassword cifrador,
-            ApplicationEventPublisher eventos) {
+            LimiteCuenta limite, ApplicationEventPublisher eventos) {
         this.usuarios = usuarios;
         this.tokens = tokens;
         this.cifrador = cifrador;
+        this.limite = limite;
         this.eventos = eventos;
     }
 
@@ -66,7 +68,9 @@ public class RecuperacionServicio {
                     "El enlace ya se usó o venció. Pide uno nuevo para cambiar tu contraseña.");
         }
         Long usuarioId = tokens.findByTokenHash(tokenHash).orElseThrow().getUsuarioId();
-        usuarios.findById(usuarioId).orElseThrow().cambiarPassword(nuevoHash);
+        Usuario usuario = usuarios.findById(usuarioId).orElseThrow();
+        usuario.cambiarPassword(nuevoHash); // también cierra las sesiones abiertas
+        limite.reiniciar(usuario.getEmail());
     }
 
     private String nuevoToken() {

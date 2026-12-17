@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarX, ChevronRight, MapPin, PawPrint, Plus, Scissors } from 'lucide-react'
+import { CalendarX, ChevronRight, MapPin, PawPrint, Plus, Scissors, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../api/endpoints'
 import { mensajeDe } from '../../api/http'
@@ -67,6 +67,11 @@ function TarjetaCita({ cita: c, pasada }: { cita: Cita; pasada: boolean }) {
           </p>
           <EstadoCita estado={c.estado} />
         </div>
+        {!!c.retrasoMin && c.estado === 'CONFIRMADA' && !pasada && (
+          <p className="flex items-center gap-2 text-sm font-semibold text-alerta-800">
+            <Timer aria-hidden="true" className="size-4 shrink-0" />Retraso de unos {c.retrasoMin} min
+          </p>
+        )}
         <p className="flex min-w-0 items-center gap-2 font-semibold text-tinta">
           <PawPrint aria-hidden="true" className="size-4 shrink-0 text-primario-700" />
           <span className="truncate">{c.mascota.nombre}</span>

@@ -54,6 +54,8 @@ public class Cita extends EntidadAuditable {
     private OffsetDateTime horaLista;
     private OffsetDateTime horaEntrega;
     private BigDecimal valorTotal;
+    /** Minutos de retraso que se le avisaron al cliente. Nulo si va a tiempo. */
+    private Short retrasoMin;
     private String motivoCancelacion;
     @Version
     private int version;
@@ -95,6 +97,18 @@ public class Cita extends EntidadAuditable {
         this.inicio = inicio;
         this.fin = inicio.plusMinutes(minutos);
         this.horaEstimadaRecogida = fin;
+        this.retrasoMin = null;
+    }
+
+    /** El negocio le avisa al cliente que lo atenderá más tarde. La hora de la cita no cambia. */
+    public void avisarRetraso(int minutos) {
+        exigir(EstadoCita.CONFIRMADA, "Solo se avisa el retraso de una cita confirmada.");
+        this.retrasoMin = (short) minutos;
+    }
+
+    /** Si se le avisó un retraso y la hora de la cita, contando ese retraso, aún no pasa. */
+    public boolean esperaPorRetraso(OffsetDateTime ahora) {
+        return retrasoMin != null && !ahora.isAfter(inicio.plusMinutes(retrasoMin));
     }
 
     public void cancelar(String motivo) {
@@ -147,6 +161,10 @@ public class Cita extends EntidadAuditable {
 
     public Long getId() {
         return id;
+    }
+
+    public Integer getRetrasoMin() {
+        return retrasoMin == null ? null : retrasoMin.intValue();
     }
 
     public OffsetDateTime getHoraLlegada() {

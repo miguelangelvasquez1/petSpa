@@ -32,15 +32,18 @@ public class AuthServicio {
     private final UsuarioRepositorio usuarios;
     private final ClienteServicio clientes;
     private final CifradorPassword cifrador;
+    private final LimiteCuenta limite;
     private final JwtEncoder jwt;
     private final Duration validez;
     private final ZoneId zona;
 
-    AuthServicio(UsuarioRepositorio usuarios, ClienteServicio clientes, CifradorPassword cifrador, JwtEncoder jwt,
+    AuthServicio(UsuarioRepositorio usuarios, ClienteServicio clientes, CifradorPassword cifrador,
+            LimiteCuenta limite, JwtEncoder jwt,
             @Value("${petspa.jwt.validez-horas}") long validezHoras, @Value("${petspa.zona-horaria}") ZoneId zona) {
         this.usuarios = usuarios;
         this.clientes = clientes;
         this.cifrador = cifrador;
+        this.limite = limite;
         this.jwt = jwt;
         this.validez = Duration.ofHours(validezHoras);
         this.zona = zona;
@@ -59,14 +62,19 @@ public class AuthServicio {
         return abrirSesion(usuario);
     }
 
-    @Transactional(readOnly = true)
+    /** Sin transacción a propósito: BCrypt tarda y retendría una de las pocas conexiones a la base de datos. */
     public SesionRespuesta iniciarSesion(LoginPeticion peticion) {
-        return usuarios.findByEmail(Usuario.normalizarEmail(peticion.email()))
-                .filter(Usuario::isActivo)
-                .filter(u -> cifrador.coincide(peticion.password(), u.getPasswordHash()))
-                .map(this::abrirSesion)
-                .orElseThrow(() -> new ErrorNegocio(CodigoError.CREDENCIALES_INVALIDAS,
-                        "Revisa tu correo y tu contraseña."));
+        String email = Usuario.normalizarEmail(peticion.email());
+        limite.registrarIntento(email);
+        Usuario usuario = usuarios.findByEmail(email).filter(Usuario::isActivo).orElse(null);
+        if (usuario == null) {
+            cifrador.simularComprobacion(peticion.password());
+        }
+        if (usuario == null || !cifrador.coincide(peticion.password(), usuario.getPasswordHash())) {
+            throw new ErrorNegocio(CodigoError.CREDENCIALES_INVALIDAS, "Revisa tu correo y tu contraseña.");
+        }
+        limite.reiniciar(email);
+        return abrirSesion(usuario);
     }
 
     @Transactional(readOnly = true)
@@ -83,6 +91,7 @@ public class AuthServicio {
         JwtClaimsSet datos = JwtClaimsSet.builder()
                 .subject(usuario.getId().toString())
                 .claim("rol", usuario.getRol().name())
+                .claim(UsuarioActual.CLAIM_VERSION, usuario.getSesionVersion())
                 .issuedAt(ahora)
                 .expiresAt(expira)
                 .build();

@@ -7,7 +7,8 @@ const CALIDAD = 0.8
 
 /**
  * Reduce una imagen antes de subirla para ahorrar espacio en Storage (plan gratis de 1 GB).
- * Devuelve el original si no se puede procesar o si el resultado no pesa menos.
+ * Siempre usa la copia redibujada, aunque no pese menos: así se pierden los metadatos, que en un celular pueden incluir
+ * la ubicación de la casa. Devuelve el original solo si el navegador no lo puede procesar.
  */
 export async function comprimirImagen(archivo: File): Promise<File> {
   try {
@@ -24,7 +25,7 @@ export async function comprimirImagen(archivo: File): Promise<File> {
     contexto.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height)
     bitmap.close()
     const blob = await new Promise<Blob | null>((resolver) => lienzo.toBlob(resolver, 'image/jpeg', CALIDAD))
-    if (!blob || blob.size >= archivo.size) return archivo
+    if (!blob) return archivo
     return new File([blob], archivo.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
   } catch {
     return archivo

@@ -47,6 +47,18 @@ describe('HU-7: reprogramar o cancelar mi cita', () => {
     expect(screen.queryByRole('button', { name: 'Cancelar cita' })).not.toBeInTheDocument()
   })
 
+  it('con un retraso avisado puede cambiarla sin el plazo', async () => {
+    simularApi({
+      'GET /citas/40': { cuerpo: { ...CITA, retrasoMin: 40 } },
+      'GET /condiciones': { cuerpo: { toleranciaLlegadaMin: null, plazoRecogidaMin: null, anticipacionCancelarH: 24 * 365 * 2000 } },
+    })
+    abrir('/citas/40')
+    expect(await screen.findByText(/retraso de unos 40 minutos.*8:40/)).toBeInTheDocument()
+    expect(await screen.findByText(/sin importar el plazo/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reprogramar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar cita' })).toBeInTheDocument()
+  })
+
   it('reprograma a una hora libre de la misma sede', async () => {
     let enviado: unknown
     const DIA = '2999-01-19'
