@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -34,18 +35,22 @@ public class AuthServicio {
     private final CifradorPassword cifrador;
     private final LimiteCuenta limite;
     private final JwtEncoder jwt;
-    private final Duration validez;
+    private final Duration validezCliente;
+    private final Duration validezPersonal;
     private final ZoneId zona;
 
     AuthServicio(UsuarioRepositorio usuarios, ClienteServicio clientes, CifradorPassword cifrador,
             LimiteCuenta limite, JwtEncoder jwt,
-            @Value("${petspa.jwt.validez-horas}") long validezHoras, @Value("${petspa.zona-horaria}") ZoneId zona) {
+            @Value("${petspa.jwt.validez-cliente}") Duration validezCliente,
+            @Value("${petspa.jwt.validez-personal}") Duration validezPersonal,
+            @Value("${petspa.zona-horaria}") ZoneId zona) {
         this.usuarios = usuarios;
         this.clientes = clientes;
         this.cifrador = cifrador;
         this.limite = limite;
         this.jwt = jwt;
-        this.validez = Duration.ofHours(validezHoras);
+        this.validezCliente = validezCliente;
+        this.validezPersonal = validezPersonal;
         this.zona = zona;
     }
 
@@ -87,8 +92,9 @@ public class AuthServicio {
 
     private SesionRespuesta abrirSesion(Usuario usuario) {
         Instant ahora = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        Instant expira = ahora.plus(validez);
+        Instant expira = ahora.plus(usuario.getRol() == Rol.CLIENTE ? validezCliente : validezPersonal);
         JwtClaimsSet datos = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(usuario.getId().toString())
                 .claim("rol", usuario.getRol().name())
                 .claim(UsuarioActual.CLAIM_VERSION, usuario.getSesionVersion())

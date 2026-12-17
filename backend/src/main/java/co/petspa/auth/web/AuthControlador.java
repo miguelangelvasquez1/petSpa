@@ -8,6 +8,7 @@ import co.petspa.auth.web.AuthDto.RegistroPeticion;
 import co.petspa.auth.web.AuthDto.RestablecerPeticion;
 import co.petspa.auth.web.AuthDto.SesionRespuesta;
 import co.petspa.auth.web.AuthDto.UsuarioRespuesta;
+import co.petspa.compartido.seguridad.SesionVigente;
 import co.petspa.compartido.seguridad.UsuarioActual;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -26,10 +27,12 @@ class AuthControlador {
 
     private final AuthServicio auth;
     private final RecuperacionServicio recuperacion;
+    private final SesionVigente sesiones;
 
-    AuthControlador(AuthServicio auth, RecuperacionServicio recuperacion) {
+    AuthControlador(AuthServicio auth, RecuperacionServicio recuperacion, SesionVigente sesiones) {
         this.auth = auth;
         this.recuperacion = recuperacion;
+        this.sesiones = sesiones;
     }
 
     @PostMapping("/registro")
@@ -54,6 +57,13 @@ class AuthControlador {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void restablecer(@Valid @RequestBody RestablecerPeticion peticion) {
         recuperacion.restablecer(peticion.token(), peticion.nuevaPassword());
+    }
+
+    /** Anula el token en el servidor: aunque alguien lo haya copiado, ya no sirve. */
+    @PostMapping("/cerrar-sesion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void cerrarSesion(@AuthenticationPrincipal Jwt jwt) {
+        sesiones.cerrar(jwt);
     }
 
     @GetMapping("/yo")

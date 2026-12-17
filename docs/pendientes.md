@@ -6,7 +6,7 @@ Al cerrar un pendiente, bórralo de aquí.
 
 ## Estado
 
-- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V14 están escritas: **no editar las ya aplicadas**, los cambios van en V15. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
+- Los 4 sprints (19 HU, 81 pts) están implementados. Las migraciones V1 a V15 están escritas: **no editar las ya aplicadas**, los cambios van en V16. V10 cambió el texto de `MASCOTA_LISTA` (sin minutos, 2 variables) y la dejó en `BORRADOR`: hay que actualizarla en Meta.
 - En Notion las HU están en «En pruebas», no en «Hecha (DoD)». Para pasarlas a Hecha falta lo de la sección «Verificar en producción».
 - Go-live previsto: 13/03/2027.
 
@@ -42,6 +42,9 @@ Qué hay, para no deshacerlo sin querer:
 
 - **Sesiones revocables (V13):** el JWT lleva `ver` = `usuario.sesion_version` y `SesionVigente` comprueba en cada petición que la cuenta siga activa, con el mismo rol y versión.
   Cambiar la contraseña o desactivar la cuenta cierra las sesiones al instante. Al desplegar la V13 todos deben ingresar otra vez, una sola vez.
+- **Duración y cierre de sesión (V15):** 30 días para CLIENTE y 12 horas para GROOMER y ADMIN (`petspa.jwt.validez-*`). La sesión se guarda en `localStorage` para que la app instalada no pida ingresar cada vez.
+  «Cerrar sesión» llama a `POST /auth/cerrar-sesion`, que guarda el `jti` del token en `sesion_cerrada`: anula solo ese dispositivo. Sin internet el token se borra del dispositivo, pero no se anula en el servidor.
+  Al desplegar la V15 todos deben ingresar otra vez, una sola vez. No se usa refresh token en cookie porque la web y la API están en sitios distintos (`onrender.com`) y Safari bloquearía la cookie; reconsiderarlo si hay dominio propio.
 - **Límites:** por IP y ruta (5/min y 30/h) en login, registro, recuperar y restablecer; 60 contraseñas erradas por hora y por correo (`LimiteCuenta`). Viven en memoria: se reinician con la API.
   Los filtros comparan la ruta con `PathPatternRequestMatcher`, nunca con `getRequestURI()`, que llega sin decodificar y permitía evitar el límite con `%xx`.
 - **Contraseñas:** se rechazan las muy comunes y las repetitivas (`CifradorPassword`).
@@ -58,6 +61,18 @@ Por hacer a mano en los paneles:
 - [ ] Supabase staging no tiene ningún bucket: crear `petspa-privado` (guía, 1.4) si se van a probar fotos allí.
 - [ ] Render producción: borrar `ADMIN_EMAIL` y `ADMIN_PASSWORD` si el administrador ya existe. Confirmar que las cabeceras nuevas se aplicaron al sincronizar el Blueprint.
 - [ ] Decidir si el registro debe verificar el correo. Hoy cualquiera puede registrarse con un correo ajeno.
+
+## Aplicación instalable (PWA, 17/12/2026)
+
+- `vite-plugin-pwa` (en `vite.config.ts`) genera el manifest y el service worker al construir. En `npm run dev` no hay service worker: para probarlo, `npm run build && npm run preview`.
+- El service worker guarda solo las pantallas. **No agregar `runtimeCaching` para la API:** sus respuestas llevan datos personales y alertas internas (Ley 1581).
+- Componentes: `InstalarApp` (invitación; en Ayuda siempre), `SinConexion` y `VersionNueva` (la actualización la pide la persona, para no borrar un formulario a medias).
+- Nombre bajo el ícono: `VITE_NOMBRE_CORTO`. Íconos: `frontend/public/icono-*.png` y `apple-touch-icon.png`, dibujados a partir de `favicon.svg`; si cambia la marca hay que volver a generarlos.
+- **La app instalada queda atada a la URL:** si cambia el sufijo de Render, todos deben reinstalarla. Definir la URL antes de promoverla.
+- Las cabeceras se guardan con la página: un cambio de CSP en `render.yaml` llega a los dispositivos cuando también cambia `index.html` (cualquier cambio del código del frontend lo hace).
+- [ ] Probar en staging con un Android y un iPhone reales: instalar, cerrar y volver a abrir, cerrar sesión y actualizar de versión.
+- [ ] `npm audit` marca 4 avisos moderados en `glob` y `minimatch` (dependencias de `workbox-build`). Solo se usan al construir, no llegan al navegador. Actualizar el plugin cuando haya arreglo.
+- Siguiente paso posible: notificaciones push (Web Push con VAPID, canal nuevo en el outbox). En iPhone solo funcionan con la app instalada (iOS 16.4 o superior).
 
 ## Valores del negocio sin definir (no inventarlos: preguntar)
 
@@ -95,8 +110,8 @@ Las tomó Claude al implementar. Si alguna cambia, ajustar el código y [context
 - **Entorno Windows:** no hay Python. Para ediciones por consola usar `perl -0pi -e` o `sed`, o las herramientas Edit y Write.
 - **Pruebas del backend:** necesitan Docker Desktop encendido (Testcontainers). `./mvnw -o verify` tarda unos minutos.
   Para correr una clase: `./mvnw -o -q test -Dtest=NombreTest` y revisar `target/surefire-reports/`.
-- **Pruebas del frontend:** no correr `npm test` mientras corre `./mvnw verify`, porque vitest falla con «failed to find the current suite».
-  Solas pasan.
+- **Pruebas del frontend:** si todas fallan con «failed to find the current suite», la terminal está en `c:\` (minúscula) y Vitest se carga dos veces.
+  Entrar con `cd C:\Users\…\frontend` (mayúscula) y repetir. Comprobado el 17/12/2026; no era por correr a la vez `./mvnw verify`.
 - **Escenario de pruebas del backend:** `EscenarioCitas` arma una sede de 08:00 a 12:00 con capacidad 1, un servicio de 60 min y una mascota
   pequeña, con la cita en `DIA` (hoy + 3). Los parámetros pendientes vuelven a NULL después de cada prueba.
 - **Pruebas del frontend:** `simularApi` hace fallar la prueba ante cualquier petición no simulada. Si una pantalla agrega una consulta,

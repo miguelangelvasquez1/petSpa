@@ -13,8 +13,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import co.petspa.PruebaIntegracion;
+import com.jayway.jsonpath.JsonPath;
 import jakarta.mail.Message;
 import jakarta.mail.internet.MimeMessage;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.Base64;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -173,6 +177,30 @@ class AuthTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("Cerrar sesión anula ese token en el servidor y no toca la sesión de otro dispositivo")
+    void cerrarSesion() throws Exception {
+        Cuenta cuenta = registrarCliente();
+        String otroDispositivo = iniciarSesion(cuenta.email(), PASSWORD);
+        bd.update("insert into sesion_cerrada (jti, expira_en) values (gen_random_uuid(), now() - interval '1 day')");
+
+        enviar(post("/api/v1/auth/cerrar-sesion"), cuenta.token()).andExpect(status().isNoContent());
+
+        enviar(get("/api/v1/auth/yo"), cuenta.token()).andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("NO_AUTENTICADO"));
+        enviar(get("/api/v1/auth/yo"), otroDispositivo).andExpect(status().isOk());
+        assertThat(bd.queryForObject("select count(*) from sesion_cerrada where expira_en < now()", Integer.class)).isZero();
+        enviar(post("/api/v1/auth/cerrar-sesion"), null).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("La sesión dura 30 días para el cliente y 12 horas para el personal")
+    void duracionDeLaSesion() throws Exception {
+        assertThat(duracion(registrarCliente().token())).isEqualTo(Duration.ofDays(30));
+        assertThat(duracion(tokenGroomer())).isEqualTo(Duration.ofHours(12));
+        assertThat(duracion(tokenAdmin())).isEqualTo(Duration.ofHours(12));
+    }
+
+    @Test
     @DisplayName("Un token deja de servir si la cuenta se desactiva o cambia de rol")
     void tokenDeCuentaCambiada() throws Exception {
         Cuenta inactiva = registrarCliente();
@@ -219,6 +247,12 @@ class AuthTest extends PruebaIntegracion {
                 .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"))
                 .andExpect(header().string("Referrer-Policy", "no-referrer"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
+
+    private static Duration duracion(String token) {
+        String datos = new String(Base64.getUrlDecoder().decode(token.split("\\.")[1]), StandardCharsets.UTF_8);
+        return Duration.ofSeconds(JsonPath.<Number>read(datos, "$.exp").longValue()
+                - JsonPath.<Number>read(datos, "$.iat").longValue());
     }
 
     private String pedirToken(String email) throws Exception {

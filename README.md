@@ -12,7 +12,7 @@ gestionen la agenda del día y que los avisos (confirmación, recordatorio, "mas
 
 | Capa | Tecnología |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form + Zod |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form + Zod; instalable como PWA (vite-plugin-pwa) |
 | Backend | Java 21, Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation, Actuator, Mail), springdoc-openapi |
 | Base de datos | PostgreSQL 17 + Flyway (Supabase en la nube, Docker en local) |
 | Mensajería | WhatsApp Cloud API (Meta), con respaldo manual `wa.me` |

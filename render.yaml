@@ -103,6 +103,8 @@ services:
         value: https://petspa-api-34pf.onrender.com/api/v1
       - key: VITE_NOMBRE_NEGOCIO   # nombre que se ve en pantallas (puede ser largo)
         value: Agropecuaria San Martín de Porres
+      - key: VITE_NOMBRE_CORTO     # nombre bajo el ícono de la app instalada (12 letras como máximo)
+        value: PetSpa
       - key: VITE_RAZON_SOCIAL     # datos del responsable en /politica-de-datos
         value: Agropecuaria San Martín de Porres
       - key: VITE_NIT

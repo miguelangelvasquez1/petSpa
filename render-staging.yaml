@@ -96,6 +96,8 @@ services:
         value: https://petspa-api-staging-rw3f.onrender.com/api/v1
       - key: VITE_NOMBRE_NEGOCIO   # nombre que se ve en pantallas (puede ser largo)
         value: Agropecuaria San Martín de Porres
+      - key: VITE_NOMBRE_CORTO     # nombre bajo el ícono; distinto al de producción para no confundirlas en el celular
+        value: PetSpa Prueba
       - key: VITE_RAZON_SOCIAL     # datos del responsable en /politica-de-datos
         value: Agropecuaria San Martín de Porres
       - key: VITE_NIT

@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
 import { CalendarDays, ChartColumn, CircleHelp, ClipboardList, House, LogOut, MapPin, PawPrint, Scissors, Settings, User, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { api } from '../api/endpoints'
 import type { Rol } from '../api/tipos'
+import { InstalarApp } from '../components/InstalarApp'
 import { Marca } from '../components/Marca'
 import { NOMBRE_NEGOCIO } from '../config'
 import { guardarSesion, useSesion } from '../lib/sesion'
@@ -51,6 +53,12 @@ const ENLACE = [
   FOCO,
 ].join(' ')
 
+/** Sale de inmediato en el dispositivo y anula el token en segundo plano: la API puede tardar en despertar. */
+function cerrarSesion() {
+  api.cerrarSesion().catch(() => {}) // sin internet el token no se anula, pero ya no queda en el dispositivo y vence solo
+  guardarSesion(null)
+}
+
 /** Barra inferior en el celular y menú lateral en pantallas grandes. */
 export function Estructura() {
   const usuario = useSesion()!.usuario
@@ -82,7 +90,7 @@ export function Estructura() {
             </Link>
             <button
               type="button"
-              onClick={() => guardarSesion(null)}
+              onClick={cerrarSesion}
               className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-control px-2 text-sm font-medium text-tinta-suave transition-colors hover:bg-superficie hover:text-primario-700 ${FOCO}`}
             >
               <LogOut aria-hidden="true" className="size-5 sm:size-4" />
@@ -107,6 +115,7 @@ export function Estructura() {
         </div>
       </nav>
       <main className="mx-auto w-full max-w-5xl p-4 pb-28 md:p-8">
+        <InstalarApp descartable className="mb-4" />
         <Outlet />
       </main>
     </div>

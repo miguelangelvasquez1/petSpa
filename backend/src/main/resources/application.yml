@@ -81,7 +81,8 @@ petspa:
     origenes-permitidos: ${CORS_ORIGINS:http://localhost:5173}
   jwt:
     secreto: ${JWT_SECRET:}
-    validez-horas: 8
+    validez-cliente: 30d    # la app instalada no pide ingresar cada vez
+    validez-personal: 12h   # groomers y administradores: ven datos de otras personas
   cron:
     token: ${CRON_TOKEN:}
   whatsapp:

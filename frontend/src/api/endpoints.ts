@@ -24,6 +24,9 @@ export const api = {
   restablecer: (token: string, nuevaPassword: string) =>
     http.enviar('POST', '/auth/restablecer', { token, nuevaPassword }),
 
+  /** Anula en el servidor el token de este dispositivo. */
+  cerrarSesion: () => http.enviar('POST', '/auth/cerrar-sesion', undefined, true),
+
   miPerfil: () => http.get<Perfil>('/clientes/yo'),
   guardarMiPerfil: (datos: DatosPerfil) => http.put<Perfil>('/clientes/yo', datos),
 

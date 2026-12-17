@@ -22,6 +22,6 @@ describe('CP-5: navegación por rol', () => {
     guardarSesion(sesionDe('CLIENTE'))
     abrir('/mascotas')
     expect(await screen.findByRole('heading', { name: 'Ingresar' })).toBeInTheDocument()
-    expect(sessionStorage.length).toBe(0)
+    expect(localStorage.getItem('petspa.sesion')).toBeNull()
   })
 })

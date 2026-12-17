@@ -1,12 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import type { Sesion } from '../api/tipos'
 
-// La sesión vive en memoria y en sessionStorage, no en localStorage, para reducir la exposición a XSS (ADR-6).
+// La sesión vive en memoria y en localStorage, para que la app instalada no pida ingresar cada vez que se abre.
+// Lo que compensa la exposición a XSS: la CSP (render.yaml), la duración por rol y que el servidor puede anular el token.
 const CLAVE = 'petspa.sesion'
 
 function leerGuardada(): Sesion | null {
   try {
-    const texto = sessionStorage.getItem(CLAVE)
+    const texto = localStorage.getItem(CLAVE)
     const sesion = texto ? (JSON.parse(texto) as Sesion) : null
     return sesion && new Date(sesion.expiraEn) > new Date() ? sesion : null
   } catch {
@@ -23,10 +24,19 @@ export function obtenerSesion(): Sesion | null {
 
 export function guardarSesion(sesion: Sesion | null) {
   actual = sesion
-  if (sesion) sessionStorage.setItem(CLAVE, JSON.stringify(sesion))
-  else sessionStorage.removeItem(CLAVE)
+  if (sesion) localStorage.setItem(CLAVE, JSON.stringify(sesion))
+  else localStorage.removeItem(CLAVE)
   oyentes.forEach((avisar) => avisar())
 }
+
+// Ingresar o salir en otra pestaña se refleja aquí (clave nula: se borró todo el almacenamiento).
+window.addEventListener('storage', (evento) => {
+  if (evento.key !== CLAVE && evento.key !== null) return
+  const nueva = leerGuardada()
+  if (nueva?.token === actual?.token) return
+  actual = nueva
+  oyentes.forEach((avisar) => avisar())
+})
 
 export function alCambiarSesion(oyente: () => void) {
   oyentes.add(oyente)

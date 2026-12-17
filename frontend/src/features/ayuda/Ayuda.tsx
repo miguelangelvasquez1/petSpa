@@ -1,4 +1,5 @@
 import { CircleHelp, Mail, MapPin, MessagesSquare, Phone, Scale } from 'lucide-react'
+import { InstalarApp } from '../../components/InstalarApp'
 import { Marca } from '../../components/Marca'
 import { PieLegal } from '../../components/PieLegal'
 import { DatoFicha, Enlace, Tarjeta, TituloSeccion } from '../../components/ui'
@@ -21,6 +22,10 @@ const PREGUNTAS = [
   {
     pregunta: 'Olvidé mi contraseña',
     respuesta: 'En la pantalla de ingreso usa «¿Olvidaste tu contraseña?» y te enviamos un enlace al correo.',
+  },
+  {
+    pregunta: '¿Por qué la aplicación no me pide la contraseña cada vez?',
+    respuesta: 'Tu sesión queda abierta hasta 30 días en ese dispositivo. Si usas uno prestado o compartido, toca Cerrar sesión al terminar.',
   },
   {
     pregunta: '¿Cómo activo o desactivo los avisos por WhatsApp?',
@@ -61,6 +66,8 @@ export function Ayuda() {
             {direccion && <DatoFicha icono={MapPin} nombre="Dirección">{direccion}</DatoFicha>}
           </dl>
         </Tarjeta>
+
+        <InstalarApp />
 
         {!personal && (
           <Tarjeta relleno={false} className="grid gap-2 p-5 sm:p-8">

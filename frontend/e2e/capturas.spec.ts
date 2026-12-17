@@ -8,7 +8,7 @@
  * En PowerShell: $env:CAPTURAS='antes'; npm run capturas
  *
  * - No necesita el backend: la API se simula con page.route y los datos de e2e/datos/ejemplo.ts.
- * - La sesión de cada rol se escribe en sessionStorage antes de cargar la página.
+ * - La sesión de cada rol se escribe en localStorage antes de cargar la página.
  * - La hora está fija (martes 15/12/2026, 9:30 a. m., America/Bogota) para que las capturas se puedan comparar.
  * - Cada captura es una prueba independiente: si una pantalla falla, las demás siguen.
  * - Archivo: capturas/<carpeta>/<rol>-<pantalla>-<ancho>.png, página completa a 360 px y 1280 px de ancho
@@ -148,7 +148,7 @@ for (const [rol, pantallas] of GRUPOS) {
           const imprevistas = await simularApi(page, rol)
           if (rol) {
             const sesion = JSON.stringify(sesionDe(rol))
-            await page.addInitScript((valor) => sessionStorage.setItem('petspa.sesion', valor), sesion)
+            await page.addInitScript((valor) => localStorage.setItem('petspa.sesion', valor), sesion)
           }
           await page.goto(pantalla.ruta)
           if (pantalla.sinEspera) await page.waitForLoadState('networkidle')
